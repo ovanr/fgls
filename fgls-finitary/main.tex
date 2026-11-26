@@ -10,6 +10,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{appendix}
 \usepackage{dutchcal}
+\usepackage{upgreek}
 \DeclareMathAlphabet{\pazocal}{OMS}{cmsy}{m}{n}
 \usepackage{amsmath}
 \usepackage[capitalize,noabbrev]{cleveref}
@@ -26,7 +27,7 @@
 \usepackage[theorems,breakable,skins]{tcolorbox}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,calc,positioning,shapes.multipart,cd,decorations.pathreplacing,decorations.pathmorphing}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.multipart,cd,patterns,decorations.pathreplacing,decorations.pathmorphing}
 \usepackage{tikz-cd}
 \usepackage{mdframed}
 \usepackage{aliascnt} %% for fixing cleveref with theorems
@@ -45,11 +46,15 @@
 % Removes small-caps font from label in inferrule
 \renewcommand{\LabTirName}[1]{{#1}}
 
-\input{macros}
-
 \newif\iftodo
 % \todotrue
 \todofalse
+
+\newif\ifcomments
+% \todotrue
+\commentsfalse
+
+\input{macros}
 
 \theoremstyle{definition}
 \newtheorem{theorem}{Theorem}
@@ -166,7 +171,7 @@
 
 \begin{document}
 
-\title{Template Heaps for Full-Ground Local State}
+\title{Finitary Aspects of Full-Ground Local State}
 \author{Orpheas van Rooij}
 
 \maketitle

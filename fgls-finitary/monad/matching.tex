@@ -1,26 +1,26 @@
 
 \subsection{Matching}
 
-\subsubsection{Stencils}
+\subsubsection{Rooted Heaplets}
 
-A \emph{stencil} is a template heap with a selection of public locations. 
+A \emph{rooted heaplet} is a heaplet with a selection of public locations. 
 They represent collections of heaps with a common segment determined by the public locations.
 
-\begin{definition}[Stencils]
-    Stencils are given by
+\begin{definition}[Rooted Heaplets]
+    Rooted Heaplets are given by
     \begin{align*}
-    \stencilF\relax & : \opC\worldC \to \funC\tinstC\setC \\
-    \stencilF\vw & = \homF\tinstC{?_{\vw}}\dash \iso \homF\worldC\vw{\anyL\dash} \times \theapF
+    \rheapletF\relax & : \opC\worldC \to \funC\wlinstC\setC \\
+    \rheapletF\vw & = \homF\wlinstC{\varL{\vw}}\dash \iso \homF\worldC\vw{\anyLF\dash} \times \heapletF
     \end{align*}
-    with the obvious functorial actions. We call the contravariant operation $\stencilF\sigma$ as \emph{hiding}.
+    with the obvious functorial actions. We call the contravariant operation $\rheapletF\sigma$ as \emph{hiding}.
 
-    \emph{Concrete stencils} are stencils over heaps, that is 
-    \[ \stencilF\vw\inclITI\dash = \homF\tinstC{?_{\vw}}{\inclITI\dash} \iso \homF\worldC\vw{\vu(\dash)} \times \heapF : \instC \to \setC \]
+    \emph{Concrete rooted heaplets} are rooted heaps, that is 
+    \[ \rheapF\vw = \rheapletF\vw\inclITI\dash = \homF\wlinstC{\varL{\vw}}{\inclITI\dash} \iso \homF\worldC\vw{\vu(\dash)} \times \heapF : \instC \to \setC \]
 \end{definition}
 
 \begin{example}\label{ex:one}
 
-Consider the following stencil given diagrammatically and assume all locations are of a single sort $\vC$
+Consider the following rooted heaplet given diagrammatically and assume all locations are of a single sort $\vC$
 (underlined locations are the public locations, dashed boxes represent location variables)
 \begin{center}
 \renewcommand\ndsize{15}
@@ -58,20 +58,20 @@ It represents heaps that have this segment as starting point from $\va$, such as
 \subsubsection{Covers}
 
 \begin{notation}
-    Let metavariable $\Sigma$ to range over finite families of templates, that is, objects in $\Sigma \in \objC{\famC\tinstC}$.
+    Let metavariable $\Sigma$ to range over finite families of wordlets, that is, objects in $\Sigma \in \objC{\famC\wlinstC}$.
 \end{notation}
 
-\begin{definition}[Cover]
-    Let $\Sigma$ be a finite family of templates, and $\vw \in \objC\worldC$.
-    A \emph{cover} $\cov$ over $\pair\Sigma\vw$ is an indexed family of stencils $\Prod{\sigma_\vi \in \Sigma} \stencilF\vw{\sigma_\vi}$,
-    that is, it is a morphism $\cov :\, ?_\vw \to \Sigma \in \famC\tinstC$.
+\begin{definition}[Covers]
+    Let $\Sigma$ be a finite family of wordlets, and $\vw \in \objC\worldC$.
+    A \emph{cover} $\cov$ over $\pair\Sigma\vw$ is an indexed family of rooted heaplets $\Prod{\sigma_\vi \in \Sigma} \rheapletF\vw{\sigma_\vi}$,
+    that is, it is a morphism $\cov :\, \varL\vw \to \Sigma \in \famC\wlinstC$.
 \end{definition}
 
-We inherit the terminology from \cref{sec:famC-tinstC}, and talk about connected, non-overlapping, total and complete covers.
+We inherit the terminology from \cref{sec:famC-wlinstC}, and talk about connected, non-overlapping, and complete covers.
 We revisit these concepts here in their specialised form.
 
 \begin{definition}[Connected Cover]
-    A cover $\cov$ over $\pair\vw\Sigma$ is said to be connected if every stencil $\proj_\vi \comp \cov$ for $\sigma_\vi \in \Sigma$ is connected.
+    A cover $\cov$ over $\pair\vw\Sigma$ is said to be connected if every rooted heaplet $\proj_\vi \comp \cov$ for $\sigma_\vi \in \Sigma$ is connected.
 \end{definition}
 
 \begin{definition}[Non-Overlapping Cover]
@@ -81,44 +81,44 @@ We revisit these concepts here in their specialised form.
         \me_\vi \comp \proj_\vi \comp \cov \neq \me_\vj \comp \proj_\vj \comp \cov \]
 \end{definition}
 
-\begin{definition}[Total Covers]
-    A cover $\vS$ over $\pair\Sigma\vw$ is \emph{total} if for every connected, concrete stencil $\me :\, ?_\vw \to 1_{\vw'}$,
-    there exists a $\sigma_\vi \in \Sigma$, $\tilde\me : \sigma_\vi \to 1_{\vw'}$ such that $\tilde\me \comp \proj_\vi \comp \cov = \me$.
+\begin{definition}[Complete Covers]
+    A cover $\vS$ over $\pair\Sigma\vw$ is \emph{complete} if for every connected, rooted heap $\me :\, \varL\vw \to \concL{\vw'}$,
+    there exists a $\sigma_\vi \in \Sigma$, $\tilde\me : \sigma_\vi \to \concL{\vw'}$ such that $\tilde\me \comp \proj_\vi \comp \cov = \me$.
 \end{definition}
 
-\begin{definition}[Complete Covers]
-    A \emph{complete} cover is a connected, non-overlapping and total cover.
+\begin{definition}[Partition]
+    A \emph{partition} is a connected, non-overlapping and complete cover.
 \end{definition}
 
 \begin{definition}[Cover Intersection]
 Given a cover $\cov$ over $\pair\vw\Sigma$ and a cover $\cov'$ over $\pair\vw{\Sigma'}$ 
 we define their intersection $\cov \uwedge\vw \cov'$ as the biggest cover that is included in both of them.
 
-It is given by pushouts in $\famC\tinstC$ 
+It is given by pushouts in $\famC\wlinstC$ 
 \begin{center}
 \begin{tikzcd}
-    {?_\vw}
+    {\varL\vw}
         \ar[dd, "\cov"'] \ar[rr, "\cov'"] \ar[ddrr, "\cov \uwedge\vw \cov'"]
         && {\Sigma'}
             \ar[dd, "\ext^{\cov'}\cov"] 
     \\\\
     {\Sigma}
         \ar[rr, "\ext^\cov\cov'"']
-        && {\Sigma \pltimes{?_\vw} \Sigma'}
+        && {\Sigma \pltimes{\varL\vw} \Sigma'}
 \end{tikzcd}
 \end{center}
 \end{definition}
 
 \paragraph{Hiding Locations in a Cover}
 
-We extend the contravariant hiding action on stencils to covers.
+We extend the contravariant hiding action on rooted heaplets to covers.
 \begin{definition}[Hiding in Covers]
 For a renaming $\sigma : \vw \injto \vw'$, and a cover $\cov$ over $\pair{\vw'}\Sigma$, we have a cover over $\pair\vw\Sigma$
-by applying the hiding action on every stencil
-\[ \hideSt_\sigma(\cov) \eqdef ?_\vw \xto{\sigma} ?_{\vw'} \xto \cov \Sigma \]
+by applying the hiding action on every rooted heaplet
+\[ \hideSt_\sigma(\cov) \eqdef \varL\vw \xto{\sigma} \varL{\vw'} \xto \cov \Sigma \]
 \end{definition}
-Hiding does not preserve connectivity, non-overlapping, or totality in general.
-% Counter-example: for two stencils with public locations a, b: { a |-> True, b |-> False } and { a |-> False, b |-> True },
+Hiding does not preserve connectivity, non-overlapping, or completeness in general.
+% Counter-example: for two rooted heaplets with public locations a, b: { a |-> True, b |-> False } and { a |-> False, b |-> True },
 %                  if we hide along the empty world, non-overlapping proprety breaks. It is not hard to see that completeness breaks as well
 
 \paragraph{Rebasing a Cover}\label{sec:cov-rebase}
@@ -127,14 +127,14 @@ We define a covariant action on renamings.
 
 \begin{definition}
 For a $\sigma : \vw \injto \vw'$ and cover $\cov$ over $\pair\vw\Sigma$,
-we can rebase $\cov$ to a cover $\cov^\sigma$ over $\pair{\vw'}{\Sigma^\sigma}$ for some induced family of templates ${\Sigma^\sigma}$.
+we can rebase $\cov$ to a cover $\cov^\sigma$ over $\pair{\vw'}{\Sigma^\sigma}$ for some induced family of wordlets ${\Sigma^\sigma}$.
 
-We define the construction using pushouts in $\famC\tinstC$
+We define the construction using pushouts in $\famC\wlinstC$
 \begin{center}
 \begin{tikzcd}
-    {?_\vw}
-        \ar[d, "\cov"'] \ar[r, "?_\sigma"]
-        & {?_{\vw'}}
+    {\varL\vw}
+        \ar[d, "\cov"'] \ar[r, "\varL\sigma"]
+        & {\varL{\vw'}}
             \ar[d, "\cov^\sigma"]
     \\
     {\Sigma} \ar[r, "\rebase^\sigma"' yshift=-2pt]
@@ -143,10 +143,10 @@ We define the construction using pushouts in $\famC\tinstC$
 \end{center}
 \end{definition}
 
-Cover rebasing preserves connectivity, non-overlapping property (when cover is connected), totality, and thus completeness (see \cref{lem:con-pushout,lem:epi-pushout,lem:total-pushout,lem:compl-pushout}).
+Cover rebasing preserves connectivity, non-overlapping property (when cover is connected), and completeness (see \cref{lem:con-pushout,lem:epi-pushout,lem:complete-pushout,lem:compl-pushout}).
 
 \begin{example}
-    Consider a singleton cover over $\pair{\va : \vC}{[1_{\va,\vb,\vc}]}$ given by
+    Consider a singleton cover over $\pair{\va : \vC}{[\concL{\va,\vb,\vc}]}$ given by
     \begin{center}
     \renewcommand\ndsize{12}
     \begin{tikzpicture}[node distance=5mm]
@@ -161,8 +161,8 @@ Cover rebasing preserves connectivity, non-overlapping property (when cover is c
     and we rebase it over renaming $\va : \vC \inclto \va : \vC, \vb : \vC, \vc : \vC$, where $\phi(\vC) = \tyUnit + \tyRef\vC \tyProd \tyRef\vC$. 
     The resulting cover is over 
     \[  \pair{\{\va : \vC, \vb : \vC, \vc : \vC\}}
-             {[1_{\va,\vb,\vc}, 1_{\va,\vb,\vc}, \incl^{\va,\vb',\vc \inclto \va,\vb',\vc,\vb}, \incl^{\va,\vb,\vc' \inclto \va,\vb,\vc',\vc}, \incl^{\va,\vb',\vc' \inclto \va,\vb',\vc',\vb, \vc}]} \]
-    with stencils
+             {[\concL{\va,\vb,\vc}, \concL{\va,\vb,\vc}, \incl^{\va,\vb',\vc \inclto \va,\vb',\vc,\vb}, \incl^{\va,\vb,\vc' \inclto \va,\vb,\vc',\vc}, \incl^{\va,\vb',\vc' \inclto \va,\vb',\vc',\vb, \vc}]} \]
+    with rooted heaplet
     \begin{center}
     \renewcommand\ndsize{12}
     \begin{tikzpicture}[node distance=5mm]
@@ -202,4 +202,3 @@ Cover rebasing preserves connectivity, non-overlapping property (when cover is c
     \end{tikzpicture}
     \end{center}
 \end{example}
-

@@ -1,5 +1,5 @@
 
-\subsection[Category of Worlds and Injections]{The category of worlds and injections $\worldC$}
+\subsection[Worlds]{Worlds $\worldC$}
 
 Given a set of sorts $\vC \in \typeSort$, the category $\worldC$ is defined as
 \begin{itemize}
@@ -11,7 +11,7 @@ Given a set of sorts $\vC \in \typeSort$, the category $\worldC$ is defined as
 We use $\img\sigma$ to refer to its image and $\vw' \ominus \sigma$ for its complement, that is, $\vw' \setminus \img\sigma$, 
 which induces an inclusion $\compl\sigma : \vw' \ominus \sigma \to \vw'$.
 
-We denote morphisms from the empty world as $?_\vw : \emptyset \to \vw$ and inclusions as $\incl_\vi^{\vw_1,\vw_2} : \vw_\vi \to \vw_1 \mplus \vw_2$, 
+We denote morphisms from the empty world as $\varL\vw : \emptyset \to \vw$ and inclusions as $\incl_\vi : \vw_\vi \to \vw_1 \oplus \vw_2$
 where $\oplus : \worldC \times \worldC \to \worldC$ is the independent coproduct functor (see \cite{kammar2017monad} for definition).
 We also denote by $\iso^{\sigma : \vw \to \vw'} : \vw' \iso \vw \oplus (\vw' \ominus \sigma)$ the canonical isomorphism.
 \end{notation}
@@ -33,7 +33,7 @@ We also denote by $\iso^{\sigma : \vw \to \vw'} : \vw' \iso \vw \oplus (\vw' \om
     Define the equalizer in 
     \begin{tikzcd}{\eqz{\sigma_1}{\sigma_2}} \ar[r, hook, "\ve"] & {\vw_1} \ar[r, yshift=3pt, "\sigma_1"] \ar[r, yshift=-3pt, "\sigma_2"'] & {\vw_2}\end{tikzcd} 
     to be
-    \[ \eqz{\sigma_1}{\sigma_2} \eqdef \{ \va : \vC \in \vw_1 \mid \sigma_1(\va) = \sigma_2(\va) \} \]
+    \[ \eqz{\sigma_1}{\sigma_2} \eqdef \{ \vl : \vC \in \vw_1 \mid \sigma_1(\vl) = \sigma_2(\vl) \} \]
     with $\ve$ being the inclusion into $\vw_1$.
 
     Given a $\sigma_1 \comp \hat\sigma = \sigma_2 \comp \hat\sigma$, let $\vh : \hat\vw \to \eqz{\sigma_1}{\sigma_2}$ be given by $\hat\sigma$.  
@@ -43,10 +43,10 @@ We also denote by $\iso^{\sigma : \vw \to \vw'} : \vw' \iso \vw \oplus (\vw' \om
     This is an equalizer diagram 
     \begin{center}
     \begin{tikzcd}
-        {\vb : \vC'} \ar[r, "\incl_2"] 
-            & {\va : \vC \mplus \vb : \vC'} 
+        {\vl' : \vC'} \ar[r, "\incl_2"] 
+            & {\vl : \vC \mplus \vl' : \vC'} 
                 \ar[r, yshift=3pt, "\incl_1 \oplus 1"] \ar[r, yshift=-3pt, "\incl_2 \oplus 1"'] 
-            & {\va_1 : \vC \oplus \va_2 : \vC \oplus \vb : \vC'}
+            & {(\vl_1 : \vC \oplus \vl_2 : \vC) \oplus \vl' : \vC'}
     \end{tikzcd}
     \end{center}
 \end{example}
@@ -79,14 +79,14 @@ We also denote by $\iso^{\sigma : \vw \to \vw'} : \vw' \iso \vw \oplus (\vw' \om
 \begin{example}
     This is a pullback diagram 
     \begin{tikzcd} 
-        {\vb : \vC'}
+        {\vl' : \vC'}
             \ar[d, hook, "\res_\vi\vj"]  \ar[r, hook, "\res_\vj\vi"] \pbsquare{dr}
-            & {\vb : \vC', \vc : \vC''}  
+            & {\vl' : \vC', \vl''' : \vC''}  
                 \ar[d, hook, "\vj"] 
         \\
-        {\va : \vC, \vb : \vC'} 
+        {\vl : \vC, \vl' : \vC'} 
             \ar[r, hook, "\vi"] 
-            & {\va : \vC, \vb : \vC', \vc : \vC''}
+            & {\vl : \vC, \vl' : \vC', \vl''' : \vC''}
     \end{tikzcd}
 \end{example}
 
@@ -202,7 +202,7 @@ defined by
 \begin{remark}\label{rem:local-ind-coproducts-W-data}
 In a L.I.C. square of span $\vw_1 \xfrom{\sigma_1} \vw \xto{\sigma_2} \vw_2$,
 if $\sigma_1$ is equipped with instantiation data $\mvarM : \dheapF(\vw_1 \ominus \sigma_1, \vw_1)$,
-then $\ext^{\sigma_2}\sigma_1$ can be equipped with instantiation data as well (See \cite{kammar2017monad} for definition of the heaplet bifunctor $\dheapF : \opC\worldC \times \worldC \to \setC$)
+then $\ext^{\sigma_2}\sigma_1$ can be equipped with instantiation data as well (See \cite{kammar2017monad} for definition of the bifunctor $\dheapF : \opC\worldC \times \worldC \to \setC$)
 \[ \dheapF(\iso, \ext^{\sigma_1}\sigma_2)(\mvarM) : \dheapF((\vw_1 \liplus\vw \vw_2) \ominus \ext^{\sigma_2}\sigma_1, \vw_1 \liplus\vw \vw_2) \]
 using the canonical iso $(\vw_1 \liplus\vw \vw_2) \ominus \ext^{\sigma_2}\sigma_1 \iso \vw_1 \ominus \sigma_1$.
 \end{remark}

@@ -1,5 +1,5 @@
 
-\subsection[Category of Instantiations]{The category of instantiations $\instC$}
+\subsection[Worlds and Instantiations]{Worlds and Instantiations $\instC$}
 
 The category $\instC$ is defined as
 \begin{itemize}
@@ -27,9 +27,9 @@ The following lemma describes the quotienting that happens by this colimit.
         & {\hat\vw}
     \\ 
     {\vw_1} 
-        \ar[ur, "\tinstU\me_1'"] 
+        \ar[ur, "\wlinstU\me_1'"] 
             && {\vw_2} 
-                \ar[ul, "\tinstU\me_2'"']
+                \ar[ul, "\wlinstU\me_2'"']
     \\ 
         & {\vw} 
             \ar[ul, "\sigma_1"] \ar[ur, "\sigma_2"']
@@ -39,7 +39,7 @@ The following lemma describes the quotienting that happens by this colimit.
 \begin{proof}
     We first show that the relation
     \[ \inj_{\sigma_1}(\va_1) \sim \inj_{\sigma_2}(\va_2) \iff 
-       \ExistsTwo{\me_1'}{\me_2'} \instU\me_1' \comp \sigma_1 = \instU\me_2' \comp \sigma_2 \Land \vA(\me_1')(\va_1) = \vA(\me_2')(\va_2) \]
+       \ExistsTwo{\me_1'}{\me_2'} \instU\me_1' \comp \sigma_1 = \instU\me_2' \comp \sigma_2 \LAnd \vA(\me_1')(\va_1) = \vA(\me_2')(\va_2) \]
     is an equivalence.
     Reflexivity and symmetry is immediate.
     For transitivity, we have
@@ -53,11 +53,11 @@ The following lemma describes the quotienting that happens by this colimit.
                         \ar[lu, "\ext^{\me_{23}}\me_{22}"']
         \\
         {\vw_1}
-            \ar[ur, "\tinstU\me_1"]
+            \ar[ur, "\wlinstU\me_1"]
                 && {\vw_2}
-                        \ar[ul, "\tinstU\me_{22}"] \ar[ur, "\tinstU\me_{23}"']
+                        \ar[ul, "\wlinstU\me_{22}"] \ar[ur, "\wlinstU\me_{23}"']
                         && {\vw_3}
-                            \ar[ul, "\tinstU\me_3"']
+                            \ar[ul, "\wlinstU\me_3"']
         \\\\
                 && {\vw_1}
                     \ar[uull, "\sigma_1"] \ar[uu, "\sigma_2"] \ar[uurr, "\sigma_3"']

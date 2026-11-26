@@ -1,0 +1,1089 @@
+\subsection[Worldlets]{Worldlets $\worldletC$}
+
+We generalise world in order to distinguish between two different kinds of locations.
+We have (i) concrete locations that are associated with some cell contents and 
+(ii) location variables that stand for \emph{any arbitrary cell contents}.
+To model these two kinds of locations we make use of the category of worldlets defined as the arrow category $\arrC\worldC$
+\begin{itemize}
+    \item Objects: Sort-preserving injective renamings between worlds $\Minus\vw \xto\mwlA \Plus\vw$.
+    \item Morphisms: Injective, sort-preserving $\concLF\rho : \Minus\vw \to \Plus{\vw'}$ and $\anyLF\rho : \Minus\vw \to \Plus{\vw'}$, such that: 
+                    \begin{center}
+                    \begin{tikzcd}{\Plus\vw} \ar[r, tail, "{\anyLF\rho}"] & {\Plus{\vw'}} \\
+                                  {\Minus\vw} \ar[u, tail, "\mwlA"] \ar[r, tail, "{\concLF\rho}"'] & {\Minus{\vw'}} \ar[u, tail, "\mwlA'"']
+                     \end{tikzcd} 
+                    \end{center}
+\end{itemize}
+We have two forgetful functors $\concLF\dash, \anyLF\dash : \worldletC \to \worldC$, projecting the $-$ and $+$ components respectively.
+
+\begin{notation}
+\noindent
+\begin{itemize}
+    \item We refer to the elements of $\concLF\mwlA$ as the concrete locations of $\mwlA \in \objC{\worldletC}$.
+    \item We refer to the elements of $\Plus\vw \ominus \mwlA$ as the location variables of $\mwlA \in \objC{\worldletC}$, notation $\varLF\mwlA$.
+    \item We refer to elements of $\anyLF\mwlA$ as \emph{all} the locations of $\mwlA \in \objC{\worldletC}$.
+    \item If it is clear from the context we overload the notations $\concLF\mwlA = \concLF\mwlA \xto\mwlA \anyLF\mwlA$ and
+        $\varLF\mwlA = \varLF\mwlA \xto{\compl\mwlA} \anyLF\mwlA$ for the inclusions into $\anyLF\mwlA$.
+    \item We have an induced morphism $\varLF\rho : \varLF\mwlA \xto{\varLF\mwlA} \anyLF\mwlA \xto{\anyLF\rho} \anyLF{\mwlA'}$.
+    \item We refer to elements $\anyLF{\mwlA'} \ominus \anyLF\rho$ as the new locations introduced by $\rho$, 
+          and $\concLF{\mwlA'} \ominus \concLF\rho$ as the concrete locations introduced by $\rho$.
+    \item We refer to the variables $\varLF\mwlA$ that are instantiated by $\rho$ as $\concLF{\mwlA'} \pltimes{\anyLF{\mwlA'}} \varLF\mwlA$: 
+        \begin{center}
+            \begin{tikzcd}
+                {\concLF{\mwlA'} \pltimes{\anyLF{\mwlA'}} \varLF\mwlA} \ar[r] \ar[d] \pbsquare{dr} & {\varLF\mwlA} \ar[d, "\varLF\rho"] \\
+                {\concLF{\mwlA'}} \ar[r, "\concLF{\mwlA'}"']                    & {\anyLF{\mwlA'}}
+            \end{tikzcd}
+        \end{center}
+            which are exactly the $\varLF\mwlA$ that are mapped to concrete locations $\concLF{\mwlA'}$ by $\rho$.
+    \item We refer to the variables $\varLF{\mwlA'}$ that are fresh w.r.t. $\rho$ as $\varLF{\mwlA'} \pltimes{\anyLF{\mwlA'}} (\anyLF{\mwlA'} \ominus \anyLF\rho)$: 
+        \begin{center}
+            \begin{tikzcd}
+                {\varLF{\mwlA'} \pltimes{\anyLF{\mwlA'}} (\anyLF{\mwlA'} \ominus \anyLF\rho)}
+                    \ar[r] \ar[d] \pbsquare{dr} 
+                        & {\anyLF{\mwlA'} \ominus \anyLF\rho} 
+                            \ar[d, "\compl{\anyLF\rho}"] 
+                \\
+                {\varLF{\mwlA'}}    
+                    \ar[r, "\varLF{\mwlA'}"'] 
+                        & {\anyLF{\mwlA'}} 
+            \end{tikzcd}
+        \end{center}
+            which are exactly the $\varLF{\mwlA'}$ that are not mapped from any location $\anyLF\mwlA$ by $\rho$.
+    \item Similarly, $\varLF{\mwlA'} \pltimes{\anyLF{\mwlA'}} \varLF\mwlA$ refers to the variables $\varLF{\mwlA'}$ that are mapped from variables in $\varLF\mwlA$ by $\rho$. 
+        \begin{center}
+            \begin{tikzcd}
+                {\varLF{\mwlA'} \pltimes{\anyLF{\mwlA'}} \varLF\mwlA} \ar[r] \ar[d] \pbsquare{dr} &  {\varLF\mwlA} \ar[d, "\varLF\rho"] \\
+                {\varLF{\mwlA'}} \ar[r, "\varLF{\mwlA'}"'] & {\anyLF{\mwlA'}} 
+            \end{tikzcd}
+        \end{center}
+    \item Notice that from $\concLF{\mwlA'}$ and $\varLF{\mwlA'}$ being disjoint, we have that concrete locations in $\concLF\mwlA$ cannot become uninstantiated
+        \begin{center}
+            \begin{tikzcd}
+                {\emptyset} \ar[rr] \ar[d] \pbsquare{drr} && {\varLF{\mwlA'}} \ar[d, "\varLF{\mwlA'}"] \\
+                {\concLF\mwlA} \ar[r, "\concLF\rho"'] & {\concLF{\mwlA'}} \ar[r, "\concLF{\mwlA'}"'] & {\anyLF{\mwlA'}} 
+            \end{tikzcd}
+        \end{center}
+    \end{itemize}
+\end{notation}
+
+\begin{example}\label{ex:worldletC-overview}
+    Consider the following morphism in $\worldletC$
+    \begin{center}
+    \begin{tikzcd}
+        {\va : \vC, \vb : \vC'} \ar[rr, hook, "\anyLF\rho = \incl^{\va,\vb \inclto \va,\vb,\vc}" yshift=5pt]               && {\va : \vC, \vb : \vC', \vc : \vC''} \\
+        {\va : \vC} \ar[u, hook, "\incl^{\va \inclto \va,\vb}"] \ar[rr, hook, "\concLF\rho"'] && {\va : \vC, \vb : \vC'} \ar[u, hook, "\incl^{\va,\vb \inclto \va,\vb,\vc}"']
+    \end{tikzcd}
+    \end{center}
+    \begin{itemize}
+        \item We have variables $\varLF{\incl^{\va \inclto \va,\vb}} = \{ \vb : \vC' \}$, and $\varLF{\incl^{\va,\vb \inclto \va,\vb,\vc}} = \{ \vc : \vC''\}$.
+        \item Variables instantiated by $\rho$: 
+                \[\concLF{\incl^{\va,\vb \inclto \va,\vb,\vc}} \pltimes{\{ \va, \vb, \vc \}} \varLF{\incl^{\va \inclto \va,\vb}} = \{ \vb : \vC' \} \]
+        \item Variables $\varLF{\incl^{\va,\vb \inclto \va,\vb,\vc}}$ that are fresh w.r.t. to $\rho$: 
+                \[ \varLF{\incl^{\va,\vb \inclto \va,\vb,\vc}} \pltimes{\{ \va,\vb,\vc\}} (\anyLF{\incl^{\va,\vb \inclto \va,\vb,\vc}} \ominus \anyLF\rho) = \{ \vc : \vC''\} \]
+        \item Variables $\varLF{\incl^{\va,\vb \inclto \va,\vb,\vc}}$ mapped from variables in $\varLF{\incl^{\va \inclto \va,\vb}}$ by $\rho$: 
+                \[ \varLF{\incl^{\va,\vb \inclto \va,\vb,\vc}} \pltimes{\{ \va,\vb,\vc\}} \varLF{\incl^{\va \inclto \va,\vb}} = \emptyset \]
+    \end{itemize}
+\end{example}
+
+\begin{definition}[Variable Extension Functor]
+We define the variable extension functor as a means to add $\vw$-many variables.
+\[\begin{array}{r@{\,}c@{\,}l}
+    \extF\dash\vw & : & \worldletC \to \worldletC \\
+    \extF{(\concLF\mwlA \xto{\concLF\mwlA} \anyLF\mwlA)}{\vw} & = & \begin{tikzcd}{\anyLF\mwlA \mplus \vw} \\ 
+                                                                                  {\concLF\mwlA} \ar[u, "\incl_1 \comp \concLF\mwlA"']
+                                                                    \end{tikzcd} \\
+    \extF\rho\vw & = & \pair{\concLF\me}{\anyLF\me \mplus \concL\vw}
+\end{array}\]
+Further, for every functor $\vG : \worldletC \to \setC$ and $\vw$, we have a $\extNat\vG\vw : \vG \To \vG\extF\dash{\vw'}$.
+\end{definition}
+\begin{example}
+    The action of $\extF\dash{\{ \vd : \vC''' \}}$ on morphism $\rho$ from \cref{ex:worldletC-overview} is $\extF\rho{\{ \vd : \vC'''\}}$ defined as
+    \begin{center}
+    \begin{tikzcd}
+        {\{ \va : \vC, \vb : \vC' \} \oplus \{ \vd : \vC''' \} } 
+            \ar[r, "\anyLF\rho \oplus \concL\vd" yshift=2pt] 
+            & {\{ \va : \vC, \vb : \vC', \vc : \vC'' \} \oplus \{ \vd : \vC'''\}} 
+        \\
+        {\va : \vC} 
+            \ar[u, hook, "\incl_1 \comp \incl^{\va \inclto \va,\vb}"] \ar[r, hook, "\concLF\rho"'] 
+            & {\va : \vC, \vb : \vC'} \ar[u, hook, "\incl_1 \comp \incl^{\va,\vb \inclto \va,\vb,\vc}"']
+    \end{tikzcd}
+    \end{center}
+\end{example}
+
+\begin{lemma}[Monomorphisms in $\worldletC$]\label{lem:monos-T}
+    Every morphism in $\worldletC$ is mono.
+\end{lemma}
+\begin{proof}Follows directly from injectivity of underlying morphisms.\end{proof}
+
+\begin{lemma}[Initial Object in $\worldletC$]
+    The category $\worldletC$ has an initial object.
+\end{lemma}
+\begin{proof}Consider worldlet $\varL\emptyset : \emptyset \to \emptyset$.\end{proof}
+
+\begin{lemma}[Equalizers in $\worldletC$]
+    The category $\worldletC$ has all equalizers, and $\concLF\dash$, $\anyLF\dash$ preserve equalizers.
+\end{lemma}
+\begin{proof}
+    The equalizer
+    \begin{tikzcd}{\eqz{\rho_1}{\rho_2}} \ar[r] & {\mwlA_1} \ar[r, yshift=3pt, "\rho_1"] \ar[r, yshift=-3pt, "\rho_2"'] & {\mwlA_2}\end{tikzcd} 
+    is given componentwise
+    \begin{center}
+    \begin{tikzcd}
+        {\concLF{\hat\mwlA}} 
+            \ar[r, dashed, "\concLF\vh"] \ar[rrr, yshift=4pt, bend left=30, "\concLF{\hat\rho}"] \ar[d, "\concLF{\hat\mwlA}"]
+            & {\eqz{\concLF{\rho_1}}{\concLF{\rho_2}}} 
+                \ar[rr, "\eqz{\concLF{\rho_1}}{\concLF{\rho_2}}"] \ar[d, dashed] 
+                    && {\concLF{\mwlA_1}} \ar[d, "\concLF{\mwlA_1}"]
+        \\
+        {\anyLF{\hat\mwlA}}
+            \ar[r, dashed, "\anyLF\vh"] \ar[rrr, bend right=30, "\anyLF{\hat\rho}"]
+            & {\eqz{\anyLF{\rho_1}}{\anyLF{\rho_2}}} 
+                \ar[rr, "\eqz{\anyLF{\rho_1}}{\anyLF{\rho_2}}"]
+                    && {\anyLF{\mwlA_1}} \ar[r, yshift=3pt, "\anyLF{\rho_1}"] 
+                        \ar[r, yshift=-3pt, "\anyLF{\rho_2}"'] 
+                            & {\anyLF{\mwlA_2}}
+    \end{tikzcd} 
+    \end{center}
+\end{proof}
+\begin{example}
+    This is an equalizer diagram 
+    \begin{center}
+    \begin{tikzcd}
+        {\varL{\vb}} \ar[r, "\pair{\varL\va}{\incl_2}"] 
+            & {\incl_1^{\va \to \va \oplus \vb}}
+                \ar[rr, yshift=3pt, "\pair{\incl_1}{\incl_1 \oplus \concL\vb}"] \ar[rr, yshift=-3pt, "\pair{\incl_2}{\incl_2 \oplus \concL\vb}"'] 
+            && {\incl_1^{\va_1 \oplus \va_2 \to \va_1 \oplus \va_2 \oplus \vb}}
+    \end{tikzcd}
+    \end{center}
+\end{example}
+
+\begin{lemma}[Pullbacks in $\worldletC$]\label{lem:pullbacks-worldletC}
+    The category $\worldletC$ has all pullbacks and $\concLF\dash$, $\anyLF\dash$ preserve pullbacks.
+\end{lemma}
+\begin{proof}
+    The pullback of $\mwlA_1 \xto{\rho_1} \hat\mwlA \xfrom{\rho_2} \mwlA_2$ is given componentwise
+    \begin{center}
+    \begin{tikzcd}
+        {\concLF\mwlA}
+            \ar[rrrr, bend left=30, "\concLF{\rho_2'}"]
+            \ar[ddrr, bend right=30, "\concLF{\rho_1'}"']
+            \ar[dr, "\concLF{\hat\mwlA}"]
+            \ar[rr, dashed, "\concLF\vh"]
+                && {\concLF{\mwlA_1} \pltimes{\concLF\mwlA} \concLF{\mwlA_2}}
+                \ar[rr, "\ext^{\concLF{\rho_1}}{\concLF{\rho_2}}"]
+                    \ar[dr, dashed]
+                    \ar[dd, "\ext^{\concLF{\rho_2}}\concLF{\rho_1}"' yshift=20pt]
+                        && {\concLF{\mwlA_2}}
+                            \ar[dr, "\concLF{\mwlA_2}"']
+                            \ar[dd, "\concLF\rho"' yshift=20pt]
+        \\
+            & {\anyLF\mwlA}
+                \ar[rrrr, bend left=60, "\anyLF{\rho_2'}" xshift=20pt]
+                \ar[rr, dashed, "\anyLF\vh" xshift=-40pt]
+                \ar[ddrr, bend right=30, "\anyLF{\rho_1'}"']
+                    && {\anyLF{\mwlA_1} \pltimes{\anyLF\mwlA} \anyLF{\mwlA_2}}
+                        \ar[rr, "\ext^{\anyLF{\rho_2}}\anyLF{\rho_1}" xshift=-20pt]
+                        \ar[dd, "\ext^{\anyLF{\rho_1}}\anyLF{\rho_2}" yshift=20pt]
+                                && {\anyLF{\mwlA_2}}
+                                    \ar[dd, "\anyLF{\rho_2}"]
+        \\
+                && {\concLF{\mwlA_1}}
+                    \ar[rr, "\concLF{\rho_1}" xshift=-40pt]
+                    \ar[rd, "\ext^{\anyLF{\rho_1}}\anyLF{\rho_2}"']
+                        && {\concLF\mwlA}
+                            \ar[dr, "\concLF\mwlA"]
+        \\
+                    &&& {\anyLF{\mwlA_1}} 
+                            \ar[rr, "\anyLF{\rho_1}"]
+                            && {\anyLF\mwlA}
+    \end{tikzcd}
+    \end{center}
+\end{proof}
+
+\begin{example}
+    This is a pullback square
+    \begin{center}
+    \begin{tikzcd} 
+        {\varL\vb} 
+            \ar[r, "\pair{\varL{\va_1}}{\incl_2}"] 
+            \ar[d, "\pair{\varL{\va_2}}{\incl_2}"']
+            \pbsquare{dr}
+            & {\incl_1^{\va_1 \to \va_1 \oplus \vb}}
+                \ar[d, "\pair{\incl_1}{\concL{\va_1} \oplus \incl_2}"]
+        \\
+        {\concL{\va_2 \oplus \vb}}
+            \ar[r, "\pair{\incl_2}{\incl_2}"']
+            & {\concL{\va_1 \oplus (\va_2 \oplus \vb)}}
+    \end{tikzcd}
+    \end{center}
+\end{example}
+
+\subsubsection{Generated Cospans}
+
+\begin{lemma}[Generated Cospans in $\worldletC$]\label{lem:gen-cospan}
+    Given cospan $\anyLF{\mwlA_1} \xto{\sigma_1} \vw \xfrom{\sigma_2} \anyLF{\mwlA_2}$ in $\worldC$ 
+    we generate a cospan $\mwlA_1 \xto{\rho_1} \mwlA \xfrom{\rho_2} \mwlA_2$ in the least possible way, 
+    that is, it satisfies
+    \begin{itemize}
+        \item Satisfy $\anyLF{\mwlA} = \vw$, $\anyLF{\rho_1} = \sigma_1$ and $\anyLF{\rho_2} = \sigma_2$.
+        \item For any other cospan $\mwlA_1 \xto{\rho_1'} \hat\mwlA \xfrom{\rho_2'} \mwlA_2$ that factors through $\vw$
+                \begin{tikzcd}
+                    {\anyLF{\mwlA_1}} \ar[dr, "\anyLF{\rho_1'}"'] \ar[r, "\sigma_1"] & {\vw} \ar[d, dashed, "\exists \sigma'"] & {\anyLF{\mwlA_2}} \ar[l, "\sigma_2"'] \ar[dl, "\anyLF{\rho_2'}"] \\
+                                                                                      & {\anyLF{\hat\mwlA}}
+                \end{tikzcd},
+              there exists a unique $\vh : \mwlA \to \hat\mwlA$ that satisfies $\rho_1' = \vh \comp \rho_1$ and $\rho_2' = \vh \comp \rho_2$.
+    \end{itemize}
+
+    We say that $\rho_1, \rho_2$ are generated by $\sigma_1, \sigma_2$.
+    Intuitively, a generated cospan selects the smallest $\concLF{\mwlA}$ possible, that is, it selects the least concrete locations possible.
+\end{lemma}
+\begin{proof}
+    We define $\anyLF{\mwlA} = \vw$, $\anyLF{\rho_1} = \sigma_1$, $\anyLF{\rho_2} = \sigma_2$.
+    To define $\concLF{\mwlA}$ we first consider their common concrete locations through the pullback
+    \begin{center}
+    \begin{tikzcd}[sep=small]
+        {\concLF{\mwlA_1} \pltimes{\vw} \concLF{\mwlA_2}} 
+            \ar[rrrr, "\res_{\concLF{\mwlA_2};\sigma_2}\concLF{\mwlA_1};\sigma_1"] 
+            \ar[dd, "\res_{\concLF{\mwlA_1}; \sigma_1}\concLF{\mwlA_2}; \sigma_2"'] 
+            \pbsquare{ddrrrr}
+                &&&& {\concLF{\mwlA_2}} \ar[d, "\concLF{\mwlA_2}"] \\
+                &&&& {\anyLF{\mwlA_2}} \ar[d, "{\sigma_2}"] \\
+        {\concLF{\mwlA_1}} \ar[r, "\concLF{\mwlA_1}"'] 
+                & {\anyLF{\mwlA_1}} \ar[rrr, "{\sigma_1}"']
+                &&& {\vw}
+    \end{tikzcd}
+    \end{center}
+    and further take the L.I.C. in $\worldC$ of the pullback morphisms
+    \begin{center}
+    \begin{tikzcd}
+        {\concLF{\mwlA_1} \pltimes{\vw} \concLF{\mwlA_2}} 
+            \ar[rr, "\res_{\concLF{\mwlA_2}; \sigma_2}\concLF{\mwlA_1}; \sigma_1" yshift=5pt] 
+            \ar[dd, "\res_{\concLF{\mwlA_1}; \sigma_1}\concLF{\mwlA_2}; \sigma_2"']
+                && {\concLF{\mwlA_2}} \ar[dd, "\concLF{\rho_2}"] 
+    \\\\
+        {\concLF{\mwlA_1}} \ar[rr, "\concLF{\rho_1}"']
+                && {\concLF{\mwlA_1} \liplus{\concLF{\mwlA_1} \pltimes{\vw} \concLF{\mwlA_2}} \concLF{\mwlA_2}}
+                                           
+    \end{tikzcd}
+    \end{center}
+    The morphism $\concLF{\mwlA} \xto{\concLF{\mwlA}} \anyLF{\mwlA}$ is the unique morphism induced by the L.I.C. towards the pullback. 
+    The UP gives that the morphisms $\rho_1$, $\rho_2$ are commuting squares.
+
+    \paragraph{Least Property}
+    Consider a compatible cospan $\rho_1', \rho_2'$.
+    We only need to extend $\anyLF\vh = \sigma'$ to a morphism in $\worldletC$.
+    Let $\concLF\vh$ be the induced morphism by the L.I.C.
+    \begin{center}
+    \begin{tikzcd}
+        {\concLF{\mwlA_1} \pltimes{\vw} \concLF{\mwlA_2}} \ar[d, "\res_{\concLF{\mwlA_1}; \sigma_1}\concLF{\mwlA_2}; \sigma_2"']
+                                                                              \ar[rr, "\res_{\concLF{\mwlA_2}; \sigma_2}\concLF{\mwlA_1}; \sigma_1"]
+            && {\concLF{\mwlA_2}} \ar[d, "\concLF{\rho_2}"] \ar[rdd, bend left=40, "\concLF{\rho_2'}"] & \\
+        {\concLF{\mwlA_1}} \ar[rr, "\concLF{\rho_1}"'] \ar[rrrd, bend right=20, "\concLF{\rho_1'}"'] 
+            && {\concLF{\mwlA}} \ar[dr, dashed, "\concLF\vh"] & \\
+                                    &&& {\concLF{\hat\mwlA}}
+    \end{tikzcd}
+    \end{center}
+    The outer square commutes by
+    \begin{align*}
+        \concLF{\rho_2'} \comp (\res_{\concLF{\mwlA_2};\sigma_2}\concLF{\mwlA_1};\sigma_1) & = \concLF{\rho_1'} \comp (\res_{\concLF{\mwlA_1};\sigma_1}\concLF{\mwlA_2};\sigma_2) \iff \\
+        \concLF{\hat\mwlA} \comp \concLF{\rho_2'} \comp (\res_{\concLF{\mwlA_2};\sigma_2}\concLF{\mwlA_1};\sigma_1) & = \concLF{\hat\mwlA} \comp \concLF{\rho_1'} \comp (\res_{\concLF{\mwlA_1};\sigma_1}\concLF{\mwlA_2};\sigma_2) = \\
+        \anyLF{\rho_2'} \comp \concLF{\mwlA_2} \comp (\res_{\concLF{\mwlA_2};\sigma_2}\concLF{\mwlA_1};\sigma_1) & = \anyLF{\rho_2'} \comp \concLF{\mwlA_1} \comp (\res_{\concLF{\mwlA_1};\sigma_1}\concLF{\mwlA_2};\sigma_2) = \\
+        \sigma' \comp \sigma_2 \comp \concLF{\mwlA_2} \comp (\res_{\concLF{\mwlA_2};\sigma_2}\concLF{\mwlA_1};\sigma_1) & = \sigma' \comp \sigma_1 \comp \concLF{\mwlA_1} \comp (\res_{\concLF{\mwlA_1};\sigma_1}\concLF{\mwlA_2};\sigma_2)
+    \end{align*}
+    and satisfies independence by \cref{lem:pullback-mono-post-comp}.
+    Further $\vh$ is a commuting square, that is $\concLF{\hat\mwlA} \comp \concLF\vh = \anyLF\vh \comp \concLF{\mwlA}$, by the jointly epi property of $\concLF{\rho_1}$ and $\concLF{\rho_2}$.
+\end{proof}
+
+\begin{lemma}[Generated Cospans and Jointly Epi Property]\label{lem:gen-cospan-epi-prop}
+    A cospan $\mwlA_1 \xto{\rho_1} \mwlA \xfrom{\rho_2} \mwlA_2$ is 
+    generated by $\anyLF{\mwlA_1} \xto{\anyLF{\rho_1}} \anyLF{\mwlA} \xfrom{\anyLF{\rho_2}} \anyLF{\mwlA_2}$ 
+    iff $\concLF{\rho_1}$ and $\concLF{\rho_2}$ are jointly surjective.
+\end{lemma}
+\begin{proof}\nl
+    $\to$) 
+    Generated cospans are unique up to isomorphism, and so $\rho_1$, $\rho_2$ is iso to the cospan induced by \cref{lem:gen-cospan} at $\anyLF{\rho_1}$, $\anyLF{\rho_2}$. 
+    Since the cospan of \cref{lem:gen-cospan} at $\concLF\dash$ is a L.I.C., we have that $\concLF{\rho_1}$, $\concLF{\rho_2}$ are jointly epi.
+
+    $\from$)
+    We only need to show that the cospan $\rho_1$, $\rho_2$ satisfies the UP of generated cospans, so consider
+    \begin{center}
+    \begin{tikzcd}
+        {\anyLF{\mwlA_1}} 
+            \ar[dr, "\anyLF{\rho_1'}"'] \ar[r, "\anyLF{\rho_1}"] 
+            & {\anyLF{\mwlA}} 
+                \ar[d, dashed, "\exists \anyLF\vh"] 
+                & {\anyLF{\mwlA_2}} 
+                    \ar[l, "\anyLF{\rho_2}"'] \ar[dl, "\anyLF{\rho_2'}"] 
+        \\
+            & {\anyLF{\mwlA'}}
+    \end{tikzcd}
+    \end{center}
+    Define $\concLF\vh$ as 
+    \begin{align*}
+        \concLF\vh & : \concLF{\mwlA} \to \concLF{\mwlA'} \\
+        \concLF\vh(\va : \vC) & \eqdef \begin{cases} \concLF{\rho_1'}(\va_1)  & \;\mif\; \concLF{\rho_1}(\va_1) = \va \\
+                                                    \concLF{\rho_2'}(\va_2)  & \;\mif\; \concLF{\rho_2}(\va_2) = \va
+                                      \end{cases}
+    \end{align*}
+    It is well-defined for if $\concLF{\rho_1}(\va_1) = \va = \concLF{\rho_1}(\va_2)$, we have
+    \begin{align*}
+        \concLF{\mwlA}\concLF{\rho_1}(\va_1) &= \concLF{\mwlA}\concLF{\rho_2}(\va_2) \iff \\
+        \anyLF{\rho_1}\concLF{\mwlA_1}(\va_1) &= \anyLF{\rho_2}\concLF{\mwlA_2}(\va_2) \iff \\
+        \anyLF\vh\anyLF{\rho_1}\concLF{\mwlA_1}(\va_1) &= \anyLF\vh\anyLF{\rho_2}\concLF{\mwlA_2}(\va_2) \iff \\
+        \anyLF{\rho_1'}\concLF{\mwlA_1}(\va_1) &= \anyLF{\rho_2'}\concLF{\mwlA_2}(\va_2) \iff \\
+        \concLF{\mwlA'}\concLF{\rho_1'}(\va_1) &= \concLF{\mwlA'}\concLF{\rho_1'}(\va_2) \iff \\
+        \concLF{\rho_1'}(\va_1) &= \concLF{\rho_1'}(\va_2)
+    \end{align*}
+    It is easy to show that $\vh$ is a morphism in $\worldletC$ and uniqueness of $\vh$ follows from the jointly epi property. 
+\end{proof}
+
+\begin{lemma}[Instantiation data for Generated Cospans]\label{lem:gen-cospan-data}
+    Given a diagram of the form 
+        \begin{tikzcd} 
+            & {\mwlA} \ar[dl, "\rho_1"'] \ar[dr, "\rho_2"] & \\ 
+            {\mwlA_1} \ar[dr, "\rho_1'"'] && {\mwlA_2} \ar[dl, "\rho_2'"] \\
+                                                & {\hat\mwlA} &
+        \end{tikzcd} where $\rho_1',\rho_2'$ are generated cospands and $\rho_2$ carries the data $\mvarM : \dheapF(\concLF{\mwlA_2} \ominus \concLF{\rho_2}, \anyLF{\mwlA_2})$,
+        we can equip $\rho_1'$ with data $\eta_{\rho_1'} : \dheapF(\concLF{\hat\mwlA} \ominus \concLF{\rho_1'}, \anyLF{\hat\mwlA})$.
+\end{lemma}
+\begin{proof}
+    We have a canonical isomorphism
+    \[ \concLF{\hat\mwlA} \ominus \concLF{\rho_1'} \iso \concLF{\mwlA_2} \ominus \res_{(\concLF{\mwlA_2}; \anyLF{\rho_2'})}\concLF{\mwlA_1};\anyLF{\rho_1'} \]
+    and further from the pullback property
+    \begin{center}
+    \begin{tikzcd}[sep=small]
+    {\concLF\mwlA} \ar[rrrrrd, bend left=20, "\concLF{\rho_2}"] \ar[dddr, bend right=50, "\concLF{\rho_1}"'] \ar[dr, dashed, "\vh"] & 
+\\
+        & {\concLF{\mwlA_1} \pltimes{\vw} \concLF{\mwlA_2}} 
+        \ar[rrrr, "\res_{\concLF{\mwlA_2};\anyLF{\rho_2'}}\concLF{\mwlA_1};\anyLF{\rho_1'}"] 
+            \ar[dd, "\res_{\concLF{\mwlA_1}; \anyLF{\rho_1'}}\concLF{\mwlA_2}; \anyLF{\rho_2'}"] 
+            \pbsquare{ddrrrr}
+                &&&& {\concLF{\mwlA_2}} \ar[d, "\concLF{\mwlA_2}"] 
+\\
+                &&&&& {\anyLF{\mwlA_2}} \ar[d, "{\anyLF{\rho_2'}}"] 
+\\
+        & {\concLF{\mwlA_1}} \ar[r, "\concLF{\mwlA_1}"'] 
+            & {\anyLF{\mwlA_1}} \ar[rrr, "{\anyLF{\rho_1'}}"']
+                &&& {\anyLF{\hat\mwlA}}
+    \end{tikzcd}
+    \end{center}
+    we have 
+    \[ \concLF{\mwlA_2} \ominus \concLF{\rho_2} \iso (\concLF{\mwlA_2} \ominus \res_{(\concLF{\mwlA_2}; \anyLF{\rho_2'})}\concLF{\mwlA_1};\anyLF{\rho_1'}) \mplus 
+                                                (\concLF{\mwlA_1} \pltimes{\vw} \concLF{\mwlA_2} \ominus \vh) \]
+    Putting these together gives a morphism 
+    \[ \concLF{\hat\mwlA} \ominus \concLF{\rho_1'} \xto{\incl_1} \concLF{\mwlA_2} \ominus \concLF{\rho_2} \]
+    and so we define $\mvarM_{\rho_1'} = \dheapF(\incl_1, \anyLF{\rho_2'})(\mvarM)$.
+\end{proof}
+
+\subsubsection{Local Independence Structure}
+
+We equip $\worldletC$ with a local independence structure that takes into consideration the instantiations of location variables.
+
+\begin{definition}[Local Independent Squares in $\worldletC$]
+    \begin{tikzcd}[sep=small] 
+                    & {\mwlA} \ar[ld, "\rho_1"'] \ar[rd, "\rho_2"] & \\
+        {\mwlA_1} \ar[rd, "\rho_1'"'] &            & {\mwlA_2} \ar[ld, "\rho_2'"] \\
+                                &  {\hat\mwlA} &
+    \end{tikzcd} 
+    is a local independent square when the pullback of $\anyLF{\mwlA_1} \pltimes{\anyLF{\hat\mwlA}} \anyLF{\mwlA_2}$ is $\anyLF\mwlA$
+    \begin{center}
+        \begin{tikzcd}
+            {\anyLF\mwlA} \ar[r, "\anyLF{\rho_2}"] \ar[d, "\anyLF{\rho_1}"'] \pbsquare{dr} & {\anyLF{\mwlA_2}} \ar[d, "\anyLF{\rho'_2}"] \\
+            {\anyLF{\mwlA_1}} \ar[r, "\anyLF{\rho'_1}"']                                  & {\anyLF{\hat\mwlA}}
+        \end{tikzcd}
+    \end{center}
+    Thus an independent square conflates two locations $\va \in \anyLF{\mwlA_1}$ and $\vb \in \anyLF{\mwlA_2}$ only if they come from $\anyLF\mwlA$.
+\end{definition}
+
+\begin{lemma}[Local Independent Coproducts in $\worldletC$]\label{lem:lic-exist}
+    For every span $\mwlA_1 \xfrom{\rho_1} \mwlA \xto{\rho_2} \mwlA_2$ the local independent coproduct (L.I.C.) exists.
+\end{lemma}
+\begin{proof}
+    Consider the L.I.C. in $\worldC$
+    \begin{center}
+    \begin{tikzcd}
+        {\anyLF\mwlA} \ar[d, "{\anyLF{\rho_2}}"'] \ar[rr, "{\anyLF{\rho_1}}"] && {\anyLF{\mwlA_1}} \ar[d, "{\ext^{\anyLF{\rho_1}}\anyLF{\rho_2}}"] \\
+        {\anyLF{\mwlA_2}} \ar[rr, "{\ext^{\anyLF{\rho_2}}\anyLF{\rho_1}}"'] && {\anyLF{\mwlA_1} \liplus{\anyLF\mwlA} \anyLF{\mwlA_2}}
+    \end{tikzcd}
+    \end{center}
+
+    Using \cref{lem:gen-cospan} for $\anyLF{\mwlA_1} \xto{\ext^{\anyLF{\rho_1}}\anyLF{\rho_2}} \anyLF{\mwlA_1} \liplus{\anyLF\mwlA} \anyLF{\mwlA_2} \xfrom{\ext^{\anyLF{\rho_2}}\anyLF{\rho_1}} \anyLF{\mwlA_2}$ can extend this to morphisms in $\worldletC$
+        \[ \mwlA_1 \xto{\ext^{\rho_1}\rho_2} \mwlA_1 \liplus\mwlA \mwlA_2 \xfrom{\ext^{\rho_2}\rho_1} \mwlA_2 \]
+        We have that $\ext^{\rho_1}\rho_2 \comp \rho_1 = \ext^{\rho_2}\rho_1 \comp \rho_2$ from $\ext^{\anyLF{\rho_1}}\anyLF{\rho_2} \comp \anyLF{\rho_1} = \ext^{\anyLF{\rho_2}}\anyLF{\rho_1} \comp \anyLF{\rho_2}$.
+
+    \paragraph{Induced Morphism}
+    Consider the diagram where each square is independent.
+    \begin{center}
+    \begin{tikzcd}     
+                                          & {\mwlA} \ar[ld, "{\rho_1}"'] \ar[rd, "{\rho_2}"] & \\
+{\mwlA_1} \ar[rd, pos=0.30, "{\ext^{\rho_1}\rho_2}"] \ar[rdd, "\rho_1'"'] &   & {\mwlA_2} \ar[ld, pos=0.30,"{\ext^{\rho_2}\rho_1}"'] \ar[ldd, "\rho_2'"] \\
+                                                             & {\mwlA_1 \liplus\mwlA \mwlA_2} \ar[d, dashed, pos=0.20, "{\hat\rho}"] & \\
+                                          & {\hat\mwlA} &
+    \end{tikzcd}
+    \end{center}
+
+    The $\anyLF{\hat\rho}$ part of morphism $\hat\rho$ is induced by
+    \begin{center}
+    \begin{tikzcd}
+        {\anyLF\mwlA} \ar[d, "{\anyLF{\rho_2}}"'] \ar[rr, "{\anyLF{\rho_1}}"] 
+            && {\anyLF{\mwlA_1}} \ar[d, "{\ext^{\anyLF{\rho_1}}\anyLF{\rho_2}}"] \ar[rdd, bend left=40, "\anyLF{\rho_1'}"] & \\
+        {\anyLF{\mwlA_2}} \ar[rr, "{\ext^{\anyLF{\rho_2}}\anyLF{\rho_1}}"'] \ar[rrrd, bend right=20, "\anyLF{\rho_2'}"'] 
+            && {\anyLF{\mwlA_1} \liplus{\anyLF\mwlA} \anyLF{\mwlA_2}} \ar[dr, dashed, "\anyLF{\hat\rho}"] & \\
+                                                    &&& {\anyLF{\hat\mwlA}}
+    \end{tikzcd}
+    \end{center}
+    which by \cref{lem:gen-cospan} extends to a unique $\hat\rho$.
+    $\mcatI$-neutrality of the injections and composition of independent (product) squares follows from the independent structure on $\worldC$.
+\end{proof}
+
+\begin{example}\label{ex:worldletC-lic}
+The following diagram is a L.I.C. square: 
+\begin{center}
+    \begin{tikzcd}
+                            & {\varL{\vl_1,\vl_2,\vl_3}} \ar[ld] \ar[rd] & \\
+    {\anyL{\vl_1, \vl_2}{\vl_3,\vl_4}} \ar[rd] && {\anyL{\vl_1,\vl_3}{\vl_2,\vl_5}} \ar[ld] \\
+                            & {\anyL{\vl_1,\vl_2,\vl_3}{\vl_4,\vl_5}}
+    \end{tikzcd}
+\end{center}
+Notice that location variables $\vl_4$ and $\vl_5$ are not conflated because they are fresh w.r.t. $\varL{\vl_1,\vl_2,\vl_3}$.
+\end{example}
+
+\begin{remark}\label{rem:lic-WL-data}
+Applying \cref{lem:gen-cospan-data} to the L.I.C. of morphisms $\mwlA_1 \xfrom{\rho_1} \mwlA \xto{\rho_2} \mwlA_2$,
+we have that if $\rho_1$ is equipped with instantiation data $\mvarM : \dheapF(\concLF{\mwlA_1} \ominus \concLF{\rho_1},\anyLF{\mwlA_1})$,
+then $\ext^{\rho_2}\rho_1$ can be equipped with instantiation data 
+\[ \mvarM_{\ext^{\rho_2}\rho_1} : \dheapF(\concLF{\mwlA_1 \liplus\mwlA \mwlA_2} \ominus \concLF{\ext^{\rho_2}\rho_1}, \anyLF{\mwlA_1 \liplus\mwlA \mwlA_2}) \] 
+\end{remark}
+
+\begin{example}
+    Consider the square from \cref{ex:worldletC-lic}.
+    If morphism $\rho_1$ is equipped with instantiation data $\mvarM : \dheapF(\{\vl_1, \vl_2\}, \{\vl_1,\vl_2,\vl_3,\vl_4\})$,
+    we equip $\ext^{\rho_2}\rho_1$ with instantiation data $\dheapF(\{\vl_2 \}, \{\vl_1,\vl_2,\vl_3, \vl_4, \vl_5\})$ by $\dheapF(\incl_{\vl_2 \inclto \vl_1,\vl_2}, \incl_{\vl_1,\vl_2,\vl_3,\vl_4 \inclto \vl_1,\vl_2,\vl_3,\vl_4,\vl_5})(\mvarM)$.
+\end{example}
+
+\begin{lemma}[Pasting Law for Local Independent Coproducts]\label{lem:lic-pasting}
+    In a diagram
+    \begin{tikzcd}
+        {\mwlA} \ar[r, "\rho_1"] \ar[d, "\rho_1'"']
+            & {\mwlA_1} \ar[r, "\rho_3"] \ar[d, "\rho_2"]
+                & {\mwlA_3} \ar[d, "\rho_3'"]
+        \\
+        {\mwlA_1'} \ar[r, "\rho_2'"']
+            & {\mwlA_2} \ar[r, "\rho_3''"']
+                & {\mwlA_3'}
+    \end{tikzcd}
+    where the left square is a L.I.C., then the whole square is a L.I.C. iff the right square is.
+\end{lemma}
+\begin{proof}
+    By \cref{lem:gen-cospan-epi-prop}, to show that a commuting square is a L.I.C., it is enough to show that the morphisms out of the span are jointly surjective at the $\anyLF\dash$, and $\concLF\dash$ level, and further that we have a pullback at the $\anyLF\dash$ level.
+
+    For the $\to$ direction, it is clear that if any $\anyLF{\rho_3''}$ and $\anyLF{\rho_3'}$ are not jointly surjective then the whole square cannot be as well which is a contradiction.
+    The same applies to the $\concLF\dash$ level, and so the right square must be jointly surjective.
+    We must further show that we have a pullback at the $\anyLF\dash$ level, and so consider $\anyLF{\rho_3''}(\vl') = \anyLF{\rho_3'}(\vl)$.
+    From the left square being a L.I.C. we have that $\anyLF{\rho_2'}$ and $\anyLF{\rho_2}$ are jointly surjective.
+    So if $\anyLF{\rho_2}(\vl'') = \vl'$ then we are done. 
+    Otherwise we have $\anyLF{\rho_2'}(\vl'') = \vl'$, 
+    and by the outer square being L.I.C., it is a pullback and therefor, 
+    $\vl'''$ and $\vl$ are related by $\anyLF{\mwlA}$, which implies that they are related by $\anyLF{\mwlA_1}$ also.
+    \nl
+    For the $\from$ direction, consider a $\vl : \vC \in \anyLF{\mwlA_3'}$, and we show that it is mapped from $\anyLF{\mwlA_1'}$ or $\anyLF{\mwlA_3}$.
+    By the right square being jointly surjective, either $\vl$ is mapped from $\anyLF{\mwlA_3}$ or it comes from $\anyLF{\mwlA_2}$.
+    If it comes from $\anyLF{\mwlA_2}$, then by the left square being L.I.C. either it is mapped from $\anyLF{\mwlA_1'}$ or it is mapped from $\anyLF{\mwlA_1}$ and since it is a commuting square, it must also be mapped from $\anyLF{\mwlA_3}$.
+    The same reasoning applies to $\concLF\dash$.
+    That the outer square is also a pullback at the $\anyLF\dash$ level follows from pullback pasting.
+\end{proof}
+
+\subsubsection{Variable Preserving Morphisms}
+
+We identify a class of morphisms in $\worldletC$: morphisms that do not instantiate any location variables from $\varLF{\mwlA_1}$.
+We call these morphisms variable preserving since every variable in $\varLF{\mwlA_1}$ is also a variable in $\varLF{\mwlA_2}$.
+\begin{definition}[Variable Preserving Morphisms]
+A morphism $\rho : \mwlA_1 \to \mwlA_2$ is variable preserving if it satisfies $\concLF{\mwlA_2} \pltimes{\anyLF{\mwlA_2}} \varLF{\mwlA_1} = \emptyset$.
+\end{definition}
+\begin{example}
+The morphism $\varL{\vl_1} \to \anyL{\vl_2}{\vl_2,\vl_3}$ is a variable preserving morphism since variable $\vl_1$ from the domain is mapped to a variable in the codomain.
+The morphism $\varL{\vl_1} \to \concL{\vl_1}$ is not a variable preserving morphism since variable $\vl_1$ is instantiated by the morphism.
+\end{example}
+
+\begin{lemma}[Variable Preserving Property Equivalence]\label{lem:vpres-prop}
+    Let $\rho : \mwlA_1 \to \mwlA_2$. We have the following equivalences
+
+    \begin{tikzcd}
+        {\emptyset} 
+            \ar[r] \ar[d] \pbsquare{dr} 
+            & {\varLF{\mwlA_1}} 
+                \ar[d, "\varLF\rho"'] 
+        \\
+        {\concLF{\mwlA_2}} 
+            \ar[r, "\concLF{\mwlA_2}"'] 
+            & {\anyLF{\mwlA_2}}
+    \end{tikzcd} $\xLeftrightarrow{(1)}$
+    \begin{tikzcd}
+        {\anyLF{\mwlA_1}} 
+            \ar[r, "\anyLF\rho"]
+            & {\anyLF{\mwlA_2}}
+        \\
+        {\concLF{\mwlA_1}} 
+            \ar[u, "\concLF{\mwlA_1}"] \ar[r, "\concLF\rho"] \pbsquare{ur}
+            & {\concLF{\mwlA_2}} 
+                \ar[u, "\concLF{\mwlA_2}"]
+    \end{tikzcd} $\xLeftrightarrow{(2)}$
+    \begin{tikzcd}
+        {\varLF{\mwlA_1}} 
+            \ar[dr, "\varLF\rho"'] \ar[r, dashed, "\exists \varLF\rho\res|{\mwlA_2}"] 
+            & {\varLF{\mwlA_2}} 
+                \ar[d, "\varLF{\mwlA_2}"] 
+        \\
+            & {\anyLF{\mwlA_2}}
+    \end{tikzcd} $\xLeftrightarrow{(3)}$
+    \begin{tikzcd}
+        {\concLF{\mwlA_2} \ominus \concLF\rho} 
+            \ar[d, dashed, "\exists \concLF{\mwlA_2}\res|\rho"] \ar[r, "\compl{\concLF\rho}"] 
+            & {\concLF{\mwlA_2}} 
+                \ar[d, "\concLF{\mwlA_2}"'] 
+        \\
+        {\anyLF{\mwlA_2} \ominus \anyLF\rho} 
+            \ar[r, "\compl{\anyLF\rho}"'] 
+            & {\anyLF{\mwlA_2}}
+    \end{tikzcd}
+
+\end{lemma}
+\begin{proof}\nl
+    For (1), consider the canonical isomorphism $\anyLF{\mwlA_1} \iso \concLF{\mwlA_1} \mplus \varLF{\mwlA_1}$.
+
+    For $\xRightarrow{(2)}$ consider $\varLF\rho : \varLF{\mwlA_1} \to \anyLF{\mwlA_2} \iso \concLF{\mwlA_2} \mplus \varLF{\mwlA_2}$.
+    If $\varLF\rho$ maps to $\concLF{\mwlA_2}$ we get a contradiction from the pullback.
+
+    For $\xLeftarrow{(2)}$, we have the diagram 
+    \begin{tikzcd}
+        {\emptyset} \ar[d] \ar[r] & {\varLF{\mwlA_1}} \ar[d, "\varLF\rho"'] \ar[r, dashed, "\varLF\rho\res|{\mwlA_2}"] & {\varLF{\mwlA_2}} \ar[dl, "\varLF{\mwlA_2}"] \\
+        {\concLF{\mwlA_2}} \ar[r, "\concLF{\mwlA_2}"] & {\anyLF{\mwlA_2}}
+    \end{tikzcd}
+    which is a pullback since $\img{\varLF{\mwlA_2}} \setInt \img{\concLF{\mwlA_2}} = \emptyset$ which makes the inner square a pullback.
+
+    For $\xRightarrow{(3)}$ the second pullback gives $\concLF{\mwlA_2}\compl{\concLF\rho}(\vl : \vC) \not\in \img{\anyLF\rho}$.
+
+    For $\xLeftarrow{(3)}$, we show $\concLF{\mwlA_2} \pltimes{\anyLF{\mwlA_2}} \varLF{\mwlA_1} = \emptyset$, and so consider $\varLF\rho(\vl : \vC) = \concLF{\mwlA_2}(\vl' : \vC)$.
+    From $\rho$ being a commuting square we have $\vl' : \vC \in \concLF{\mwlA_2} \ominus \concLF\rho$. 
+    But then $\concLF{\mwlA_2}(\vl') \in \anyLF{\mwlA_2} \ominus \anyLF\rho$ which is a contradiction as it must also be equal to $\varLF\rho(\vl)$.
+\end{proof}
+
+\begin{notation}
+    For a variable preserving morphism $\mwlA_1 \xto\rho \mwlA_2$, 
+    let $\compl\rho : (\mwlA_2 \ominus \rho) \to \mwlA_2$ denote the morphism in $\worldletC$ given by $\xRightarrow{(3)}$ in \cref{lem:vpres-prop}.
+\end{notation}
+
+\begin{lemma}[Variable Preservation Closed Under Composition]\label{lem:comp-vpres}
+    Variable preserving morphisms are closed under composition.
+\end{lemma}
+\begin{proof}
+    Follows directly by pullback pasting.
+\end{proof}
+
+\begin{lemma}[Variable Preserving Cancellation]\label{lem:vpres-cancl}
+    In \begin{tikzcd}
+        {\mwlA_1} 
+            \ar[rr, "\rho"] \ar[dr, "\rho_1"']
+                && {\mwlA_3}
+        \\
+            & {\mwlA_2}
+                \ar[ur, "\rho_2"']
+    \end{tikzcd}
+    if $\rho$ and $\rho_2$ are variable preserving, so is $\rho_1$.
+\end{lemma}
+\begin{proof}
+    Follows directly by pullback pasting.
+\end{proof}
+
+\begin{lemma}[Equalizers are Variable Preserving]\label{lem:eq-vpres-worldletC}
+   In an equalizer diagram
+    \begin{center}
+    \begin{tikzcd}
+        {\mwlA_1} \ar[r, "\ve"] & {\mwlA_2} \ar[rr, shift left=1,"\rho_1"] \ar[rr, shift right=1, "\rho_2"'] && {\mwlA_3}
+    \end{tikzcd}
+    \end{center}
+    $\ve$ is variable preserving.
+\end{lemma}
+\begin{proof}\nl
+    We want to show $\concLF{\mwlA_2} \pltimes{\anyLF{\mwlA_2}} \varLF{\mwlA_1} = \emptyset$ and so consider
+    \begin{center}
+        \begin{tikzcd}
+            {\vw} \ar[rrd, bend left=30, "\tau_2"] \ar[ddr, bend right=30, "\tau_1"'] && \\
+                                                          & {\emptyset} \ar[r] \ar[d]                      & {\varLF{\mwlA_1}} \ar[d, "\varLF\ve"] \\
+                                                          & {\concLF{\mwlA_2}} \ar[r, "\concLF{\mwlA_2}"'] & {\anyLF{\mwlA_2}}
+        \end{tikzcd}
+    \end{center}
+    Notice that the following square $\ve'$ commutes
+    \begin{center}
+        \begin{tikzcd}
+            {\concLF{\mwlA_1} \mplus \varLF{\mwlA_1} \iso \anyLF{\mwlA_1}} \ar[r, "\anyLF\ve"] & {\anyLF{\mwlA_2}} \\
+            {\concLF{\mwlA_1} \mplus \vw} \ar[u, "1 \mplus \tau_2"] \ar[r, "\copair{\concLF\ve}{\tau_1}"'] & {\concLF{\mwlA_2}} \ar[u, "\concLF{\mwlA_2}"']
+        \end{tikzcd}
+    \end{center}
+    and the copairing $\copair{\concLF\ve}{\tau_1}$ is mono
+    \begin{align*}
+        \copair{\concLF\ve}{\tau_1} \comp \theta_1 & = \copair{\concLF\ve}{\tau_1} \comp \theta_2 \iff \\
+        \concLF{\mwlA_2} \comp \copair{\concLF\ve}{\tau_1} \comp \theta_1 & = \concLF{\mwlA_2} \comp \copair{\concLF\ve}{\tau_1} \comp \theta_2 \iff \\
+        \anyLF\ve \comp 1 \oplus \tau_2 \comp \theta_1 & = \anyLF\ve \comp 1 \oplus \tau_2 \comp \theta_2 \iff \\
+        1 \oplus \tau_2 \comp \theta_1 & = 1 \oplus \tau_2 \comp \theta_2 \iff \\
+        \theta_1 & = \theta_2
+    \end{align*}
+
+    Further notice that $\ve'$ commutes with $\rho_1$, $\rho_2$ from $\anyLF{\rho_1} \comp \anyLF\ve = \anyLF{\rho_1} \comp \anyLF\ve$
+    \begin{align*}
+        \concLF{\rho_1} \comp \tau_1 &= \concLF{\rho_2} \comp \tau_1 \iff \\
+        \concLF{\mwlA_3} \comp \concLF{\rho_1} \comp \tau_1   &= \concLF{\mwlA_3} \comp \concLF{\rho_2} \comp \tau_1 \iff \\
+        \anyLF{\rho_1} \comp \concLF{\mwlA_2} \comp \tau_1      &= \anyLF{\rho_2} \comp \concLF{\mwlA_2} \comp \tau_1 \iff \\
+        \anyLF{\rho_1} \comp \varLF\ve \comp \tau_2  &= \anyLF{\rho_2} \comp \varLF\ve \comp \tau_2 =  \\
+        \anyLF{\rho_1} \comp \anyLF\ve \comp \varLF{\mwlA_1} \comp \tau_2  &= \anyLF{\rho_2} \comp \anyLF\ve \comp \varLF{\mwlA_1} \comp \tau_2
+    \end{align*}
+    and so the universal property of the equalizer gives us an injective morphism $\concLF{\mwlA_1} \mplus \vw \to \concLF{\mwlA_1}$, which means $\vw = \emptyset$. 
+\end{proof}
+
+\begin{lemma}[Regular Monos in $\worldletC$]\label{lem:rmono-vpres-worldletC}
+   A morphism $\rho : \mwlA_1 \to \mwlA_2$ in $\worldletC$ is regular mono iff $\rho$ is variable preserving. 
+\end{lemma}
+\begin{proof}
+    \nl
+    $\to$) Follows directly from \cref{lem:eq-vpres-worldletC}.
+    \nl
+    $\from$)
+    We show that this is an equalizer diagram: 
+    \begin{center}
+    \begin{tikzcd}
+        {\mwlA_1} \ar[r, "{\rho}"] & {\mwlA_2} \ar[rr, shift left=1,"{\ext^\rho\rho}_l"] \ar[rr, shift right=1, "{\ext^\rho\rho}_r"'] && {\mwlA_2 \liplus{\mwlA_1} \mwlA_2}
+    \end{tikzcd}
+    \end{center}
+    
+    From \cref{lem:vpres-prop} and \cref{lem:lic-vpres} we have $\concLF{\mwlA_2}\res|\rho$ and we can simplify the diagram to
+    \begin{center}
+    \begin{tikzcd}
+            & {\anyLF{\mwlA_1} \mplus (\anyLF{\mwlA_2} \ominus \anyLF\rho)} 
+            \ar[rr, shift left=1, "1 \mplus \incl_1"] 
+            \ar[rr, shift right=1, "1 \mplus \incl_2"'] 
+                && {\anyLF{\mwlA_1} \mplus (\anyLF{\mwlA_2} \ominus \anyLF\rho) \mplus (\anyLF{\mwlA_2} \ominus \anyLF\rho)} & 
+\\
+    {\mwlA_2} \ar[r, phantom, pos=0.20, "\iso"] & {} && {} \ar[r, phantom, pos=0.95, "\iso"] & {\mwlA_2 \liplus{\mwlA_1} \mwlA_2} 
+\\
+            & {\concLF{\mwlA_1} \mplus (\concLF{\mwlA_2} \ominus \concLF\rho)} 
+            \ar[uu, "\concLF{\mwlA_1} \mplus \concLF{\mwlA_2}\res|\rho"'] 
+            \ar[rr, shift left=1, "1 \mplus \incl_1"] 
+            \ar[rr, shift right=1, "1 \mplus \incl_2"']    
+                                                        && {\concLF{\mwlA_1} \mplus (\concLF{\mwlA_2} \ominus \concLF\rho) \mplus (\concLF{\mwlA_2} \ominus \concLF\rho)} 
+        \ar[uu, "\concLF{\mwlA_1} \mplus \concLF{\mwlA_2}\res|\rho \mplus \concLF{\mwlA_2}\res|\rho"'] & \\
+    \end{tikzcd}
+    \end{center}
+    Consider $(1 \mplus \incl_1) \comp \iso \comp \phi = (1 \mplus \incl_2) \comp \iso \comp \phi$. Then $\phi$ must factor through $\rho$ and uniqueness follows from $\rho$ being mono.
+\end{proof}
+
+\begin{lemma}[Isos are Variable Preserving]\label{lem:iso-vpres}
+    All isomorphisms are variable preserving morphisms.
+\end{lemma}
+\begin{proof} Follows from \cref{lem:rmono-vpres-worldletC}. \end{proof}
+
+\begin{lemma}[Local Independent Coproducts and Variable Preserving Property]\label{lem:lic-vpres}
+    In a L.I.C. where $\rho_2$ is a variable preserving morphism
+    \begin{center}
+    \begin{tikzcd}[sep=small]     
+                                                     & {\mwlA} \ar[ld, "{\rho_1}"'] \ar[rd, "{\rho_2}" black]  & \\
+        {\mwlA_1} \ar[rd, "{\ext^{\rho_1}\rho_2}"'] &                                                                     & {\mwlA_2} \ar[ld, "{\ext^{\rho_2}\rho_1}"] \\
+                                                     &              {\mwlA_1 \liplus\mwlA \mwlA_2}                      &
+    \end{tikzcd}
+    \end{center}
+    we have that $\mwlA_1 \liplus\mwlA \mwlA_2 \iso \concLF{\mwlA_1} \liplus{\concLF\mwlA} \concLF{\mwlA_2} \xdashto{\concLF{\mwlA_1} \mplus \concLF{\mwlA_2}\res|{\rho_2}}
+                                                                                                       \anyLF{\mwlA_1} \liplus{\anyLF\mwlA} \anyLF{\mwlA_2}$ and
+                 $\ext^{\rho_1}\rho_2$ is variable preserving as well.
+\end{lemma}
+\begin{proof}\nl
+    Notice that this is a pullback square
+    \begin{center}
+    \begin{tikzcd}[sep=small]
+        {\concLF\mwlA} \ar[rrrr, "\concLF{\rho_1}"] \ar[dd, "\concLF{\rho_2}"'] \pbsquare{ddrrrr}
+                  &&&& {\concLF{\mwlA_1}} \ar[d, "\concLF{\mwlA_1}"] \\
+                  &&&& {\anyLF{\mwlA_1}} \ar[d, "\ext^{\anyLF{\rho_1}}\anyLF{\rho_2}"] \\
+        {\concLF{\mwlA_2}} \ar[r, "\concLF{\mwlA_2}"'] 
+                  & {\anyLF{\mwlA_2}} \ar[rrr, "\ext^{\anyLF{\rho_2}}\anyLF{\rho_1}"']
+                  &&& {\anyLF{\mwlA_1} \liplus{\anyLF\mwlA} \anyLF{\mwlA_2}}
+    \end{tikzcd}
+    \end{center}
+    By noticing the canonical isomorphism 
+    \[ \anyLF{\mwlA_1} \liplus{\anyLF\mwlA} \anyLF{\mwlA_2} \iso \concLF{\mwlA} \oplus \varLF\mwlA \oplus (\anyLF{\mwlA_1} \ominus \anyLF{\rho_1})
+                                                                                               \oplus (\anyLF{\mwlA_2} \ominus \anyLF{\rho_2}) \]
+    and that $\ext^{\anyLF{\rho_1}}\anyLF{\rho_2} \comp \concLF{\mwlA_1}$ maps to $\concLF\mwlA$, $\varLF\mwlA$ and $\anyLF{\mwlA_1} \ominus \anyLF{\rho_1}$,
+    whereas $\ext^{\anyLF{\rho_2}}\anyLF{\rho_1} \comp \concLF{\mwlA_2}$ maps to $\concLF\mwlA$ and $(\anyLF{\mwlA_2} \ominus \anyLF{\rho_2})$ only (via $\concLF{\mwlA_2}\res|{\rho_2}$).
+
+    That the induced morphism $\concLF{\mwlA_1} \liplus{\concLF{\mwlA}} \concLF{\mwlA_2}$ is $\concLF{\mwlA_1} \mplus \concLF{\mwlA_2}\res|{\rho_2}$ follows from uniqueness 
+    ($\concLF{\mwlA_1}$ here has the isomorphic type $\concLF\mwlA \mplus (\concLF{\mwlA_1} \ominus \concLF{\rho_1}) \to \anyLF\mwlA \mplus (\anyLF{\mwlA_1} \ominus \anyLF{\rho_1})$). 
+
+    That $\ext^{\rho_1}\rho_2$ is variable preserving follows from
+    \begin{center}
+    \begin{tikzcd}
+        {(\concLF{\mwlA_1} \liplus{\concLF\mwlA} \concLF{\mwlA_2}) \ominus \ext^{\concLF{\rho_1}}\concLF{\rho_2}} 
+            \ar[dd, bend right=40, "\iso"', end anchor=west] \ar[r, "\compl{\ext^{\concLF{\rho_1}}\concLF{\rho_2}}" yshift=5pt]
+            & {\concLF{\mwlA_1} \liplus{\concLF\mwlA} \concLF{\mwlA_2}} 
+                \ar[r, "\concLF{\mwlA_1} \liplus{\concLF\mwlA} \concLF{\mwlA_2}"]
+                & {\anyLF{\mwlA_1} \liplus{\anyLF\mwlA} \anyLF{\mwlA_2}} 
+        \\
+        {\concLF{\mwlA_2}} 
+            \ar[r, "\concLF{\mwlA_2}"] \ar[ur, "\ext^{\concLF{\mwlA_2}}\concLF{\mwlA_1}"]
+            & {\anyLF{\mwlA_2}} 
+                \ar[ru, "\ext^{\anyLF{\rho_2}}\anyLF{\rho_1}"']
+        \\
+        {\concLF{\mwlA_2} \ominus \concLF{\rho_2}} 
+            \ar[u, "\compl{\concLF{\rho_2}}"'] \ar[r, "\concLF{\mwlA_2}\res|{\rho_2}"'] 
+            & {\anyLF{\mwlA_2} \ominus \anyLF{\rho_2}} 
+                \ar[u, "\compl{\anyLF{\rho_2}}"'] \ar[r, "\iso"']
+                & {(\anyLF{\mwlA_1} \liplus{\anyLF\mwlA} \anyLF{\mwlA_2}) \ominus \ext^{\anyLF{\rho_1}}\anyLF{\rho_2}} 
+                    \ar[uu, "\compl{\ext^{\anyLF{\rho_1}}\anyLF{\rho_2}}"']
+    \end{tikzcd}
+    \end{center}
+\end{proof}
+
+\begin{lemma}[Pullbacks and Variable Preserving Property]\label{lem:pullback-vpres}
+    Let $\rho_2$ be variable preserving in 
+    \begin{center}
+    \begin{tikzcd}[sep=small]     
+            & {\mwlA} \ar[ld, "\rho_1"'] \ar[rd, "\rho_2"] 
+        \\
+        {\mwlA_1} \ar[rd, "\rho_1'"'] 
+                && {\mwlA_2} \ar[ld, "\rho_2'"] 
+        \\
+            & {\hat\mwlA}
+    \end{tikzcd}
+    \end{center}
+    Then the above diagram is a pullback iff its $\anyLF\dash$-image is a pullback.
+\end{lemma}
+\begin{proof}
+    The $\to$ direction is immediate by \cref{lem:pullbacks-worldletC}.
+    For $\from$, by \cref{lem:pullback-mono-post-comp} it is enough to show that
+    \begin{tikzcd}[sep=small]
+        {\concLF\mwlA} 
+            \ar[rr, "\concLF{\rho_1}"] \ar[dd, "\concLF{\rho_2}"]
+            && {\concLF{\mwlA_1}}
+                \ar[d, "\concLF{\rho_1'}"]
+        \\
+            && {\concLF{\hat\mwlA}}
+                \ar[d, "\concLF{\hat\mwlA}"]
+        \\
+        {\concLF{\mwlA_2}}
+            \ar[r, "\concLF{\rho_2'}"]
+                & {\concLF{\hat\mwlA}}
+                    \ar[r, "\concLF{\hat\mwlA}"]
+                    & {\anyLF{\hat\mwlA}}
+    \end{tikzcd}
+    is a pullback which is the same as
+    \begin{tikzcd}[sep=small]
+        {\concLF\mwlA} 
+            \ar[rr, "\concLF{\rho_1}"] \ar[dd, "\concLF{\rho_2}"]
+            && {\concLF{\mwlA_1}}
+                \ar[d, "\concLF{\mwlA_1}"]
+        \\
+            && {\anyLF{\mwlA_1}}
+                \ar[d, "\anyLF{\rho_1'}"]
+        \\
+        {\concLF{\mwlA_2}}
+            \ar[r, "\concLF{\mwlA_2}"]
+                & {\anyLF{\mwlA_2}}
+                    \ar[r, "\anyLF{\rho_2'}"]
+                    & {\anyLF{\hat\mwlA}}
+    \end{tikzcd}
+    which is given by the pullback
+    \begin{tikzcd}
+        {\concLF\mwlA} 
+            \ar[r, "\concLF\mwlA"] \ar[d, "\concLF{\rho_2}"'] \pbsquare{dr}
+            & {\anyLF\mwlA}
+                \ar[r, "\anyLF{\rho_1'}"] \ar[d, "\anyLF{\rho_2}"] \pbsquare{dr}
+                    & {\anyLF{\mwlA_1}}
+                        \ar[d, "\anyLF{\rho_1'}"]
+        \\
+        {\concLF{\mwlA_2}}
+            \ar[r, "\concLF{\mwlA_2}"] 
+                & {\anyLF{\mwlA_2}}
+                    \ar[r, "\anyLF{\rho_2'}"]
+                    & {\anyLF{\hat\mwlA}}
+    \end{tikzcd} and \cref{lem:pullback-factoring}.
+\end{proof}
+
+\subsubsection{Variable Surjective Morphisms}
+
+We identify another class of morphisms in $\worldletC$: morphisms that do not introduce location variables.
+We call these morphisms variable surjective since every variable in $\varLF{\mwlA_2}$ is mapped by a variable in $\varLF{\mwlA_1}$.
+\begin{definition}[Variable Surjective Morphisms]
+A morphism $\rho : \mwlA_1 \to \mwlA_2$ is variable surjective if it satisfies $(\anyLF{\mwlA_2} \ominus \varLF\rho) \pltimes{\anyLF{\mwlA_2}} \varLF{\mwlA_2} = \emptyset$.
+\end{definition}
+\begin{example}
+    The morphism $\varL{\vl,\vl'} \to \anyL\vl{\vl'}$ is a variable surjective morphism since variable $\vl'$ from the codomain comes from the domain.
+    The morphism $\varL\vl \to \anyL{\vl}{\vl'}$ is not a variable surjective morphism since variable $\vl'$ is fresh.
+\end{example}
+
+\begin{lemma}[Variable Surjective Property Equivalence]\label{lem:vrefl-prop}
+    Let $\rho : \mwlA_1 \to \mwlA_2$. We have the following equivalences
+    \begin{center}
+    \begin{tikzcd}
+        {\emptyset} \ar[r] \ar[d] \pbsquare{dr} & {\anyLF{\mwlA_2} \ominus \varLF\rho} \ar[d, "\compl{\varLF\rho}"'] \\
+        {\varLF{\mwlA_2}} \ar[r, "\varLF{\mwlA_2}"'] & {\anyLF{\mwlA_2}}
+    \end{tikzcd} $\xLeftrightarrow{(1)}$
+    \begin{tikzcd}
+        {\varLF{\mwlA_2}} \ar[rr, dashed, "\exists \inv^{\varLF\rho}\res|{\mwlA_2}"] \ar[drr, "\varLF{\mwlA_2}"'] && {\varLF{\mwlA_1}} \ar[d, "\varLF\rho"'] \\
+                                                                                                                   && {\anyLF{\mwlA_2}}
+    \end{tikzcd} $\xLeftrightarrow{(2)}$
+    \begin{tikzcd}
+        {\concLF{\mwlA_2} \ominus \concLF\rho} \ar[r, "\compl{\concLF\rho}"] & {\concLF{\mwlA_2}} \ar[d, "\concLF{\mwlA_2}"] \\
+        {\anyLF{\mwlA_2} \ominus \anyLF\rho} \ar[u, dashed, "\exists \inv^{\concLF{\mwlA_2}}\res|\rho"] \ar[r, "\compl{\anyLF\rho}"'] & {\anyLF{\mwlA_2}}
+    \end{tikzcd}
+    \end{center}
+\end{lemma}
+\begin{proof}
+    For $\xRightarrow{(1)}$, consider $\varLF\rho : \varLF{\mwlA_1} \to \anyLF{\mwlA_2} \iso \concLF{\mwlA_2} \mplus \varLF{\mwlA_2}$.
+    If there exists $\va : \vC \in \varLF{\mwlA_2}$ that $\varLF\rho$ does not map to, it must also be an element of $\anyLF{\mwlA_2} \ominus \varLF\rho$ by definition. 
+    But then the pullback gives us a contradiction.
+    For $\xLeftarrow{(1)}$, we have a diagram
+    \begin{center}
+    \begin{tikzcd}
+        {\emptyset} \ar[d] \ar[r] & {\anyLF{\mwlA_2} \ominus \varLF\rho} \ar[d, "\compl{\varLF\rho}"] \\
+        {\varLF{\mwlA_2}} \ar[r, "\varLF{\mwlA_2}"] \ar[dr, "\inv^{\varLF\rho}\res|{\mwlA_2}"'] & {\anyLF{\mwlA_2}} \\
+                                                                                                & {\varLF{\mwlA_1}} \ar[u, "\varLF\rho"']
+    \end{tikzcd}
+    \end{center}
+    which is a pullback since $\img{\varLF\rho} \setInt \img{\compl{\varLF\rho}} = \emptyset$.
+    For $\xRightarrow{(2)}$, first notice that this is a pullback
+    \begin{center}
+    \begin{tikzcd}
+        {\emptyset} \ar[d] \ar[r] \pbsquare{dr} & {\anyLF{\mwlA_2} \ominus \varLF\rho} \ar[d, "\compl{\anyLF\rho}"] \\
+        {\varLF{\mwlA_2}} \ar[r, "\varLF{\mwlA_2}"'] & {\anyLF{\mwlA_2}}
+    \end{tikzcd}
+    \end{center}
+    given by the inclusion $\anyLF{\mwlA_2} \ominus \anyLF\rho \inclto \anyLF{\mwlA_2} \ominus \varLF\rho$ and pullback pasting.
+    Now consider the morphism
+    \[ \anyLF{\mwlA_2} \ominus \anyLF\rho \xto{\compl{\anyLF\rho}} \anyLF{\mwlA_2} \iso \concLF{\mwlA_1} \mplus (\concLF{\mwlA_2} \ominus \concLF\rho) \mplus \varLF{\mwlA_2} \]
+    From $\rho$ being a commuting square it cannot map to $\concLF{\mwlA_1}$, and from the pullback it can also not map to $\varLF{\mwlA_2}$.
+    Lastly for $\xLeftarrow{(2)}$, consider $\varLF\rho : \varLF{\mwlA_1} \to \anyLF{\mwlA_2} \iso \concLF{\mwlA_2} \mplus \varLF{\mwlA_2}$, and a $\va : \vC \in \varLF{\mwlA_2}$ that is not mapped to from $\varLF\rho$.
+    This gives us that either $\va \in \anyLF{\mwlA_2} \ominus \anyLF\rho$ which is a contradiction from $\inv^{\concLF{\mwlA_2}}\res|\rho$
+    or it comes from $\concLF{\mwlA_1}$ which is a contradiction from $\rho$ being a commutative square.
+
+\end{proof}
+
+\begin{lemma}[Composition of Variable Surjective Morphisms]\label{lem:comp-vrefl}
+    Variable surjective morphisms are closed under composition.
+\end{lemma}
+\begin{proof}
+    For variable surjective morphisms $\mwlA_1 \xto{\rho_1} \mwlA_2 \xto{\rho_2} \mwlA_3$ we have
+    \begin{center}
+    \begin{tikzcd}
+    {\varLF{\mwlA_3}} \ar[rd, "\varLF{\mwlA_3}"'] \ar[r, dashed, "\inv^{\varLF{\rho_2}}\res|{\mwlA_3}"] 
+        & {\varLF{\mwlA_2}} \ar[d, "\varLF{\rho_2}"'] \ar[rd, "\varLF{\mwlA_2}"'] \ar[r, dashed, "\inv^{\varLF{\rho_1}}\res|{\mwlA_2}"] 
+            & {\varLF{\mwlA_1}} \ar[d, "\varLF{\rho_1}"] \ar[dd, bend left=70, "\varLF{\rho_2 \comp \rho_1}"]
+    \\
+        & {\anyLF{\mwlA_3}} \ar[rd, Rightarrow]
+            & {\anyLF{\mwlA_2}} \ar[d, "\anyLF{\rho_2}"]
+    \\
+           && {\anyLF{\mwlA_3}}
+    \end{tikzcd}
+    \end{center}\vspace{-1.5\baselineskip}
+\end{proof}
+
+\begin{lemma}[Variable Surjective Cancellation]\label{lem:vrefl-cancl}
+    In \begin{tikzcd}
+        {\mwlA_1} 
+            \ar[rr, "\rho"] \ar[dr, "\rho_1"']
+                && {\mwlA_3}
+        \\
+            & {\mwlA_2}
+                \ar[ur, "\rho_2"']
+    \end{tikzcd}
+    if $\rho$ is variable surjective, so is $\rho_2$.
+\end{lemma}
+\begin{proof}
+    We show
+    \begin{tikzcd}
+        {\concLF{\mwlA_3} \ominus \concLF{\rho_2}} \ar[r, "\compl{\concLF{\rho_2}}"] & {\concLF{\mwlA_3}} \ar[d, "\concLF{\mwlA_3}"] \\
+        {\anyLF{\mwlA_3} \ominus \anyLF{\rho_2}} \ar[u, dashed, "\exists \inv^{\concLF{\mwlA_3}}\res|{\rho_2}"] \ar[r, "\compl{\anyLF{\rho_2}}"'] & {\anyLF{\mwlA_3}}
+    \end{tikzcd}.
+    The variable surjective property of $\rho$ gives us a $(\anyLF{\mwlA_3} \ominus \anyLF\rho) \dashto (\concLF{\mwlA_3} \ominus \concLF\rho)$
+    and using the canonical isos we have
+    \[ \anyLF{\mwlA_3} \ominus \anyLF{\rho_2} \to 
+       \anyLF{\mwlA_3} \ominus \anyLF\rho     \to 
+       \concLF{\mwlA_3} \ominus \concLF\rho   \iso 
+       (\concLF{\mwlA_3} \ominus \concLF{\rho_2}) \oplus (\concLF{\mwlA_2} \ominus \concLF{\rho_1}) \] 
+    and its image must lie in $\concLF{\mwlA_3} \ominus \concLF{\rho_2}$ by the commuting square of $\rho_2$.
+\end{proof}
+
+\begin{lemma}[Variable Preserving with Surjective Cancellation]\label{lem:vpres-vrefl-cancl}
+    In \begin{tikzcd}
+        {\mwlA_1} 
+            \ar[rr, "\rho"] \ar[dr, "\rho_1"']
+                && {\mwlA_3}
+        \\
+            & {\mwlA_2}
+                \ar[ur, "\rho_2"']
+    \end{tikzcd}
+    if $\rho$ is variable preserving and $\rho_1$ is surjective, then $\rho_2$ is variable preserving.
+\end{lemma}
+\begin{proof}
+The variable preserving property of $\rho$ gives us a $\concLF{\mwlA_3} \ominus \concLF\rho \dashto \anyLF{\mwlA_3} \ominus \anyLF\rho$,
+the variable surjective property of $\rho_1$ gives us a $\anyLF{\mwlA_2} \ominus \anyLF{\rho_1} \dashto \concLF{\mwlA_2} \ominus \concLF{\rho_1}$,
+and together with the canonical isos we have
+\[ 
+    \concLF{\mwlA_3} \ominus \concLF{\rho_2} \to
+        \concLF{\mwlA_3} \ominus \concLF\rho \to
+            \anyLF{\mwlA_3} \ominus \anyLF\rho \iso
+                (\anyLF{\mwlA_3} \ominus \anyLF{\rho_2}) \oplus (\anyLF{\mwlA_2} \ominus \anyLF{\rho_1}) \to
+                    (\anyLF{\mwlA_3} \ominus \anyLF{\rho_2}) \oplus (\concLF{\mwlA_2} \ominus \concLF{\rho_1})
+\]
+and its image must lie in $\anyLF{\mwlA_3} \ominus \anyLF{\rho_2}$.
+\end{proof}
+
+\begin{lemma}[Variable Surjective with Preserving Cancellation]\label{lem:vrefl-vpres-cancl}
+    In \begin{tikzcd}
+        {\mwlA_1} 
+            \ar[rr, "\rho"] \ar[dr, "\rho_1"']
+                && {\mwlA_3}
+        \\
+            & {\mwlA_2}
+                \ar[ur, "\rho_2"']
+    \end{tikzcd}
+    if $\rho$ is variable surjective and $\rho_2$ is variable preserving, then $\rho_1$ is variable surjective.
+\end{lemma}
+\begin{proof}
+    The variable surjective property of $\rho$ gives us a $(\anyLF{\mwlA_3} \ominus \anyLF\rho) \dashto (\concLF{\mwlA_3} \ominus \concLF\rho)$,
+    and the variable preserving property of $\rho_2$ gives us a $\concLF{\mwlA_3} \ominus \concLF{\rho_2} \dashto \anyLF{\mwlA_3} \ominus \anyLF{\rho_2}$,
+    and together with the canonical isos we have
+    \[ 
+        \anyLF{\mwlA_2} \ominus \anyLF{\rho_1} \to 
+            \anyLF{\mwlA_3} \ominus \anyLF\rho \to 
+                \concLF{\mwlA_3} \ominus \concLF\rho \iso
+                    (\concLF{\mwlA_3} \ominus \concLF{\rho_2}) \oplus (\concLF{\mwlA_2} \ominus \concLF{\rho_1}) \to
+                        (\anyLF{\mwlA_3} \ominus \anyLF{\rho_2}) \oplus (\concLF{\mwlA_2} \ominus \concLF{\rho_1})
+    \]
+    and its image must lie in $\concLF{\mwlA_2} \ominus \concLF{\rho_1}$.
+\end{proof}
+
+\begin{lemma}[Local Independent Coproducts and Variable Surjective Morphisms]\label{lem:lic-vrefl}
+    In a L.I.C. square where $\rho_2$ is variable surjective 
+    \begin{center}
+    \begin{tikzcd}[sep=small]     
+                                                     & {\mwlA} \ar[ld, "{\rho_1}"'] \ar[rd, "{\rho_2}" black]  & \\
+        {\mwlA_1} \ar[rd, "{\ext^{\rho_1}\rho_2}"'] &                                                          & {\mwlA_2} \ar[ld, "{\ext^{\rho_2}\rho_1}"] \\
+                                                     &              {\mwlA_1 \liplus\mwlA \mwlA_2}               &
+    \end{tikzcd}
+    \end{center}
+    we have that $\ext^{\rho_1}\rho_2$ is variable surjective as well.
+\end{lemma}
+\begin{proof}
+    Consider
+    \begin{center}
+    \begin{tikzcd}[sep=small]
+    {\concLF\mwlA} 
+        \ar[rrrrd, bend left=15, "\concLF{\rho_2}"] 
+        \ar[dddr, bend right=60, "\concLF{\rho_1}"'] 
+        \ar[rd, dashed, "\vh"]
+    \\ 
+        & {\concLF{\mwlA_1} \pltimes{\anyLF{\mwlA_1} \liplus{\anyLF\mwlA} \anyLF{\mwlA_2}} \concLF{\mwlA_2}} 
+            \ar[rrr, "\pi_2"] 
+            \ar[dd, "\pi_1"'] 
+            \ar[dr, dashed, "\vh'"]
+                &&& {\concLF{\mwlA_2}}
+                    \ar[d, "\concLF{\mwlA_2}"]
+    \\
+            && {\anyLF{\mwlA}} 
+                    \ar[rr, "\anyLF{\rho_2}"] \ar[d, "\anyLF{\rho_1}"'] \pbsquare{drr}
+            && {\anyLF{\mwlA_2}} 
+                    \ar[d, "\ext^{\anyLF{\rho_2}}\anyLF{\rho_1}"] 
+    \\
+        & {\concLF{\mwlA_1}} 
+            \ar[r, "\concLF{\mwlA_1}"'] 
+            & {\anyLF{\mwlA_1}} 
+                \ar[rr, "\ext^{\anyLF{\rho_1}}\anyLF{\rho_2}"'] 
+                && {\anyLF{\mwlA_1} \liplus{\anyLF\mwlA} \anyLF{\mwlA_2}}
+    \end{tikzcd}
+    \end{center}
+
+    We first show that $\inv^{\concLF{\mwlA_2}}\res|{\rho_2}$ factors through $\concLF{\mwlA_2} \ominus \pi_2$
+    \begin{center}
+    \begin{tikzcd}[sep=small]
+    {\anyLF{\mwlA_2} \ominus \anyLF{\rho_2}} 
+        \ar[rr, "\inv^{\concLF{\mwlA_2}}\res|{\rho_2}"] 
+        \ar[dr, dashed]
+            && {\concLF{\mwlA_2} \ominus \concLF{\rho_2}} 
+                \ar[dr, "\compl{\concLF{\rho_2}}"]
+    \\
+        & {\concLF{\mwlA_2} \ominus \pi_2} 
+            \ar[rr, "\compl{\pi_2}"']
+                && {\concLF{\mwlA_2}}
+    \end{tikzcd}
+    \end{center}
+    and so consider $\vl : \vC \in \anyLF{\mwlA_2} \ominus \anyLF{\rho_2}$.
+    From the diagram we have that $\vl : \vC \in \anyLF{\mwlA_2} \ominus (\concLF{\mwlA_2} \comp \proj_2)$
+    and consider the canonical isomorphism 
+    \[\anyLF{\mwlA_2} \ominus (\concLF{\mwlA_2} \comp \proj_2) \iso 
+        (\anyLF{\mwlA_2} \ominus \concLF{\mwlA_2}) \mplus (\concLF{\mwlA_2} \ominus \proj_2) \]
+    Morphism $\inv^{\concLF{\mwlA_2}}\res|{\rho_2}$ tells us that $\vl$ is in the image of $\concLF{\mwlA_2}$, and so
+    it must come from $\concLF{\mwlA_2} \ominus \proj_2$.
+
+    We then show that $\ext^{\rho_1}\rho_2$ is variable surjective by observing that the following diagram commutes
+    \begin{center}
+    \begin{tikzcd}[sep=small]
+        {\concLF{\mwlA_1 \liplus{\mwlA} \mwlA_2} \ominus \concLF{\ext^{\rho_1}\rho_2}}
+            \ar[drrr, "\compl{\concLF{\ext^{\rho_1}\rho_2}}"]
+    \\
+        {\concLF{\mwlA_2} \ominus \pi_2} 
+            \ar[u, "\iso"] \ar[r, "\compl{\pi_2}"]
+            & {\concLF{\mwlA_2}} 
+                \ar[rr, "\concLF{\ext^{\rho_2}\rho_1}"'] \ar[dd, "\concLF{\mwlA_2}"']
+                && {\concLF{\mwlA_1 \liplus{\mwlA} \mwlA_2}}
+                        \ar[dd, "\concLF{\mwlA_1 \liplus\mwlA \mwlA_2}"]
+    \\\\
+        {\anyLF{\mwlA_2} \ominus \anyLF{\rho_2}} 
+            \ar[r, "\compl{\anyLF{\rho_2}}"] \ar[uu, dashed]
+            & {\anyLF{\mwlA_2}} 
+                \ar[rr, "\anyLF{\ext^{\rho_2}\rho_1}"]
+                    && {\anyLF{\mwlA_1 \liplus\mwlA \mwlA_2}}
+    \\
+        {\anyLF{\mwlA_1 \liplus\mwlA \mwlA_2} \ominus \anyLF{\ext^{\rho_1}\rho_2}} 
+            \ar[u, "\iso"] \ar[urrr, "\compl{\anyLF{\ext^{\rho_1}\rho_2}}"']
+    \end{tikzcd}
+    \end{center}\vspace{-1.5\baselineskip}
+\end{proof}
+
+\subsubsection{Factorisation System}
+
+\begin{lemma}[Epimorphisms in $\worldletC$]\label{lem:epis-T}
+   A morphism $\rho : \mwlA_1 \to \mwlA_2$ in $\worldletC$ is epi iff $\anyLF\rho$ is surjective.
+\end{lemma}
+\begin{proof}\nl
+    $\to$) Consider $\rho : \mwlA_1 \to \mwlA_2$ such that for every $\vl\,\vr$, $\vl \comp \rho = \vr \comp \rho \implies \vl = \vr$.
+           Take the L.I.C. of $\mwlA_2 \xfrom\rho \mwlA_1 \xto\rho \mwlA_2$, which gives us two morphisms ${\ext^\rho\rho}_\vl, \ext^\rho\rho_\vr : \mwlA_2 \to \mwlA_2 \liplus{\mwlA_1} \mwlA_2$
+           that satisfy ${\ext^\rho\rho}_l \comp \rho = {\ext^\rho\rho}_r \comp \rho$.
+           From the epi property of $\rho$, we have that $\anyLF{{\ext^\rho\rho}_l} = \anyLF{{\ext^\rho\rho}_r}$ which implies that $\anyLF\rho$ is surjective by definition of $\anyLF{\mwlA_1} \liplus{\anyLF\mwlA} \anyLF{\mwlA_2}$.
+    \nl
+    $\from$) Let $\vl, \vr$ such that $\vl \comp \rho = \vr \comp \rho$.
+             This means that $\anyLF\vl \comp \anyLF\rho = \anyLF\vr \comp \anyLF\rho$ and so $\anyLF\vl = \anyLF\vr$ which also implies $\concLF\vl = \concLF\vr$.
+\end{proof}
+
+\begin{notation}
+    We denote epis using $\eto$ and regular monos with $\rmto$.
+\end{notation}
+
+\begin{lemma}[Orthogonal Factorisation System in $\worldletC$]
+    The classes of epis and regular monos (variable preserving) morphisms gives rise to an orthogonal factorisation system in $\worldletC$.
+\end{lemma}
+\begin{proof}
+The intuition here is that the epi part will represent the instantiations of the location variables coming from its domain
+and the regular mono part will be the introduction of all other locations.
+
+A morphism $\rho : \mwlA_1 \to \mwlA_2$ is factored as follows
+\begin{center}
+\begin{tikzcd}
+    {\anyLF{\mwlA_1}} \ar[r, Rightarrow]
+        & {\anyLF{\mwlA_1}} \ar[r, "\anyLF\rho"] 
+            & {\anyLF{\mwlA_2}}  
+    \\
+    {\concLF{\mwlA_1}} \ar[u, "\concLF{\mwlA_1}"] \ar[r,dashed] \ar[rr, bend right=30, "\concLF\rho"'] 
+        & {\concLF{\mwlA_2} \pltimes{\anyLF{\mwlA_2}} \anyLF{\mwlA_1}} \ar[u] \ar[r] \pbsquare{ur}
+            & {\concLF{\mwlA_2}} \ar[u, "\concLF{\mwlA_2}"']
+\end{tikzcd}
+\end{center}
+\end{proof}
+\begin{example}
+    We factor the morphism $\varL\vl \to \anyL{\vl,\vl'}{\vl''}$ as $\varL\vl \to \concL\vl \to \anyL{\vl,\vl'}{\vl''}$
+\end{example}

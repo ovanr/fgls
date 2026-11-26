@@ -1,17 +1,19 @@
 
-\section{A theory of template heaps}
+\section{Introduction}
 
-In this section we introduce \emph{template heaps}, a notion that describes multiple heaps with a common segment.
-We develop a small theory around template heaps in order to achieve our main objective: 
-to give a finitary submonad of the Full-Ground Local State monad \cite{kammar2017monad}.
+In this document we generalise worlds, heaps and stateful values to \emph{worldlets}, \emph{heaplets} and \emph{resultlets},
+with all of them being notions that will be used to achieve our main objecting:
+to give a specific finitary submonad of the Full-Ground Local State monad \cite{kammar2017monad}.
 
 We begin by revisiting the categories $\worldC$ (worlds and injections) and $\instC$ (world and injections with instantiation data) where we mainly focus on their local independence structure~\cite{simpson2018category}.
-We introduce the category of templates $\tempC$ that introduces a notion of location variables.
-We extend the local independence structure to $\tempC$ in order to define a suitable generalisation of the hiding monad on template heaps.
-We give the category of template instantiations $\tinstC$, which introduces instantiation data to $\tempC$.
+We introduce the category of worldlets $\worldletC$ that introduces a notion of location variables.
+We extend the local independence structure to $\worldletC$ in order to define a suitable generalisation of the hiding monad on worldlets.
+We give the category of worldlet instantiations $\wlinstC$, which introduces instantiation data to $\worldletC$.
+
+\section{Categories}
 
 \input{theory/cat-W}
-\input{theory/cat-I}
-\input{theory/cat-T}
-\input{theory/cat-TI}
-\input{theory/cat-fam-TI}
+\input{theory/cat-WI}
+\input{theory/cat-WL}
+\input{theory/cat-WLI}
+\input{theory/cat-fam-WLI}
