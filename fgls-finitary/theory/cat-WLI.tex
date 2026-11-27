@@ -285,9 +285,9 @@ We talk about (un)reachable concrete locations and (un)reachable location variab
 We give an alternative, algorithmic description of reachability (\cref{def:reach-loc}) in terms of \emph{heap walks} which describe finite, sequential traversals of the heap.
 \begin{definition}[Heap Walks]
     For a heap $\mvarM \in \heapletF(\mwlA)$, a sequence 
-    \[ \vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \vc : \vC \in \concLF\mwlA \times \klstar{\concLF\mwlA} \times \anyLF\mwlA \] 
+    \[ \vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \vl : \vC \in \concLF\mwlA \times \klstar{\concLF\mwlA} \times \anyLF\mwlA \] 
     is called a \emph{heap walk} if
-    \[ \All{\vi < \vn} \concLF\mwlA(\vl_{\vi+1}) \isIn \proj_{\vl_\vi} \mvarM  \LAnd \vc \isIn \proj_{\vl_\vn} \mvarM \]
+    \[ \All{\vi < \vn} \concLF\mwlA(\vl_{\vi+1}) \isIn \proj_{\vl_\vi} \mvarM  \LAnd \vl \isIn \proj_{\vl_\vn} \mvarM \]
     and it contains \emph{no duplicate locations}
     \[ \All{\vi, \vj \le \vn} \vi \neq \vj \implies \vl_\vi \neq \vl_\vj \LAnd \All{\vi \le \vn} \concLF\mwlA(\vl_\vi) \neq \vc \]
 \end{definition}
@@ -863,12 +863,12 @@ Notice that some spans do not have any compatible cospan, that is, some pair of 
 \begin{example}
     Consider the following diagram where both morphisms instantiate the variable $\vl$ but with different values (true (T) and false (F)).
     \begin{center}
+    \renewcommand\ndsize{15}
     \begin{tikzcd}[remember picture]
         & {\varL\vl} \ar[dl] \ar[dr] & \\ 
         |[alias=s1]|{\concL\vl} & & 
         |[alias=s2]|{\concL\vl} & & 
     \end{tikzcd}
-    \renewcommand\ndsize{9}
     \begin{tikzpicture}[overlay, remember picture] 
         \node[ccell=$\vl$] (d1) [above=15pt of s1, xshift=15pt] {\tiny T};
         \node[ccell=$\vl$] (d2) [above=15pt of s2, xshift=-15pt] {\tiny F};
@@ -1401,8 +1401,8 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
 
 \begin{lemma}[Disconnectedness Preserving Morphisms Property Equivalence]\label{lem:dcon-pres-prop-equiv}
     Let $\mwlA_1 \xrto{\me_1} \mwlA_2 \xto{\me_2} \mwlA_3$.
-    We have the following equivalence.
-
+    We have the following equivalence.\nl
+    \begin{center}
     \begin{tikzcd}[sep=small]
         {\emptyset} 
             \ar[r] \ar[dd] \pbsquare{ddr} 
@@ -1415,7 +1415,7 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
         {\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}} 
             \ar[r, -rmonotip, "\anyLF{\uncon{\me_2 \comp \me_1}}"' yshift=-3pt] 
             & {\anyLF{\mwlA_3}}
-    \end{tikzcd}$\mathclap{\xLeftrightarrow{(1)}}$
+    \end{tikzcd}$\xLeftrightarrow{(1)}$
     \begin{tikzcd}
         {\anyLF{\mwlA_1}}
             \ar[d, "\anyLF{\con{\me_2 \comp \me_1}}"] \ar[r, -rmonotip, "\anyLF{\me_1}"] \pbsquare{dr}
@@ -1425,7 +1425,7 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
         {\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}}
             \ar[r, -rmonotip, "\anyLF{\uncon{\me_2 \comp \me_1}}"' yshift=-5pt] 
             & {\anyLF{\mwlA_3}}
-    \end{tikzcd}$\hspace{5pt}\mathclap{\xLeftrightarrow{(2)}}$
+    \end{tikzcd}$\xLeftrightarrow{(2)}$
     \begin{tikzcd}
         {\mwlA_1}
             \ar[d, twoheadrightarrow, "\con{\me_2 \comp \me_1}"] \ar[r, -rmonotip, "\me_1"] \pbsquare{dr}
@@ -1435,7 +1435,8 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
         {\mwlA_{\con{\me_2 \comp \me_1}}}
             \ar[r, -rmonotip, "\uncon{\me_2 \comp \me_1}"' yshift=-5pt] 
             & {\mwlA_3}
-    \end{tikzcd}$\hspace{5pt}\mathclap{\xLeftrightarrow{(3)}}$
+    \end{tikzcd}\\
+    $\xLeftrightarrow{(3)}$
     \begin{tikzcd}[sep=small]
         {\anyLF{\mwlA_2} \ominus \anyLF{\me_1}}
             \ar[d, dashed, "\exists \anyLF{\me_2}\res|{\me_1}"'] \ar[r, "\compl{\anyLF{\me_1}}"] 
@@ -1446,6 +1447,7 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
             \ar[r, "\compl{\anyLF{\uncon{\me_2 \comp \me_1}}}"' yshift=-5pt] 
             & {\anyLF{\mwlA_3}}
     \end{tikzcd}
+    \end{center}
 \end{lemma}
 \begin{proof}
     For (1), we consider the canonical isomorphism $\anyLF{\mwlA_2} \iso \anyLF{\mwlA_1} \oplus (\anyLF{\mwlA_2} \ominus \anyLF{\me_1})$.

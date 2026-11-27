@@ -25,9 +25,9 @@ Consider the following rooted heaplet given diagrammatically and assume all loca
 \begin{center}
 \renewcommand\ndsize{15}
 \begin{tikzpicture}[node distance=5mm]
-    \node[ccell=$\underline\va$] (na) {};
-    \node[ccell=$\vb$] (nb) [below=0pt of na] {};
-    \node[vcell=$\vc$] (nc) [below=0pt of nb] {};
+    \node[ccell=$\underline{\vl_1}$] (na) {};
+    \node[ccell=$\vl_2$] (nb) [below=0pt of na] {};
+    \node[vcell=$\vl_3$] (nc) [below=0pt of nb] {};
     \draw[ptr] (na.center) to ++\east to ++\south to (nb.east);
     \draw[ptr] (nb.center) to ++\wwest to ++\south to (nc.west);
 \end{tikzpicture}
@@ -36,18 +36,18 @@ It represents heaps that have this segment as starting point from $\va$, such as
 \begin{center}
 \renewcommand\ndsize{15}
 \begin{tikzpicture}[node distance=5mm]
-    \node[ccell=$\underline\va$] (na) {};
-    \node[ccell=$\vb$] (nb) [below=0pt of na] {};
-    \node[ccell=$\vc$] (nc) [below=0pt of nb] {};
+    \node[ccell=$\underline{\vl_1}$] (na) {};
+    \node[ccell=$\vl_2$] (nb) [below=0pt of na] {};
+    \node[ccell=$\vl_3$] (nc) [below=0pt of nb] {};
     \draw[ptr] (na.center) to ++\east to ++\south to (nb.east);
     \draw[ptr] (nb.center) to ++\wwest to ++\south to (nc.west);
     \draw[ptr] (nc.center) to ++\east to ++\south to ++\west to (nc.south);
 \end{tikzpicture}
 \hspace{2em}
 \begin{tikzpicture}[node distance=5mm]
-    \node[ccell=$\underline\va$] (na) {};
-    \node[ccell=$\vb$] (nb) [below=0pt of na] {};
-    \node[ccell=$\vc$] (nc) [below=0pt of nb] {};
+    \node[ccell=$\underline{\vl_1}$] (na) {};
+    \node[ccell=$\vl_2$] (nb) [below=0pt of na] {};
+    \node[ccell=$\vl_3$] (nc) [below=0pt of nb] {};
     \draw[ptr] (na.center) to ++\east to ++\south to (nb.east);
     \draw[ptr] (nb.center) to ++\wwest to ++\south to (nc.west);
     \draw[ptr] (nc.center) to ++\eeast to ++\north to ++\north to ++\north to ++\wwest to (na.north);
@@ -63,7 +63,7 @@ It represents heaps that have this segment as starting point from $\va$, such as
 
 \begin{definition}[Covers]
     Let $\Sigma$ be a finite family of wordlets, and $\vw \in \objC\worldC$.
-    A \emph{cover} $\cov$ over $\pair\Sigma\vw$ is an indexed family of rooted heaplets $\Prod{\sigma_\vi \in \Sigma} \rheapletF\vw{\sigma_\vi}$,
+    A \emph{cover} $\cov$ over $\pair\Sigma\vw$ is an indexed family of rooted heaplets $\Prod{\mwlA_\vi \in \Sigma} \rheapletF\vw{\mwlA_\vi}$,
     that is, it is a morphism $\cov :\, \varL\vw \to \Sigma \in \famC\wlinstC$.
 \end{definition}
 
@@ -71,19 +71,19 @@ We inherit the terminology from \cref{sec:famC-wlinstC}, and talk about connecte
 We revisit these concepts here in their specialised form.
 
 \begin{definition}[Connected Cover]
-    A cover $\cov$ over $\pair\vw\Sigma$ is said to be connected if every rooted heaplet $\proj_\vi \comp \cov$ for $\sigma_\vi \in \Sigma$ is connected.
+    A cover $\cov$ over $\pair\vw\Sigma$ is said to be connected if every rooted heaplet $\proj_\vi \comp \cov$ for $\mwlA_\vi \in \Sigma$ is connected.
 \end{definition}
 
 \begin{definition}[Non-Overlapping Cover]
     A cover $\cov$ over $\pair\Sigma\vw$ is said to be \emph{non-overlapping} if 
-    for every distinct $\sigma_\vi, \sigma_\vj \in \Sigma$, we have
-    \[ \AllTwo{\sigma_\vi \xto{\me_\vi} \hat\sigma}{\sigma_\vj \xto{\me_\vj} \hat\sigma} 
+    for every distinct $\mwlA_\vi, \mwlA_\vj \in \Sigma$, we have
+    \[ \AllTwo{\mwlA_\vi \xto{\me_\vi} \hat\mwlA}{\mwlA_\vj \xto{\me_\vj} \hat\mwlA} 
         \me_\vi \comp \proj_\vi \comp \cov \neq \me_\vj \comp \proj_\vj \comp \cov \]
 \end{definition}
 
 \begin{definition}[Complete Covers]
     A cover $\vS$ over $\pair\Sigma\vw$ is \emph{complete} if for every connected, rooted heap $\me :\, \varL\vw \to \concL{\vw'}$,
-    there exists a $\sigma_\vi \in \Sigma$, $\tilde\me : \sigma_\vi \to \concL{\vw'}$ such that $\tilde\me \comp \proj_\vi \comp \cov = \me$.
+    there exists a $\mwlA_\vi \in \Sigma$, $\tilde\me : \mwlA_\vi \to \concL{\vw'}$ such that $\tilde\me \comp \proj_\vi \comp \cov = \me$.
 \end{definition}
 
 \begin{definition}[Partition]
@@ -146,57 +146,57 @@ We define the construction using pushouts in $\famC\wlinstC$
 Cover rebasing preserves connectivity, non-overlapping property (when cover is connected), and completeness (see \cref{lem:con-pushout,lem:epi-pushout,lem:complete-pushout,lem:compl-pushout}).
 
 \begin{example}
-    Consider a singleton cover over $\pair{\va : \vC}{[\concL{\va,\vb,\vc}]}$ given by
+    Consider a singleton cover over $\pair{\vl_1 : \vC}{\concL{\vl_1,\vl_2,\vl_3}}$ given by
     \begin{center}
     \renewcommand\ndsize{12}
     \begin{tikzpicture}[node distance=5mm]
-        \node[ccell=$\vb$] (nb) {};
-        \node[ccell=$\underline\va$] (na) [below=0pt of nb] {};
-        \node[ccell=$\vc$] (nc) [below=0pt of na] {};
+        \node[ccell=$\vl_2$] (nb) {};
+        \node[ccell=$\underline{\vl_1}$] (na) [below=0pt of nb] {};
+        \node[ccell=$\vl_3$] (nc) [below=0pt of na] {};
         \draw[ptr] (na.center) to ++\east to ++\north to (nb.east);
         \draw[ptr] (na.center) to ++\east to ++\south to (nc.east);
     \end{tikzpicture}
     \end{center}
         
-    and we rebase it over renaming $\va : \vC \inclto \va : \vC, \vb : \vC, \vc : \vC$, where $\phi(\vC) = \tyUnit + \tyRef\vC \tyProd \tyRef\vC$. 
+    and we rebase it over renaming $\vl_1 : \vC \inclto \vl_1 : \vC, \vl_2 : \vC, \vl_3 : \vC$, where $\phi(\vC) = \tyUnit + \tyRef\vC \tyProd \tyRef\vC$. 
     The resulting cover is over 
-    \[  \pair{\{\va : \vC, \vb : \vC, \vc : \vC\}}
-             {[\concL{\va,\vb,\vc}, \concL{\va,\vb,\vc}, \incl^{\va,\vb',\vc \inclto \va,\vb',\vc,\vb}, \incl^{\va,\vb,\vc' \inclto \va,\vb,\vc',\vc}, \incl^{\va,\vb',\vc' \inclto \va,\vb',\vc',\vb, \vc}]} \]
+    \[  \pair{\{\vl_1 : \vC, \vl_2 : \vC, \vl_3 : \vC\}}
+        {\concL{\vl_1,\vl_2,\vl_3}, \concL{\vl_1,\vl_2,\vl_3}, \anyL{\vl_1,\vl_2',\vl_3}{\vl_2}, \anyL{\vl_1,\vl_2,\vl_3'}{\vl_3'}, \anyL{\vl_1,\vl_2',\vl_3'}{\vl_2', \vl_3'}} \]
     with rooted heaplet
     \begin{center}
     \renewcommand\ndsize{12}
     \begin{tikzpicture}[node distance=5mm]
-            \node[ccell=$\underline\vb$] (nb1) {};
-            \node[ccell=$\underline\va$] (na1) [below=0pt of nb1] {};
-            \node[ccell=$\underline\vc$] (nc1) [below=0pt of na1] {};
+            \node[ccell=$\underline{\vl_2}$] (nb1) {};
+            \node[ccell=$\underline{\vl_1}$] (na1) [below=0pt of nb1] {};
+            \node[ccell=$\underline{\vl_3}$] (nc1) [below=0pt of na1] {};
             \draw[ptr] (na1.center) to ++\east to ++\north to (nb1.east);
             \draw[ptr] (na1.center) to ++\east to ++\south to (nc1.east);
     
-            \node[ccell=$\underline\vc$] (nc2) [right=30pt of nb1] {};
-            \node[ccell=$\underline\va$] (na2) [below=0pt of nc2] {};
-            \node[ccell=$\underline\vb$] (nb2) [below=0pt of na2] {};
+            \node[ccell=$\underline{\vl_3}$] (nc2) [right=30pt of nb1] {};
+            \node[ccell=$\underline{\vl_1}$] (na2) [below=0pt of nc2] {};
+            \node[ccell=$\underline{\vl_2}$] (nb2) [below=0pt of na2] {};
             \draw[ptr] (na2.center) to ++\east to ++\north to (nc2.east);
             \draw[ptr] (na2.center) to ++\east to ++\south to (nb2.east);
 
-            \node[ccell=$\vb'$] (nb3) [right=30pt of nc2] {};
-            \node[ccell=$\underline\va$] (na3) [below=0pt of nb3] {};
-            \node[ccell=$\underline\vc$] (nc3) [below=0pt of na3] {};
-            \node[vcell=$\underline\vb$] (nb3') [below=0pt of nc3] {};
+            \node[ccell=$\vl_2'$] (nb3) [right=30pt of nc2] {};
+            \node[ccell=$\underline{\vl_1}$] (na3) [below=0pt of nb3] {};
+            \node[ccell=$\underline{\vl_3}$] (nc3) [below=0pt of na3] {};
+            \node[vcell=$\underline{\vl_2}$] (nb3') [below=0pt of nc3] {};
             \draw[ptr] (na3.center) to ++\east to ++\north to (nb3.east);
             \draw[ptr] (na3.center) to ++\east to ++\south to (nc3.east);
 
-            \node[ccell=$\underline\vb$] (nb4) [right=30pt of nb3] {};
-            \node[ccell=$\underline\va$] (na4) [below=0pt of nb4] {};
-            \node[ccell=$\vc'$] (nc4) [below=0pt of na4] {};
-            \node[vcell=$\underline\vc$] (nc4') [below=0pt of nc4] {};
+            \node[ccell=$\underline{\vl_2}$] (nb4) [right=30pt of nb3] {};
+            \node[ccell=$\underline{\vl_1}$] (na4) [below=0pt of nb4] {};
+            \node[ccell=$\vl_3'$] (nc4) [below=0pt of na4] {};
+            \node[vcell=$\underline{\vl_3}$] (nc4') [below=0pt of nc4] {};
             \draw[ptr] (na4.center) to ++\east to ++\north to (nb4.east);
             \draw[ptr] (na4.center) to ++\east to ++\south to (nc4.east);
 
-            \node[ccell=$\vb'$] (nb5) [right=30pt of nb4] {};
-            \node[ccell=$\underline\va$] (na5) [below=0pt of nb5] {};
-            \node[ccell=$\vc'$] (nc5) [below=0pt of na5] {};
-            \node[vcell=$\underline\vb$] (nb5') [below=0pt of nc5] {};
-            \node[vcell=$\underline\vc$] (nc5') [below=0pt of nb5'] {};
+            \node[ccell=$\vl_2'$] (nb5) [right=30pt of nb4] {};
+            \node[ccell=$\underline{\vl_1}$] (na5) [below=0pt of nb5] {};
+            \node[ccell=$\vl_3'$] (nc5) [below=0pt of na5] {};
+            \node[vcell=$\underline{\vl_2}$] (nb5') [below=0pt of nc5] {};
+            \node[vcell=$\underline{\vl_3}$] (nc5') [below=0pt of nb5'] {};
             \draw[ptr] (na5.center) to ++\east to ++\north to (nb5.east);
             \draw[ptr] (na5.center) to ++\east to ++\south to (nc5.east);
     \end{tikzpicture}

@@ -1,12 +1,12 @@
 # Fdb version 4
-["biber main"] 1795692009.44767 "main.bcf" "main.bbl" "main" 1795716436.97576 0
+["biber main"] 1795692009.44767 "main.bcf" "main.bbl" "main" 1795817650.92764 0
   "bibliography.bib" 1785329652.8987 938 ba7254ecc1f707e11684d12d98d83b84 ""
-  "main.bcf" 1795716436.87822 109468 6afc539c2f73c878e7a479eeeea6fb0d "pdflatex"
+  "main.bcf" 1795817650.81098 109468 6afc539c2f73c878e7a479eeeea6fb0d "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1795716424.89863 "main.tex" "main.pdf" "main" 1795716436.97599 0
+["pdflatex"] 1795817637.32654 "main.tex" "main.pdf" "main" 1795817650.92792 0
   "/home/ovr/.texlive/texmf-var/fonts/pk/ljfour/public/bbm/bbm10.600pk" 1749488835.04575 6964 7bbe03fbace77da0f66543c769a7f48c ""
   "/home/ovr/.texlive/texmf-var/fonts/pk/ljfour/public/bbm/bbm12.600pk" 1795534381.48352 8424 9689c50a0deaefb09b4a67b5db62d657 ""
   "/home/ovr/.texlive/texmf-var/fonts/pk/ljfour/public/bbm/bbm5.600pk" 1749731234.84163 3552 2534848e7d06d668683333318e8d56dc ""
@@ -319,22 +319,22 @@
   "appendix/pullbacks.tex" 1785329652.8987 5041 28324d1307305c5d6414e4ed6a3ba429 ""
   "appendix/yoneda.tex" 1785329652.8987 4242 423212a7cd862aa5fe4556a6de9dd642 ""
   "macros.tex" 1795709254.70501 27614 64636ef1b3da7e77f989dcadc57579fe ""
-  "main.aux" 1795716436.87322 25804 d1012ebd2e351103ef82eb98c9b38ea2 "pdflatex"
+  "main.aux" 1795817650.80498 25793 0d452a8b9fdca09a2d3ccb31095f6823 "pdflatex"
   "main.bbl" 1795692009.9818 3765 4fa92a0cd678399eea4043c8609660f1 "biber main"
-  "main.out" 1795716436.87622 5836 da045f877f41e85e6c7f5501e2e33fb1 "pdflatex"
-  "main.run.xml" 1795716436.88032 2313 bf3e4322c3614feb21562dbefc98a9cd "pdflatex"
+  "main.out" 1795817650.80798 5836 da045f877f41e85e6c7f5501e2e33fb1 "pdflatex"
+  "main.run.xml" 1795817650.81198 2313 bf3e4322c3614feb21562dbefc98a9cd "pdflatex"
   "main.tex" 1795709178.08397 4285 9a358042dfdb4d75c1dde1863e616ecd ""
   "monad.tex" 1785329652.9007 149 e1ec9504be4a29a99977390a0bd598ec ""
-  "monad/evaluation.tex" 1795709901.92765 30165 f1c2b494d20865e04480dca62e0b63f7 ""
+  "monad/evaluation.tex" 1795817594.35898 29610 477bd50059bd41714a120e5e51e03665 ""
   "monad/fgls-monad.tex" 1795709981.689 2016 9b503dbf79df5ceb1193333eb6e60fde ""
-  "monad/fin-fgls-monad.tex" 1795709967.99213 30004 206c3444c7327032cf1784cfc5926939 ""
-  "monad/matching.tex" 1795709976.8186 9671 40e45af26fb99ec5a678810c497881f7 ""
+  "monad/fin-fgls-monad.tex" 1795816466.75499 29856 877fde587f875a457f86c74228538ebc ""
+  "monad/matching.tex" 1795815872.05599 9750 e8ef5cfb1cb5e6385fbbd75a6c85f742 ""
   "theory.tex" 1795694017.41858 1038 4f9cf2138545520abfca5434955983bb ""
   "theory/cat-W.tex" 1795710425.39195 12477 0fc16080a510adb76604299c12bcbc4c ""
-  "theory/cat-WI.tex" 1795694073.87573 3380 b34dff6dd3561ef081d3728c8925335a ""
-  "theory/cat-WL.tex" 1795712958.37995 61228 d6aa7f644c4343b932b17ecde8da1a70 ""
-  "theory/cat-WLI.tex" 1795716436.29496 96935 f167be39c8bac624cb9d540e82b31fb2 ""
-  "theory/cat-fam-WLI.tex" 1795709890.22261 12656 dd3c439031a5c99a6349cc91aa64080f ""
+  "theory/cat-WI.tex" 1795816661.93299 3380 6677a8c97469eef5dfafbc0a78837806 ""
+  "theory/cat-WL.tex" 1795817524.57198 59417 bf8005db271ff30374080cfdcb11e29e ""
+  "theory/cat-WLI.tex" 1795817635.82598 96924 9a9836195b264184b7ed96be2c4ed00f ""
+  "theory/cat-fam-WLI.tex" 1795806856.55398 12625 320d56fb1488aedafb1c7056a541a5f8 ""
   (generated)
   "main.aux"
   "main.bcf"

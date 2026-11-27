@@ -69,45 +69,18 @@ We have two forgetful functors $\concLF\dash, \anyLF\dash : \worldletC \to \worl
     Consider the following morphism in $\worldletC$
     \begin{center}
     \begin{tikzcd}
-        {\va : \vC, \vb : \vC'} \ar[rr, hook, "\anyLF\rho = \incl^{\va,\vb \inclto \va,\vb,\vc}" yshift=5pt]               && {\va : \vC, \vb : \vC', \vc : \vC''} \\
-        {\va : \vC} \ar[u, hook, "\incl^{\va \inclto \va,\vb}"] \ar[rr, hook, "\concLF\rho"'] && {\va : \vC, \vb : \vC'} \ar[u, hook, "\incl^{\va,\vb \inclto \va,\vb,\vc}"']
+        {\anyL{\vl_1 : \vC}{\vl_2 : \vC'}} \ar[r, "\rho"] & {\anyL{\vl_1 : \vC, \vl_2 : \vC'}{\vl_3 : \vC''}}
     \end{tikzcd}
     \end{center}
     \begin{itemize}
-        \item We have variables $\varLF{\incl^{\va \inclto \va,\vb}} = \{ \vb : \vC' \}$, and $\varLF{\incl^{\va,\vb \inclto \va,\vb,\vc}} = \{ \vc : \vC''\}$.
+        \item We have variables $\varLF{\anyL{\vl_1}{\vl_2}} = \vl_2 : \vC'$, and $\varLF{\anyL{\vl_1,\vl_2}{\vl_3}} = \vl_3 : \vC''$.
         \item Variables instantiated by $\rho$: 
-                \[\concLF{\incl^{\va,\vb \inclto \va,\vb,\vc}} \pltimes{\{ \va, \vb, \vc \}} \varLF{\incl^{\va \inclto \va,\vb}} = \{ \vb : \vC' \} \]
-        \item Variables $\varLF{\incl^{\va,\vb \inclto \va,\vb,\vc}}$ that are fresh w.r.t. to $\rho$: 
-                \[ \varLF{\incl^{\va,\vb \inclto \va,\vb,\vc}} \pltimes{\{ \va,\vb,\vc\}} (\anyLF{\incl^{\va,\vb \inclto \va,\vb,\vc}} \ominus \anyLF\rho) = \{ \vc : \vC''\} \]
-        \item Variables $\varLF{\incl^{\va,\vb \inclto \va,\vb,\vc}}$ mapped from variables in $\varLF{\incl^{\va \inclto \va,\vb}}$ by $\rho$: 
-                \[ \varLF{\incl^{\va,\vb \inclto \va,\vb,\vc}} \pltimes{\{ \va,\vb,\vc\}} \varLF{\incl^{\va \inclto \va,\vb}} = \emptyset \]
+                \[\concLF{\anyL{\vl_1,\vl_2}{\vl_3}} \pltimes{\vl_1, \vl_2, \vl_3} \varLF{\anyL{\vl_1}{\vl_2}} = \vl_2 : \vC' \]
+        \item Variables $\varLF{\anyL{\vl_1,\vl_2}{\vl_3}}$ that are fresh w.r.t. to $\rho$: 
+                \[ \varLF{\anyL{\vl_1,\vl_2}{\vl_3}} \pltimes{\vl_1,\vl_2,\vl_3} (\anyLF{\anyL{\vl_1,\vl_2}{\vl_3}} \ominus \anyLF\rho) = \vl_3 : \vC''\]
+        \item Variables $\varLF{\anyL{\vl_1,\vl_2}{\vl_3}}$ mapped from variables in $\varLF{\anyL{\vl_1}{\vl_2}}$ by $\rho$: 
+                \[ \varLF{\anyL{\vl_1,\vl_2}{\vl_3}} \pltimes{\vl_1,\vl_2,\vl_3} \varLF{\anyL{\vl_1}{\vl_2}} = \emptyset \]
     \end{itemize}
-\end{example}
-
-\begin{definition}[Variable Extension Functor]
-We define the variable extension functor as a means to add $\vw$-many variables.
-\[\begin{array}{r@{\,}c@{\,}l}
-    \extF\dash\vw & : & \worldletC \to \worldletC \\
-    \extF{(\concLF\mwlA \xto{\concLF\mwlA} \anyLF\mwlA)}{\vw} & = & \begin{tikzcd}{\anyLF\mwlA \mplus \vw} \\ 
-                                                                                  {\concLF\mwlA} \ar[u, "\incl_1 \comp \concLF\mwlA"']
-                                                                    \end{tikzcd} \\
-    \extF\rho\vw & = & \pair{\concLF\me}{\anyLF\me \mplus \concL\vw}
-\end{array}\]
-Further, for every functor $\vG : \worldletC \to \setC$ and $\vw$, we have a $\extNat\vG\vw : \vG \To \vG\extF\dash{\vw'}$.
-\end{definition}
-\begin{example}
-    The action of $\extF\dash{\{ \vd : \vC''' \}}$ on morphism $\rho$ from \cref{ex:worldletC-overview} is $\extF\rho{\{ \vd : \vC'''\}}$ defined as
-    \begin{center}
-    \begin{tikzcd}
-        {\{ \va : \vC, \vb : \vC' \} \oplus \{ \vd : \vC''' \} } 
-            \ar[r, "\anyLF\rho \oplus \concL\vd" yshift=2pt] 
-            & {\{ \va : \vC, \vb : \vC', \vc : \vC'' \} \oplus \{ \vd : \vC'''\}} 
-        \\
-        {\va : \vC} 
-            \ar[u, hook, "\incl_1 \comp \incl^{\va \inclto \va,\vb}"] \ar[r, hook, "\concLF\rho"'] 
-            & {\va : \vC, \vb : \vC'} \ar[u, hook, "\incl_1 \comp \incl^{\va,\vb \inclto \va,\vb,\vc}"']
-    \end{tikzcd}
-    \end{center}
 \end{example}
 
 \begin{lemma}[Monomorphisms in $\worldletC$]\label{lem:monos-T}

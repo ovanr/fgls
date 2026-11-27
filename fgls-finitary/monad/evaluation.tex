@@ -7,12 +7,12 @@ We call morphisms in $\worldletC$ and $\wlinstC$ that are both variable preservi
 We intent to capture the idea that allocations only introduce concrete locations and do not interfere with location variables.
 
 \begin{definition}[Allocation Morphisms]
-    A morphism $\rho : \sigma_1 \to \sigma_2$ is an allocation morphism if it satisfies 
-        $\concLF{\sigma_2} \pltimes{\anyLF{\sigma_2}} \varLF{\sigma_1} = \emptyset$ and
-        $\varLF{\sigma_2} \pltimes{\anyLF{\sigma_2}} \varLF{\sigma_1} = \emptyset$.
+    A morphism $\rho : \mwlA_1 \to \mwlA_2$ is an allocation morphism if it satisfies 
+        $\concLF{\mwlA_2} \pltimes{\anyLF{\mwlA_2}} \varLF{\mwlA_1} = \emptyset$ and
+        $\varLF{\mwlA_2} \pltimes{\anyLF{\mwlA_2}} \varLF{\mwlA_1} = \emptyset$.
 \end{definition}
 \begin{example}
-    The morphism $\varL\va \xto{\pair{\varL\vb}{\incl^{\va \inclto \va,\vb}}} \incl^{\vb \inclto \va,\vb}$ is an allocation morphism since it does not instantiate nor introduce any variables.
+    The morphism $\varL\vl \to \anyL{\vl'}{\vl,\vl'}$ is an allocation morphism since it does not instantiate nor introduce any variables.
 \end{example}
 
 \begin{notation}
@@ -27,20 +27,20 @@ We intent to capture the idea that allocations only introduce concrete locations
 \end{proof}
 
 \begin{lemma}[Codomain of Allocation Morphisms]\label{lem:codomain-alloc}
-    If $\rho : \sigma_1 \to \sigma_2$ is an allocation morphism, then 
-    \[ \sigma_2 \iso \begin{tikzcd}
-                        {\concLF{\sigma_2} \mplus \varLF{\sigma_1}} \\
-                        {\concLF{\sigma_2}} \ar[u, "\incl_1"']
+    If $\rho : \mwlA_1 \to \mwlA_2$ is an allocation morphism, then 
+    \[ \mwlA_2 \iso \begin{tikzcd}
+                        {\concLF{\mwlA_2} \mplus \varLF{\mwlA_1}} \\
+                        {\concLF{\mwlA_2}} \ar[u, "\incl_1"']
                     \end{tikzcd}\]
 \end{lemma}
 \begin{proof} We have the canonical isomorphism
-    \[ \sigma_2 \iso \begin{tikzcd}
-                    {\concLF{\sigma_2} \mplus \varLF{\sigma_2}} \\
-                    {\concLF{\sigma_2}} \ar[u, "\incl_1"']
+    \[ \mwlA_2 \iso \begin{tikzcd}
+                    {\concLF{\mwlA_2} \mplus \varLF{\mwlA_2}} \\
+                    {\concLF{\mwlA_2}} \ar[u, "\incl_1"']
                  \end{tikzcd}\]
-    and notice that $\varLF{\sigma_1} \iso \varLF{\sigma_2}$, 
-    from $\varLF\rho \comp \inv^{\varLF\rho}\res|{\sigma_2} \comp \varLF\rho\res|{\sigma_2} = \varLF\rho \comp 1$ and
-    $\varLF{\sigma_2} \comp \varLF\rho\res|{\sigma_2} \comp \inv^{\varLF\rho}\res|{\sigma_2} = \varLF{\sigma_2} \comp 1$.
+    and notice that $\varLF{\mwlA_1} \iso \varLF{\mwlA_2}$, 
+    from $\varLF\rho \comp \inv^{\varLF\rho}\res|{\mwlA_2} \comp \varLF\rho\res|{\mwlA_2} = \varLF\rho \comp 1$ and
+    $\varLF{\mwlA_2} \comp \varLF\rho\res|{\mwlA_2} \comp \inv^{\varLF\rho}\res|{\mwlA_2} = \varLF{\mwlA_2} \comp 1$.
 \end{proof}
 \begin{notation}
     If $\rho$ is an allocation morphism, let $\aiso\rho$ be the isomorphism given by \cref{lem:codomain-alloc}.
@@ -50,9 +50,9 @@ We intent to capture the idea that allocations only introduce concrete locations
     In a L.I.C. square where $\rho_2$ is an allocation morphism
     \begin{center}
     \begin{tikzcd}[sep=small]     
-                                                     & {\sigma} \ar[ld, "{\rho_1}"'] \ar[-alloctip, rd, "{\rho_2}" black]  & \\
-        {\sigma_1} \ar[rd, "{\ext^{\rho_1}\rho_2}"'] &                                                                     & {\sigma_2} \ar[ld, "{\ext^{\rho_2}\rho_1}"] \\
-                                                     &              {\sigma_1 \liplus\sigma \sigma_2}                          &
+                                                     & {\mwlA} \ar[ld, "{\rho_1}"'] \ar[-alloctip, rd, "{\rho_2}" black]  & \\
+        {\mwlA_1} \ar[rd, "{\ext^{\rho_1}\rho_2}"'] &                                                                     & {\mwlA_2} \ar[ld, "{\ext^{\rho_2}\rho_1}"] \\
+                                                     &              {\mwlA_1 \liplus\mwlA \mwlA_2}                          &
     \end{tikzcd}
     \end{center}
     we have that $\ext^{\rho_1}\rho_2$ is an allocation morphism as well.
@@ -63,11 +63,11 @@ We intent to capture the idea that allocations only introduce concrete locations
 
 \begin{lemma}[Allocation Morphism Cancellation]\label{lem:alloc-cancl}
     In \begin{tikzcd}
-        {\sigma_1} 
+        {\mwlA_1} 
             \ar[rr, "\rho"] \ar[dr, "\rho_1"']
-                && {\sigma_3}
+                && {\mwlA_3}
         \\
-            & {\sigma_2}
+            & {\mwlA_2}
                 \ar[ur, "\rho_2"']
     \end{tikzcd}
     if $\rho$ is an allocation morphism then $\rho_1$ is an allocation morphism iff $\rho_2$ is.
@@ -77,16 +77,16 @@ We intent to capture the idea that allocations only introduce concrete locations
 \end{proof}
 
 \begin{lemma}[Allocation Morphisms and Epis]\label{lem:alloc-epi}
-    Every $\sigma_1 \xato{\me_1} \sigma_2 \xsurjto{\me_2} \sigma_3$ has the following diagram in $\worldletC$
+    Every $\mwlA_1 \xato{\me_1} \mwlA_2 \xsurjto{\me_2} \mwlA_3$ has the following diagram in $\worldletC$
     \begin{center}
     \begin{tikzcd}
-        {\sigma_{\uncon{\me_2 \comp \me_1}}}
+        {\mwlA_{\uncon{\me_2 \comp \me_1}}}
             \ar[r, dashed, "\exists"] \ar[d, "\compl{\uncon{\me_2 \comp \me_1}}"']
-            & {\sigma_2 \ominus \me_1}
+            & {\mwlA_2 \ominus \me_1}
                 \ar[d, "\compl{\me_1}"]
         \\
-        {\sigma_3}
-            & {\sigma_2}
+        {\mwlA_3}
+            & {\mwlA_2}
                 \ar[l, "\me_2"]
     \end{tikzcd}
     \end{center}
@@ -95,49 +95,49 @@ We intent to capture the idea that allocations only introduce concrete locations
     Notice that if it holds at $\anyLF\dash$ level it also holds at $\concLF\dash$ from 
     \begin{center}
     \begin{tikzcd}
-            & {\concLF{\sigma_2}}
-                \ar[dr, "\concLF{\sigma_2}"]
+            & {\concLF{\mwlA_2}}
+                \ar[dr, "\concLF{\mwlA_2}"]
         \\
-        {\concLF{\sigma_2} \ominus \concLF{\me_1}}
+        {\concLF{\mwlA_2} \ominus \concLF{\me_1}}
             \ar[ur, "\compl{\concLF{\me_1}}"]
-            & {\anyLF{\sigma_2} \ominus \anyLF{\me_1}}
-                \ar[l, "\inv^{\sigma_2}\res|{\me_1}"'] \ar[r, "\compl{\anyLF{\me_1}}"] 
-                & {\anyLF{\sigma_2}}
+            & {\anyLF{\mwlA_2} \ominus \anyLF{\me_1}}
+                \ar[l, "\inv^{\mwlA_2}\res|{\me_1}"'] \ar[r, "\compl{\anyLF{\me_1}}"] 
+                & {\anyLF{\mwlA_2}}
                     \ar[d, "\anyLF{\me_2}"'] 
         \\
-        {\concLF{\sigma_3} \ominus \concLF{\uncon{\me_2 \comp \me_1}}}
-            \ar[r, "\concLF{\sigma_3}\res|{\uncon{\me_2 \comp \me_1}}"' yshift=-5pt]
-            & {\anyLF{\sigma_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}}}
+        {\concLF{\mwlA_3} \ominus \concLF{\uncon{\me_2 \comp \me_1}}}
+            \ar[r, "\concLF{\mwlA_3}\res|{\uncon{\me_2 \comp \me_1}}"' yshift=-5pt]
+            & {\anyLF{\mwlA_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}}}
                 \ar[u, dashed, "\exists \inv^{\anyLF{\me_2}}\res|{\me_1}"]
                 \ar[r, "\compl{\anyLF{\uncon{\me_2 \comp \me_1}}}"' yshift=-5pt] 
-                & {\anyLF{\sigma_3}}
+                & {\anyLF{\mwlA_3}}
     \end{tikzcd}
     \end{center}
 
-    We construct $\anyLF{\sigma_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}} \dashto \anyLF{\sigma_2} \ominus \concLF{\me_1}$, 
+    We construct $\anyLF{\mwlA_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}} \dashto \anyLF{\mwlA_2} \ominus \concLF{\me_1}$, 
     using the canonical iso
-    \[ (\anyLF{\sigma_{\con{\me_2 \comp \me_1}}} \ominus \anyLF{\con{\me_2 \comp \me_1}}) \oplus 
-       (\anyLF{\sigma_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}}) \iso (\anyLF{\sigma_2} \ominus \anyLF{\me_1}) \oplus (\anyLF{\sigma_3} \ominus \anyLF{\me_2}) \]
-    Observe that if there exists $\va, \va' : \vC$ s.t. $\anyLF{\compl{\uncon{\me_2 \comp \me_1}}}(\va) = \compl{\anyLF{\me_2}}(\va')$
-    then there exists $\vb : \vC$, s.t. $\anyLF{\uncon{\me_2}}\compl{\anyLF{\con{\me_2}}}(\vb) = \va'$ since $\me_2$ is connected. 
-    As a result, we have a $\vb : \vC$ that is not in the image of $\anyLF{\sigma_2}$ and is reachable in $\me_2$.
-    By \cref{def:reach-loc-hwalks}, we have a heap walk that leads to $\vb$ with root location variable in $\varLF{\sigma_2}$ and since $\me_1$ is an allocation morphism
-    by \cref{lem:vrefl-prop}, this variable comes from $\varLF{\sigma_1}$. 
-    As a result, $\vb$ must be reachable in $\me_2 \comp \me_1$ which is a contradiction as it maps to the unreachable segment by $\anyLF{\uncon{\me_2}}\compl{\anyLF{\con{\me_2}}}$.
+    \[ (\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}} \ominus \anyLF{\con{\me_2 \comp \me_1}}) \oplus 
+       (\anyLF{\mwlA_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}}) \iso (\anyLF{\mwlA_2} \ominus \anyLF{\me_1}) \oplus (\anyLF{\mwlA_3} \ominus \anyLF{\me_2}) \]
+    Observe that if there exists $\vl, \vl' : \vC$ s.t. $\anyLF{\compl{\uncon{\me_2 \comp \me_1}}}(\vl) = \compl{\anyLF{\me_2}}(\vl')$
+    then there exists $\vl''' : \vC$, s.t. $\anyLF{\uncon{\me_2}}\compl{\anyLF{\con{\me_2}}}(\vl''') = \vl'$ since $\me_2$ is connected. 
+    As a result, we have a $\vl''' : \vC$ that is not in the image of $\anyLF{\mwlA_2}$ and is reachable in $\me_2$.
+    By \cref{def:reach-loc-hwalks}, we have a heap walk that leads to $\vl'''$ with root location variable in $\varLF{\mwlA_2}$ and since $\me_1$ is an allocation morphism
+    by \cref{lem:vrefl-prop}, this variable comes from $\varLF{\mwlA_1}$. 
+    As a result, $\vl'''$ must be reachable in $\me_2 \comp \me_1$ which is a contradiction as it maps to the unreachable segment by $\anyLF{\uncon{\me_2}}\compl{\anyLF{\con{\me_2}}}$.
 \end{proof}
 
 \begin{lemma}[Disconnectedness Preservation and L.I.G.U.]\label{lem:dcon-ligu}
     A diagram of the form
     \begin{tikzcd}
-        & {\sigma_1} 
+        & {\mwlA_1} 
             \ar[dl, twoheadrightarrow, "\me_1'"'] \ar[dr, -alloctip, "\me_1"]
     \\
-    {\sigma_2'}
+    {\mwlA_2'}
         \ar[dr, -rmonotip, "\me_2'"']
-            && {\sigma_2}
+            && {\mwlA_2}
                     \ar[dl, twoheadrightarrow, "\me_2"]
     \\
-        & {\sigma_3}
+        & {\mwlA_3}
     \end{tikzcd}
     s.t. $\me_2$ preserves the disconnectivity of $\me_1$ implies that it is a L.I.G.U.
 \end{lemma}
@@ -146,18 +146,18 @@ We intent to capture the idea that allocations only introduce concrete locations
     From \cref{lem:alloc-epi,lem:vrefl-prop} we have
     \begin{center}
         \begin{tikzcd}
-            {\anyLF{\sigma_3} \ominus \anyLF{\me_2'}} 
+            {\anyLF{\mwlA_3} \ominus \anyLF{\me_2'}} 
                 \ar[r, dashed] 
-                    & {\anyLF{\sigma_2} \ominus \anyLF{\me_1}}
-                        \ar[d, "\inv^{\concLF{\sigma_2}}\res|{\me_1}"]
+                    & {\anyLF{\mwlA_2} \ominus \anyLF{\me_1}}
+                        \ar[d, "\inv^{\concLF{\mwlA_2}}\res|{\me_1}"]
             \\
-            {\concLF{\sigma_3} \ominus \concLF{\me_2'}} 
-                \ar[r, dashed] \ar[u, "\concLF{\sigma_3}\res|{\me_2'}"]
-                    & {\concLF{\sigma_2} \ominus \concLF{\me_1}} 
+            {\concLF{\mwlA_3} \ominus \concLF{\me_2'}} 
+                \ar[r, dashed] \ar[u, "\concLF{\mwlA_3}\res|{\me_2'}"]
+                    & {\concLF{\mwlA_2} \ominus \concLF{\me_1}} 
     \end{tikzcd}
     \end{center}
-    which gives us a morphism $\anyLF{\sigma_3} \ominus \anyLF{\me_2'} \to \concLF{\sigma_2} \ominus \concLF{\me_1}$ and notice that
-    post-composing this with $\concLF{\me_2} \comp \compl{\concLF{\me_1}}$ must reside in $\concLF{\sigma_3} \ominus \concLF{\me_2'}$ 
+    which gives us a morphism $\anyLF{\mwlA_3} \ominus \anyLF{\me_2'} \to \concLF{\mwlA_2} \ominus \concLF{\me_1}$ and notice that
+    post-composing this with $\concLF{\me_2} \comp \compl{\concLF{\me_1}}$ must reside in $\concLF{\mwlA_3} \ominus \concLF{\me_2'}$ 
     for otherwise the square of $\me_2'$ would not commute.
 
     By \cref{lem:lic-vpres}, we need to show that both $\concLF\dash$ and $\anyLF\dash$ images are L.I.C. 
@@ -165,12 +165,12 @@ We intent to capture the idea that allocations only introduce concrete locations
     and by \cref{lem:pullback-vpres} we have that the $\wlinstU$-image is a pullback in $\worldletC$,
     and so the $\concLF\dash$-image is a pullback as well. 
 
-    So it enough to show that the $\concLF\dash$ and $\anyLF\dash$ images of cospan $\sigma_2' \xto{\me_2'} \sigma_3 \xfrom{\me_2} \sigma_2$ are jointly surjective.
+    So it enough to show that the $\concLF\dash$ and $\anyLF\dash$ images of cospan $\mwlA_2' \xto{\me_2'} \mwlA_3 \xfrom{\me_2} \mwlA_2$ are jointly surjective.
     We show that $\concLF\dash$-image of the cospan is jointly surjective which implies that the $\anyLF\dash$-image is jointly surjective
     by the variable surjective property of $\me_2'$ (\cref{lem:vrefl-prop}).
 
-    Joint surjectivity at $\concLF\dash$ is immediate from \cref{lem:alloc-epi}, every $\va : \vC \in \concLF{\sigma_3} \ominus \concLF{\uncon{\me_2 \comp \me_1}}$ 
-    factors through $\concLF{\sigma_2} \ominus \concLF{\me_1}$ and so it is in the image of $\concLF{\me_2}$.
+    Joint surjectivity at $\concLF\dash$ is immediate from \cref{lem:alloc-epi}, every $\vl : \vC \in \concLF{\mwlA_3} \ominus \concLF{\uncon{\me_2 \comp \me_1}}$ 
+    factors through $\concLF{\mwlA_2} \ominus \concLF{\me_1}$ and so it is in the image of $\concLF{\me_2}$.
 \end{proof}
 
 \begin{definition}[Category of Wordlet Allocations]
@@ -184,24 +184,24 @@ We intent to capture the idea that allocations only introduce concrete locations
 \emph{Resultlets} represent collections of results in the spirit of the FGLS monad.
 
 \begin{definition}
-    For a $\vA : \wlinstC \to \setC$ and worldlet $\sigma$, we define the resultlet functor $\resF\vA_\sigma$ as
-    \[ \resF\vA_\sigma \eqdef \sliceC{\sigma}{\allocC\wlinstU} \xto{\vU} \allocC\wlinstC \inclto \wlinstC \xto\vA \setC \]
+    For a $\vA : \wlinstC \to \setC$ and worldlet $\mwlA$, we define the resultlet functor $\resF\vA_\mwlA$ as
+    \[ \resF\vA_\mwlA \eqdef \sliceC{\mwlA}{\allocC\wlinstU} \xto{\vU} \allocC\wlinstC \inclto \wlinstC \xto\vA \setC \]
 
-    A resultlet $\vr$ over $\pair\sigma\vA$ is an element of $\typeRes\vA\sigma$
-    \[ \vr \in \typeRes\vA\sigma \eqdef \Coprod{\sigma \xato{\rho'} \sigma' \in \sliceC\sigma{\allocC\wlinstU}}  \resF\vA_\sigma\rho' = 
-        \Coprod{\sigma \xato{\rho'} \sigma' \in \sliceC\sigma{\allocC\wlinstU}} \vA(\sigma') \]
+    A resultlet $\vr$ over $\pair\mwlA\vA$ is an element of $\typeRes\vA\mwlA$
+    \[ \vr \in \typeRes\vA\mwlA \eqdef \Coprod{\mwlA \xato{\rho'} \mwlA' \in \sliceC\mwlA{\allocC\wlinstU}}  \resF\vA_\mwlA\rho' = 
+        \Coprod{\mwlA \xato{\rho'} \mwlA' \in \sliceC\mwlA{\allocC\wlinstU}} \vA(\mwlA') \]
 \end{definition}
 
 \begin{remark}
 For FGLS we are interested in situations where $\vA = \vX\anyLF\dash \times \heapletF$ for a $\vX : \worldC \to \setC$.
-A resultlet over $\pair\sigma{\vX\anyLF\dash \times \heapletF}$ then consists of
+A resultlet over $\pair\mwlA{\vX\anyLF\dash \times \heapletF}$ then consists of
 \begin{itemize}
-    \item An allocation morphism $\sigma \xato\rho \sigma'$, which by \cref{lem:codomain-alloc} 
-            is determined only by $\concLF\sigma \xto{\concLF\rho} \concLF{\sigma'}$.
-        \item An $\vX$-valued return value $\vx : \vX\anyLF{\sigma'}$ which by \cref{lem:codomain-alloc}
-                is isomorphic to a value in $\vX(\concLF{\sigma'} \oplus \varLF\sigma)$.
-    \item A heaplet $\mvarM : \heapletF(\sigma')$, which is isomorphic to 
-            a $\dheapF(\concLF{\sigma'}, \concLF{\sigma'} \oplus \varLF\sigma)$.
+    \item An allocation morphism $\mwlA \xato\rho \mwlA'$, which by \cref{lem:codomain-alloc} 
+            is determined only by $\concLF\mwlA \xto{\concLF\rho} \concLF{\mwlA'}$.
+        \item An $\vX$-valued return value $\vx : \vX\anyLF{\mwlA'}$ which by \cref{lem:codomain-alloc}
+                is isomorphic to a value in $\vX(\concLF{\mwlA'} \oplus \varLF\mwlA)$.
+    \item A heaplet $\mvarM : \heapletF(\mwlA')$, which is isomorphic to 
+            a $\dheapF(\concLF{\mwlA'}, \concLF{\mwlA'} \oplus \varLF\mwlA)$.
 \end{itemize}
 \end{remark}
 
@@ -209,42 +209,42 @@ We define actions of $\typeRes\relax$ on morphisms in $\funC\wlinstC\setC$ and $
 In \cref{sec:tinstC-hiding-monad} we quotient $\typeRes\relax$ to form a functor out of it.
 
 \begin{definition}[Action on morphisms in $\funC\wlinstC\setC$]
-    For a natural transformation $\alpha : \vA \to \vB$, and every $\sigma \in \objC\worldletC$
+    For a natural transformation $\alpha : \vA \to \vB$, and every $\mwlA \in \objC\worldletC$
     \begin{align*}
-        \typeRes(\alpha)_\sigma & : \typeRes\vA\sigma \to \typeRes\vB\sigma \\
-        \inj_{\sigma \xato{\rho'} \sigma'}(\va) & \mapsto \inj_{\rho'}(\alpha_{\sigma'}(\va)) 
+        \typeRes(\alpha)_\mwlA & : \typeRes\vA\mwlA \to \typeRes\vB\mwlA \\
+        \inj_{\mwlA \xato{\rho'} \mwlA'}(\va) & \mapsto \inj_{\rho'}(\alpha_{\mwlA'}(\va)) 
     \end{align*}
-    It changes a resultlet over $\pair\sigma\vA$ to one over $\pair\sigma\vB$.
+    It changes a resultlet over $\pair\mwlA\vA$ to one over $\pair\mwlA\vB$.
 \end{definition}
 
 \begin{definition}[Covariant action on morphisms in $\wlinstC$]
-For a $\me : \sigma_1 \to \sigma_2 \in \wlinstC$ and a resultlet $\inj_{\sigma_1 \xato{\rho'} \sigma'} \va$
+For a $\me : \mwlA_1 \to \mwlA_2 \in \wlinstC$ and a resultlet $\inj_{\mwlA_1 \xato{\rho'} \mwlA'} \va$
 we consider the following L.I.C. in $\worldletC$
 \begin{center}
 \begin{tikzcd}
-        & {\sigma_1} 
+        & {\mwlA_1} 
             \ar[ld, "\wlinstU\me"'] \ar[-alloctip, rd, "\rho'"] 
     \\
-    {\sigma_2} 
+    {\mwlA_2} 
         \ar[-alloctip, rd, "\ext^{\wlinstU\me}\rho'"'] 
-            && {\sigma'} 
+            && {\mwlA'} 
                 \ar[ld, start anchor=south west, "\ext^{\rho'}\me"] 
     \\
-        & {\sigma_2 \liplus{\sigma_1} \sigma'}
+        & {\mwlA_2 \liplus{\mwlA_1} \mwlA'}
 \end{tikzcd}
 \end{center}
 Notice that by \cref{lem:lic-alloc}, $\ext^{\wlinstU\me}\rho'$ is an allocation morphism.
 We further equip $\ext^{\rho'}\me$ with data using \cref{rem:lic-WL-data} and so define the covariant action $\typeRes\vA\me$ as
 \begin{align*}
-    \typeRes\vA\me & : \typeRes\vA{\sigma_1} \to \typeRes\vA{\sigma_2} \\
+    \typeRes\vA\me & : \typeRes\vA{\mwlA_1} \to \typeRes\vA{\mwlA_2} \\
     \inj_{\rho'}\va & \mapsto \inj_{\ext^{\wlinstU\me}{\rho'}} \vA(\ext^{\rho'}\me)(\va)
 \end{align*}
 \end{definition}
 
 \begin{definition}[Contravariant action on allocation morphisms in $\worldletC$]
-    For every allocation morphism $\sigma_2 \xato{\rho'} \sigma_1$ in $\worldletC$ define
+    For every allocation morphism $\mwlA_2 \xato{\rho'} \mwlA_1$ in $\worldletC$ define
 \begin{align*}
-    \hideRes\vA{\rho'} & : \typeRes\vA\sigma_1 \to \typeRes\vA\sigma_2 \\ 
+    \hideRes\vA{\rho'} & : \typeRes\vA\mwlA_1 \to \typeRes\vA\mwlA_2 \\ 
     \inj_\rho \va & \mapsto \inj_{\rho \comp \rho'} \va
 \end{align*}
 where $\rho \comp \rho'$ is an allocation morphism itself by \cref{lem:comp-alloc}.
@@ -253,32 +253,31 @@ We call this action \emph{hiding} as it forgets some of the public locations.
 \end{definition}
 
 \begin{example}
-    Consider the allocation morphism
-    \[ \incl^{\va \inclto \va,\vc} \xato\rho \incl^{\va,\vb \inclto \va,\vb,\vc} \] 
-    that introduces a new concrete location $\vb$,
-    and a resultlet $\inj_{\rho'}\va$ where $\va : \vA(\incl^{\va,\vb \inclto \va,\vb,\vc})$.
+    Consider the allocation morphism $\anyL{\vl_1}{\vl_3} \xato\rho \anyL{\vl_1,\vl_2}{\vl_3}$
+    that introduces a new concrete location $\vl_2$,
+    and a resultlet $\inj_{\rho'}\va$ where $\va : \vA(\anyL{\vl_1,\vl_2}{\vl_3})$.
 
-    We can apply the covariant action $\me = \incl^{\va \inclto \va,\vc} \xto{\pair{\incl^{\va \inclto \va,\vc}}{\incl^{\va,\vc \inclto \va,\vc,\vd}}} \concL{\va,\vc}$ that instantiates $\vc$ with some data $\mvarM_\me : \dheapF(\vc, \{\va,\vc,\vd\})$
+    We can apply the covariant action $\me = \anyL{\vl_1}{\vl_3} \to \concL{\vl_1,\vl_3}$ that instantiates $\vl_3$ with some data $\mvarM_\me : \dheapF(\vl_3, \{\vl_1,\vl_3,\vl_4\})$
 
     \begin{center}
     \begin{tikzcd}
-            & {\incl^{\va \inclto \va,\vc}} 
+            & {\anyL{\vl_1}{\vl_3}} 
                 \ar[dl, "\wlinstU\me"'] \ar[dr, "\rho"] 
         \\
-        {\incl^{\va,\vc \inclto \va,\vc,\vd}} 
+            {\anyL{\vl_1,\vl_3}{\vl_4}} 
             \ar[dr, "\ext^{\wlinstU\me}\rho"']
-                    && {\incl^{\va,\vb \inclto \va,\vb,\vc}} 
+                && {\anyL{\vl_1,\vl_2}{\vl_3}} 
                         \ar[dl, "\ext^\rho\me"] 
         \\
-        & {\incl^{\va,\vb,\vc \inclto \va,\vb,\vc,\vd}}
+            & {\anyL{\vl_1,\vl_2,\vl_3}{\vl_4}}
     \end{tikzcd}
     \end{center}
     to get the resultlet 
         \[ \inj_{\ext^{\wlinstU\me}\rho} \vA(\ext^\rho\me)(\va) \]
             with data $\mvarM_{\ext^{\rho}{\me}}$ being $\dheapF(1, \anyLF{\ext^{\wlinstU\me}\rho})(\mvarM_\me)$.
 
-    Consider the allocation morphism $\rho' = \varL\vc \xto{\pair{\varL\va}{\incl^{\vc \inclto \va,\vc}}} \incl^{\va \inclto \va,\vc}$.
-    We can apply the contravariant action $\rho'$ to get the resultlet $\inj_{\pair{\varL{\{\va,\vb\}}}{\incl^{\vc \inclto \va,\vb,\vc}}} \va$.
+    Consider the allocation morphism $\rho' = \varL{\vl_3} \to \anyL{\vl_1}{\vl_3}$.
+    We can apply the contravariant action $\rho'$ to get the resultlet $\inj_{\varL{\vl_3} \to \anyL{\vl_1,\vl_2}{\vl_3}} \va$.
 \end{example}
 
 \paragraph{Monad Structure on Resultlets}
@@ -288,15 +287,15 @@ We equip resultlets with unit and multiplication structure.
 \begin{definition}[Unit of a Resultlet]
     We define unit morphisms
     \begin{align*}
-        \eta^\vA_\sigma & : \vA\sigma \to \typeRes\vA\sigma \\
-        \va & \mapsto \inj_{\concL\sigma} \va
+        \eta^\vA_\mwlA & : \vA\mwlA \to \typeRes\vA\mwlA \\
+        \va & \mapsto \inj_{\mwlA \Rightarrow \mwlA} \va
     \end{align*}
 \end{definition}
 
 \begin{definition}[Multiplication of a Resultlet]
     We define multiplication morphisms
     \begin{align*}
-        \mu^\vA_\sigma & : \typeRes(\typeRes\vA)\sigma \to \typeRes\vA \\
+        \mu^\vA_\mwlA & : \typeRes(\typeRes\vA)\mwlA \to \typeRes\vA \\
         \inj_\rho \vr & \mapsto \hideRes\vA\rho\vr
     \end{align*}
 \end{definition}
@@ -308,31 +307,31 @@ We equip resultlets with unit and multiplication structure.
 We generalise the hiding monad $\hideMon$ from \cite{kammar2017monad} to heaplets by appropriately quotienting the type of resultlets 
 \[\begin{array}{r@{\spac}l@{\spac}l}
     \wlhideMon              & : \funC\wlinstC\setC \to \funC\wlinstC\setC \\
-    (\wlhideMon\vA)(\sigma) & = \Colimit{(\resF\vA_\sigma)} \ni \eqclass{\sigma \xato{\rho'} \sigma'} \va
+    (\wlhideMon\vA)(\mwlA) & = \Colimit{(\resF\vA_\mwlA)} \ni \eqclass{\mwlA \xato{\rho'} \mwlA'} \va
 \end{array}\]
 which satisfies the natural (monad) isomorphism for every $\vA : \wlinstC \to \setC$
 \[ (\wlhideMon\vA) \comp \inclITI\dash \hmonIso \hideMon(\vA \comp \inclITI\dash) \;:\; \instC \to \setC \]
 
-We inject resultlets into the monad using the colimit injections $\inj^{\resF\vA_\sigma}_{\rho'} : \resF\vA_\sigma\rho' \to \wlhideMon\vA\sigma$
+We inject resultlets into the monad using the colimit injections $\inj^{\resF\vA_\mwlA}_{\rho'} : \resF\vA_\mwlA\rho' \to \wlhideMon\vA\mwlA$
 \begin{align*}
-    \quot^\vA_\sigma & : \typeRes\vA\sigma \to \wlhideMon\vA\sigma \\
-    \inj_{\rho'}\va & \mapsto \inj^{\resF\vA_\sigma}_{\rho'}(\va)
+    \quot^\vA_\mwlA & : \typeRes\vA\mwlA \to \wlhideMon\vA\mwlA \\
+    \inj_{\rho'}\va & \mapsto \inj^{\resF\vA_\mwlA}_{\rho'}(\va)
 \end{align*}
 \end{definition}
 
 \begin{lemma}[Quotienting in the Hiding Monad on Heaplets]\label{lem:thmon-quotient}
-    For $\inj_{\sigma \xato{\rho_1} \sigma_1} \va_1$, and $\inj_{\sigma \xato{\rho_2} \sigma_2} \va_2$, 
-    we have that $\eqclass{\rho_1}\va_1 = \eqclass{\rho_2}\va_2 \in \wlhideMon\vA\sigma$ iff there exist 
+    For $\inj_{\mwlA \xato{\rho_1} \mwlA_1} \va_1$, and $\inj_{\mwlA \xato{\rho_2} \mwlA_2} \va_2$, 
+    we have that $\eqclass{\rho_1}\va_1 = \eqclass{\rho_2}\va_2 \in \wlhideMon\vA\mwlA$ iff there exist 
     \begin{tikzcd}
-        & {\sigma} 
+        & {\mwlA} 
             \ar[dl, -malloctip, "\rho_1"'] \ar[dr, -alloctip, "\rho_2"]
     \\ 
-    {\sigma_1} 
+    {\mwlA_1} 
         \ar[dr, -alloctip, "\exists \wlinstU\me_1'"'] 
-            && {\sigma_2} 
+            && {\mwlA_2} 
                 \ar[dl, -malloctip, "\exists \wlinstU\me_2'"]
     \\ 
-        & {\hat\sigma}
+        & {\hat\mwlA}
     \end{tikzcd}
     s.t. $\vA(\me_1')(\va_1) = \vA(\me_2')(\va_2)$.
 \end{lemma}
@@ -343,21 +342,21 @@ We inject resultlets into the monad using the colimit injections $\inj^{\resF\vA
     For transitivity, we have
     \begin{center}
         \begin{tikzcd}
-                && {\sigma_{12} \liplus{\sigma_2} \sigma_{23}}
+                && {\mwlA_{12} \liplus{\mwlA_2} \mwlA_{23}}
         \\
-            & {\sigma_{12}} 
+            & {\mwlA_{12}} 
                 \ar[ur, -alloctip, "\ext^{\wlinstU\me_{22}}\me_{23}"]
-                    && {\sigma_{23}}
+                    && {\mwlA_{23}}
                         \ar[lu, -malloctip, "\ext^{\wlinstU\me_{23}}\me_{22}"']
         \\
-        {\sigma_1}
+        {\mwlA_1}
             \ar[ur, -malloctip, "\wlinstU\me_1"]
-                && {\sigma_2}
+                && {\mwlA_2}
                         \ar[ul, -malloctip, "\wlinstU\me_{22}"] \ar[ur, -alloctip, "\wlinstU\me_{23}"']
-                        && {\sigma_3}
+                        && {\mwlA_3}
                             \ar[ul, -malloctip, "\wlinstU\me_3"']
         \\\\
-                && {\sigma}
+                && {\mwlA}
                     \ar[uull, -malloctip, "\rho_1"] \ar[uu, -alloctip, "\rho_2"] \ar[uurr, -alloctip, "\rho_3"']
         \end{tikzcd}
     \end{center}
@@ -375,118 +374,119 @@ We inject resultlets into the monad using the colimit injections $\inj^{\resF\vA
 \end{lemma}
 \begin{proof}
     \nl
-    We first show it is functorial on morphisms $\me : \sigma_1 \to \sigma_2 \in \wlinstC$.
-    Consider two related $\inj_{\sigma_1 \xto\rho \sigma'} \va'$, $\inj_{\sigma_1 \xto{\rho'} \sigma''} \va''$. 
+    We first show it is functorial on morphisms $\me : \mwlA_1 \to \mwlA_2 \in \wlinstC$.
+    Consider two related $\inj_{\mwlA_1 \xto\rho \mwlA'} \va'$, $\inj_{\mwlA_1 \xto{\rho'} \mwlA''} \va''$. 
     By \cref{lem:thmon-quotient} we have
     \begin{tikzcd}
-        & {\sigma_1} 
+        & {\mwlA_1} 
             \ar[dl, -malloctip, "\rho'"'] \ar[dr, -alloctip, "\rho''"] \ar[dd, "\hat\rho"]
     \\ 
-    {\sigma'} 
+    {\mwlA'} 
         \ar[dr, -alloctip, "\exists \wlinstU\me'"'] 
-            && {\sigma''} 
+            && {\mwlA''} 
                 \ar[dl, -malloctip, "\exists \wlinstU\me''"]
     \\ 
-        & {\hat\sigma}
+        & {\hat\mwlA}
     \end{tikzcd}
     with $\vA(\me')(\va') = \vA(\me'')(\va'')$.
 
-    We form the following diagram
-    \begin{center}
+    We form the following diagram\nl
+
+    \hspace{-20pt}
         \begin{tikzcd}[sep=small]
-            & {\hat\sigma \liplus{\sigma'} (\sigma_2 \liplus{\sigma_1} \sigma')} \ar[rr, -alloctip, "\iso'"]
-                && {\hat\sigma \liplus{\sigma_1} \sigma_2}
-                    && {(\sigma_2 \liplus{\sigma_1} \sigma'') \liplus{\sigma''} \hat\sigma} \ar[ll, -malloctip, "\iso''"']
+            & {\hat\mwlA \liplus{\mwlA'} (\mwlA_2 \liplus{\mwlA_1} \mwlA')} \ar[rr, -alloctip, "\iso'"]
+                && {\hat\mwlA \liplus{\mwlA_1} \mwlA_2}
+                    && {(\mwlA_2 \liplus{\mwlA_1} \mwlA'') \liplus{\mwlA''} \hat\mwlA} \ar[ll, -malloctip, "\iso''"']
         \\
-        {\hat\sigma} \ar[ur, "\ext^{\wlinstU\me'}\ext^{\rho'}\me"'] \ar[urrr, bend left=50, "\ext^{\hat\sigma}\me"]
-                && {\sigma' \liplus{\sigma_1} \sigma_2} \ar[ul, -malloctip, "\ext^{\ext^{\rho'}\wlinstU\me}\me'"]
-                    && {\sigma_2 \liplus{\sigma_1} \sigma''} \ar[ur, -alloctip, "\ext^{\ext^{\rho''}\wlinstU\me}\me''"']
-                        && {\hat\sigma} \ar[ul, "\ext^{\wlinstU\me''}\ext^{\rho''}\me"] \ar[ulll, bend right=50, "\ext^{\hat\sigma}\me"]
+        {\hat\mwlA} \ar[ur, "\ext^{\wlinstU\me'}\ext^{\rho'}\me"'] \ar[urrr, bend left=50, "\ext^{\hat\mwlA}\me"]
+                && {\mwlA' \liplus{\mwlA_1} \mwlA_2} \ar[ul, -malloctip, "\ext^{\ext^{\rho'}\wlinstU\me}\me'"]
+                    && {\mwlA_2 \liplus{\mwlA_1} \mwlA''} \ar[ur, -alloctip, "\ext^{\ext^{\rho''}\wlinstU\me}\me''"']
+                        && {\hat\mwlA} \ar[ul, "\ext^{\wlinstU\me''}\ext^{\rho''}\me"] \ar[ulll, bend right=50, "\ext^{\hat\mwlA}\me"']
         \\
-            & {\sigma'} \ar[ul, -malloctip, "\wlinstU\me'"'] \ar[ur, "\ext^{\rho'}\me"]
-                && {\sigma_2} \ar[ul, -malloctip, "\ext^{\wlinstU\me}\rho'"] \ar[ur, -alloctip, "\ext^{\wlinstU\me}\rho''"'] \ar[uu, -alloctip, "\ext^{\wlinstU\me}\hat\rho"]
-                            && {\sigma''} \ar[ur, -alloctip, "\wlinstU\me''"] \ar[ul, "\ext^{\rho''}\me"']
+            & {\mwlA'} \ar[ul, -malloctip, "\wlinstU\me'"'] \ar[ur, "\ext^{\rho'}\me"]
+                && {\mwlA_2} \ar[ul, -malloctip, "\ext^{\wlinstU\me}\rho'"] \ar[ur, -alloctip, "\ext^{\wlinstU\me}\rho''"'] \ar[uu, -alloctip, "\ext^{\wlinstU\me}\hat\rho"]
+                            && {\mwlA''} \ar[ur, -alloctip, "\wlinstU\me''"] \ar[ul, "\ext^{\rho''}\me"']
         \\\\
-                        &&& {\sigma_1} \ar[uull, -malloctip, "\rho'"'] 
+                        &&& {\mwlA_1} \ar[uull, -malloctip, "\rho'"'] 
                                        \ar[uu, "\wlinstU\me"] 
                                        \ar[uurr, -alloctip, "\rho''"] 
                                        \ar[uuulll, -malloctip, bend left=30, "\hat\rho"] 
                                        \ar[uuurrr, -alloctip, bend right=30, "\hat\rho"']
         \end{tikzcd}
-    \end{center}
+
     where the isomorphisms are given by the pasting property of L.I.C. in $\worldletC$.
     The induced data given by \cref{rem:lic-WL-data} of the morphisms also commute as they are uniquely determined by $\mvarM_\me, \mvarM_{\me'}, \mvarM_{\me''}$.
 
     We relate $\inj_{\ext^{\wlinstU\me}\rho'}\vA(\ext^{\rho'}\me)(\va')$ with $\inj_{\ext^{\wlinstU\me}\rho''}\vA(\ext^{\rho''}\me)(\va'')$ by
     \begin{center}
     \begin{tikzcd}
-        & {\sigma_2} \ar[dl, -malloctip, "\ext^{\wlinstU\me}\rho'"'] \ar[dr, -alloctip, "\ext^{\wlinstU\me}\rho''"]
+        & {\mwlA_2} \ar[dl, -malloctip, "\ext^{\wlinstU\me}\rho'"'] \ar[dr, -alloctip, "\ext^{\wlinstU\me}\rho''"]
     \\
-    {\sigma_2 \liplus{\sigma_1} \sigma'} \ar[dr, -alloctip, "\iso' \comp \ext^{\ext^{\rho'}\wlinstU\me}\me'"']
-            && {\sigma_2 \liplus{\sigma_1} \sigma''} \ar[dl, -malloctip, "\iso'' \comp \ext^{\ext^{\rho''}\wlinstU\me}\me''"]
+    {\mwlA_2 \liplus{\mwlA_1} \mwlA'} \ar[dr, -alloctip, "\iso' \comp \ext^{\ext^{\rho'}\wlinstU\me}\me'"']
+            && {\mwlA_2 \liplus{\mwlA_1} \mwlA''} \ar[dl, -malloctip, "\iso'' \comp \ext^{\ext^{\rho''}\wlinstU\me}\me''"]
     \\ 
-        & {\hat\sigma \liplus{\sigma_1} \sigma_2}
+        & {\hat\mwlA \liplus{\mwlA_1} \mwlA_2}
     \end{tikzcd}
     \end{center}
     which give us
     \begin{align*}
         \vA(\iso' \comp \ext^{\ext^{\rho'}\wlinstU\me}\me' \comp \ext^{\rho'}\me)(\va') 
                 &= \vA(\iso' \comp \ext^{\wlinstU\me'}\ext^{\rho'}\wlinstU\me \comp \wlinstU\me')(\va') \\
-                &= \vA(\ext^{\hat\sigma}\me \comp \wlinstU\me'')(\va'') \\
+                &= \vA(\ext^{\hat\mwlA}\me \comp \wlinstU\me'')(\va'') \\
                 &= \vA(\iso'' \comp \ext^{\wlinstU\me''}\ext^{\rho''}\wlinstU\me \comp \wlinstU\me'')(\va'') \\
                 &= \vA(\iso'' \comp \ext^{\ext^{\rho''}\wlinstU\me}\me'' \comp \ext^{\rho''}\me)(\va'')
     \end{align*}
 
     To show functoriality, for preservation of identities consider
     \begin{tikzcd}[sep=small]
-        & {\sigma} \ar[dl, Rightarrow, "1"'] \ar[dr, "\rho"]
+        & {\mwlA} \ar[dl, Rightarrow, "1"'] \ar[dr, "\rho"]
     \\
-    {\sigma} \ar[dr, "\ext^{1}\rho"']
-            && {\sigma'} \ar[dl, "\ext^\rho1"]
+    {\mwlA} \ar[dr, "\ext^{1}\rho"']
+            && {\mwlA'} \ar[dl, "\ext^\rho1"]
     \\
-        & {\sigma \liplus\sigma \sigma'}
+        & {\mwlA \liplus\mwlA \mwlA'}
     \end{tikzcd}
     and so take
     \begin{tikzcd}[sep=small]
-        & {\sigma} \ar[dl, "\ext^{1}\rho"'] \ar[dr, "\rho"]
+        & {\mwlA} \ar[dl, "\ext^{1}\rho"'] \ar[dr, "\rho"]
     \\
-    {\sigma \liplus\sigma \sigma'} \ar[dr, Rightarrow, "1"']
-            && {\sigma'} \ar[dl, "\ext^\rho1"]
+    {\mwlA \liplus\mwlA \mwlA'} \ar[dr, Rightarrow, "1"']
+            && {\mwlA'} \ar[dl, "\ext^\rho1"]
     \\
-        & {\sigma \liplus\sigma \sigma'}
+        & {\mwlA \liplus\mwlA \mwlA'}
     \end{tikzcd}
     and for composition one considers pasting law for L.I.C. 
 
     That multiplication is quotient respecting, consider
     \begin{tikzcd}
-        & {\sigma} \ar[dl, "\rho_1'"'] \ar[dr, "\rho_2'"]
+        & {\mwlA} \ar[dl, "\rho_1'"'] \ar[dr, "\rho_2'"]
     \\
-    {\sigma_1'} \ar[dr, "\wlinstU\me_1"']
-            && {\sigma_2'} \ar[dl, "\wlinstU\me_2"]
+    {\mwlA_1'} \ar[dr, "\wlinstU\me_1"']
+            && {\mwlA_2'} \ar[dl, "\wlinstU\me_2"]
     \\
-        & {\hat\sigma}
+        & {\hat\mwlA}
     \end{tikzcd}
-    for some $\vq_1 = \quot_{\sigma_1' \xto{\rho_1''} \sigma_1''} \va_1''$, and  
-    $\vq_2 = \quot_{\sigma_2' \xto{\rho_2''} \sigma_2''} \va_2''$.
+    for some $\vq_1 = \quot_{\mwlA_1' \xto{\rho_1''} \mwlA_1''} \va_1''$, and  
+    $\vq_2 = \quot_{\mwlA_2' \xto{\rho_2''} \mwlA_2''} \va_2''$.
     with
     \[ \wlhideMon(\vA)(\me_1)(\vq_1) = \wlhideMon(\vA)(\me_2)(\vq_2) \]
 
     Unpacking this gives us a diagram
     \begin{center}
         \begin{tikzcd}
-                && {\sigma} \ar[dl, "\rho_1'"'] \ar[dr, "\rho_2'"]
+                && {\mwlA} \ar[dl, "\rho_1'"'] \ar[dr, "\rho_2'"]
         \\
-            & {\sigma_1'} \ar[dr, "\wlinstU\me_1"] \ar[dl, "\rho_1''"']
-                        && {\sigma_2'} \ar[dl, "\wlinstU\me_2"'] \ar[dr, "\rho_2''"]
+            & {\mwlA_1'} \ar[dr, "\wlinstU\me_1"] \ar[dl, "\rho_1''"']
+                        && {\mwlA_2'} \ar[dl, "\wlinstU\me_2"'] \ar[dr, "\rho_2''"]
         \\
-        {\sigma_1''} \ar[dr, "\ext^{\rho_1''}\me_1"']
-                && {\hat\sigma} \ar[dl, "\ext^{\wlinstU\me_1}\rho_1''"'] \ar[dr, "\ext^{\wlinstU\me_2}\rho_2''"]
-                        && {\sigma_2''} \ar[dl, "\ext^{\rho_2''}\me_2"]
+        {\mwlA_1''} \ar[dr, "\ext^{\rho_1''}\me_1"']
+                && {\hat\mwlA} \ar[dl, "\ext^{\wlinstU\me_1}\rho_1''"'] \ar[dr, "\ext^{\wlinstU\me_2}\rho_2''"]
+                        && {\mwlA_2''} \ar[dl, "\ext^{\rho_2''}\me_2"]
         \\ 
-            & {\sigma_1'' \liplus{\sigma_1'} \hat\sigma} \ar[dr, "\wlinstU\check\me_1"']
-                    && {\sigma_2'' \liplus{\sigma_2'} \hat\sigma} \ar[dl, "\wlinstU\check\me_2"]
+            & {\mwlA_1'' \liplus{\mwlA_1'} \hat\mwlA} \ar[dr, "\wlinstU\check\me_1"']
+                    && {\mwlA_2'' \liplus{\mwlA_2'} \hat\mwlA} \ar[dl, "\wlinstU\check\me_2"]
         \\
-                && {\check\sigma}
+                && {\check\mwlA}
         \end{tikzcd}
     \end{center}
 with $\vA(\wlinstU\check\me_1 \comp \ext^{\rho_1'}\me_1)(\va_1'') = \vA(\wlinstU\check\me_2 \comp \ext^{\rho_2''}\me_2)(\va_2'')$. 
@@ -501,76 +501,76 @@ with $\vA(\wlinstU\check\me_1 \comp \ext^{\rho_1'}\me_1)(\va_1'') = \vA(\wlinstU
 \begin{lemma}\label{lem:thidemon-hide-ext-com}
     Given a L.I.G.U. diagram
     \begin{tikzcd}[sep=small]
-        & {\sigma} 
+        & {\mwlA} 
             \ar[dl, "\me_1"'] \ar[dr, -alloctip, "\me_2"] 
     \\ 
-    {\sigma_1} 
+    {\mwlA_1} 
         \ar[dr, -alloctip, "\ext^{\me_1}\me_2"']
-            && {\sigma_2}
+            && {\mwlA_2}
                 \ar[dl, "\ext^{\me_2}\me_1"] 
     \\ 
-        & {\sigma_1 \liplus\sigma \sigma_2}
-    \end{tikzcd} and a $\vr \in \wlhideMon\vA(\sigma_2)$, we have
+        & {\mwlA_1 \liplus\mwlA \mwlA_2}
+    \end{tikzcd} and a $\vr \in \wlhideMon\vA(\mwlA_2)$, we have
     \[ \hideRes\vA{\ext^{\me_1}\me_2}(\wlhideMon(\ext^{\me_2}\me_1)(\vr)) = \wlhideMon(\me_1)(\hideRes\vA{\me_2}(\vr)) \] 
 \end{lemma}
 \begin{proof}
-    Let $\vr = \eqclass{\sigma_2 \xato\rho \hat\sigma} \va$, for some $\va : \vA(\hat\sigma)$.
+    Let $\vr = \eqclass{\mwlA_2 \xato\rho \hat\mwlA} \va$, for some $\va : \vA(\hat\mwlA)$.
     The LHS of the equation gives
     \[ 
-        \eqclass{\sigma_1 \xato{\wlinstU(\ext^\me_1\me_2)} \sigma_1 \liplus\sigma \sigma_2 
-                          \xato{\ext^{\wlinstU(\ext^{\me_2}\me_1)}\rho)} (\sigma_1 \liplus\sigma \sigma_2) \liplus{\sigma_2} \hat\sigma} 
+        \eqclass{\mwlA_1 \xato{\wlinstU(\ext^\me_1\me_2)} \mwlA_1 \liplus\mwlA \mwlA_2 
+                          \xato{\ext^{\wlinstU(\ext^{\me_2}\me_1)}\rho)} (\mwlA_1 \liplus\mwlA \mwlA_2) \liplus{\mwlA_2} \hat\mwlA} 
                             \vA(\ext^\rho(\ext^{\me_2}\me_1)(\va))
     \]
     using the diagram
     \begin{center}
         \begin{tikzcd}[sep=small]
-            & {\sigma_2} \ar[dr, -alloctip, "\rho"] \ar[dl, "\ext^{\me_2}\me_1"']
+            & {\mwlA_2} \ar[dr, -alloctip, "\rho"] \ar[dl, "\ext^{\me_2}\me_1"']
         \\
-        {\sigma_1 \liplus\sigma \sigma_2} \ar[dr, -alloctip, "\ext^{\wlinstU(\ext^{\me_2}\me_1)}\rho"']
-                && {\hat\sigma} \ar[dl, "\ext^\rho(\ext^\me_2\me_1)"]
+        {\mwlA_1 \liplus\mwlA \mwlA_2} \ar[dr, -alloctip, "\ext^{\wlinstU(\ext^{\me_2}\me_1)}\rho"']
+                && {\hat\mwlA} \ar[dl, "\ext^\rho(\ext^\me_2\me_1)"]
         \\
-            & {(\sigma_1 \liplus\sigma \sigma_2) \liplus{\sigma_2} \hat\sigma}
+            & {(\mwlA_1 \liplus\mwlA \mwlA_2) \liplus{\mwlA_2} \hat\mwlA}
         \end{tikzcd}
     \end{center}
 
     The RHS of the equation gives
     \[ 
-        \eqclass{\sigma_1 \xato{\ext^{\wlinstU\me_1}(\rho \comp \wlinstU\me_2)} \sigma_1 \liplus\sigma \hat\sigma} \vA(\ext^{(\rho \comp \wlinstU\me_2)}\me_1)(\va)
+        \eqclass{\mwlA_1 \xato{\ext^{\wlinstU\me_1}(\rho \comp \wlinstU\me_2)} \mwlA_1 \liplus\mwlA \hat\mwlA} \vA(\ext^{(\rho \comp \wlinstU\me_2)}\me_1)(\va)
     \]
     using the diagram
     \begin{center}
         \begin{tikzcd}[sep=small]
-                && {\sigma} \ar[dr, -alloctip, "\wlinstU\me_2"] \ar[ddll, "\me_1"']
+                && {\mwlA} \ar[dr, -alloctip, "\wlinstU\me_2"] \ar[ddll, "\me_1"']
         \\
-                    &&& {\sigma_2} \ar[dr, -alloctip, "\rho"]
+                    &&& {\mwlA_2} \ar[dr, -alloctip, "\rho"]
         \\
-        {\sigma_1} \ar[ddrr, -alloctip, "\ext^{\wlinstU\me_1}(\rho \comp \wlinstU\me_2)"']
-                        &&&& {\hat\sigma} \ar[ddll, "\ext^{(\rho \comp \wlinstU\me_2)}\me_1"]
+        {\mwlA_1} \ar[ddrr, -alloctip, "\ext^{\wlinstU\me_1}(\rho \comp \wlinstU\me_2)"']
+                        &&&& {\hat\mwlA} \ar[ddll, "\ext^{(\rho \comp \wlinstU\me_2)}\me_1"]
         \\
         \\
-                && {\sigma_1 \liplus\sigma \hat\sigma}
+                && {\mwlA_1 \liplus\mwlA \hat\mwlA}
         \end{tikzcd}
     \end{center}
 
     We relate the two resultlets by
     \begin{center}
         \begin{tikzcd}
-            & {\sigma} \ar[dl, "\me_1"'] \ar[dr, -alloctip, "\wlinstU\me_2"]
+            & {\mwlA} \ar[dl, "\me_1"'] \ar[dr, -alloctip, "\wlinstU\me_2"]
         \\
-        {\sigma_1} \ar[dr, -alloctip, "\wlinstU(\ext^{\me_1}\me_2)"'] \ar[drr, -alloctip, "\ext^{\wlinstU\me_1}(\rho \comp \wlinstU\me_2)" near start]
-                    && {\sigma_2} \ar[dr, -alloctip, end anchor=north east, "\rho"] \ar[dl, crossing over, "\ext^{\me_2}\me_1"']
+        {\mwlA_1} \ar[dr, -alloctip, "\wlinstU(\ext^{\me_1}\me_2)"'] \ar[drr, -alloctip, "\ext^{\wlinstU\me_1}(\rho \comp \wlinstU\me_2)" near start]
+                    && {\mwlA_2} \ar[dr, -alloctip, end anchor=north east, "\rho"] \ar[dl, crossing over, "\ext^{\me_2}\me_1"']
         \\
-                & {\sigma_1 \liplus\sigma \sigma_2} \ar[dr, -alloctip, "\ext^{\wlinstU(\ext^{\me_2}\me_1)}\rho"']
-                    & {\sigma_1 \liplus\sigma \hat\sigma} \ar[d, dashed, "\iso"', "\vh"]
-                        & {\hat\sigma} \ar[l, "\ext^{(\rho \comp \wlinstU\me_2)}\me_1"'] \ar[dl, "\ext^\rho(\ext^{\me_2}\me_1)"]
+                & {\mwlA_1 \liplus\mwlA \mwlA_2} \ar[dr, -alloctip, "\ext^{\wlinstU(\ext^{\me_2}\me_1)}\rho"']
+                    & {\mwlA_1 \liplus\mwlA \hat\mwlA} \ar[d, dashed, "\iso"', "\vh"]
+                        & {\hat\mwlA} \ar[l, "\ext^{(\rho \comp \wlinstU\me_2)}\me_1"'] \ar[dl, "\ext^\rho(\ext^{\me_2}\me_1)"]
         \\
-                && {(\sigma_1 \liplus\sigma \sigma_2) \liplus{\sigma_2} \hat\sigma}
+                && {(\mwlA_1 \liplus\mwlA \mwlA_2) \liplus{\mwlA_2} \hat\mwlA}
         \end{tikzcd}
     \end{center}
     where by L.I.C. pasting (\cref{lem:lic-pasting}) the two outer L.I.C. squares are isomorphic,
     witnessed by the iso $\vh$.
     Further, $\vh$ is an allocation morphism by \cref{lem:alloc-cancl}.
-    And so, by \cref{lem:thmon-quotient}, the resultlets are related via $\vh$ and the identity $\concL{(\sigma_1 \liplus\sigma \sigma_2) \liplus{\sigma_2} \hat\sigma}$.
+    And so, by \cref{lem:thmon-quotient}, the resultlets are related via $\vh$ and the identity $\concL{(\mwlA_1 \liplus\mwlA \mwlA_2) \liplus{\mwlA_2} \hat\mwlA}$.
     (notice that the data of $\ext^\rho(\ext^{\me_2}\me_1)$ and $\ext^{(\rho \comp \wlinstU\me_2)}\me_1$ are completely determined by $\mvarM_{\me_1}$ and so they match).
 \end{proof}
 
@@ -580,7 +580,7 @@ An \emph{evaluation} is a collection of resultlets.
 
 \begin{definition}[Evaluation]
     Let $\Sigma$ be a finite family of worldlets and $\vA : \wlinstC \to \setC$.
-    An $\vA$-valued \emph{evaluation} $\ev$ over $\Sigma$ is an indexed family of resultlets $\ev \in \Prod{\sigma_\vi \in \Sigma} \typeRes\vA\sigma_\vi$.
+    An $\vA$-valued \emph{evaluation} $\ev$ over $\Sigma$ is an indexed family of resultlets $\ev \in \Prod{\mwlA_\vi \in \Sigma} \typeRes\vA\mwlA_\vi$.
 \end{definition}
 
 Let $\vA : \wlinstC \to \setC$, complete cover $\cov$ over $\pair\vw\Sigma$, $\vA$-valued evaluation $\ev$ over $\Sigma$, 
@@ -600,5 +600,5 @@ which induces a morphism from $\rheapletF\vw\inclITI\dash \dashto \wlhideMon\vA\
 We say that $\cov$ and $\ev$ realise $\phi$, $\realise\cov\ev\phi$ if
 for every rooted heap $\me :\, \varL\vw \to \concL{\hat\vw}$, we have
 \[ \hmonIso(\phi\,\pair{\anyLF\me}{\mvarM_\me}) = \wlhideMon(\vA)(\tilde\me)(\proj_{\indF{\tilde\me}(\star)} \ev) \]  
-where the morphism $\tilde\me : \sigma_{\indF{\tilde\me}(\star)} \to \concL{\hat\vw}$ is given by completeness.
+where the morphism $\tilde\me : \mwlA_{\indF{\tilde\me}(\star)} \to \concL{\hat\vw}$ is given by completeness.
 \end{definition}
