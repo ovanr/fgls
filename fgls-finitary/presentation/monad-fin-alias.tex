@@ -1,0 +1,52 @@
+
+\section{Supporting aliasing}
+\label{sec:fgls-fin-alias}
+
+We model aliasing using category $\ctxC$ that has objects the finite sorted worlds of $\worldC$, and morphisms being sort-preserving functions without the injectivity constraint of $\worldC$. 
+Let $\vJ : \worldC \inclto \ctxC$ be the inclusion functor.
+
+Precomposition of $\vJ$ extends to a functor $\ext^\vJ : \pctxC \to \pworldC$ (with $\pctxC \eqdef \funC\ctxC\setC, \pworldC \eqdef \funC\worldC\setC$) and further an adjunction
+\begin{tikzcd}
+    {\pctxC} \arrow[rr, "\ext^\vJ", shift left=2.5] & \perp & {\pworldC} \arrow[ll, "\res_\vJ", shift left=2.5]
+\end{tikzcd}
+by taking the right Kan extension along $\vJ$.
+The idea behind $\res_\vJ$ is that while locations in worlds $\vw \in \objC\worldC$ represent distinct locations, 
+worlds in $\ctxC$ represent \emph{possibly} aliased locations.
+Therefore, $\res_\vJ$ lifts a presheaf $\vX \in \pworldC$ into $\pctxC$ by considering all the possible ways that the locations can be aliased.
+
+We use metavariable $\vl : \vC \in \vw$ to range over locations in worlds $\vw \in \objC\ctxC$, 
+but note that $\vl$ are interpreted as possibly aliased locations.
+
+\begin{lemma}
+    Functor $\res_\vJ$ can be given using an \emph{end} as:
+    \[ \res_\vJ\vX\vw = \End{\vw \xto\sigma \vw' \in \commaC\vw\vJ} \vX(\vw') \]
+    With the functorial action given by precomposition.
+\end{lemma}
+\begin{proof}
+    $\res_\vJ\vX$ is the right Kan extension along $\vJ$ and by formula 4.24 in \cite{kelly1982basic} we have:
+    \[ \Ran\vJ\vX(\vw) \iso \End{\vw' \in \worldC} \homF\ctxC\vw{\vJ(\vw')} \to \vX\vw' \]
+    Further by calculation we have 
+    \[ \End{\vw' \in \worldC} \homF\ctxC\vw{\vJ(\vw')} \to \vX\vw' \iso \End{\vw \xto\sigma \vw' \in \commaC\vw\vJ} \vX(\vw') \]
+\end{proof}
+
+\begin{remark}
+    The coherence condition of the end makes every $\vx \in \res_\vJ\vX\vw$ be fully determined by the isomorphic classes of surjections with domain $\vw$. 
+    Therefore, every $\vx$ is fully specified by a finite number of projections $\proj_{\vw \xto\sigma \vw'} \vx$.
+\end{remark}
+
+\paragraph{The Monad}
+
+We define the finitary full-ground local state monad that supports aliasing by lifting finitary full ground local state monad $\monFLSFin$ (see \cite{vanrooij2026finitary}) through the $\ext^\vJ \dashv \res_\vJ$ adjunction.
+
+\begin{center}
+\begin{tikzcd}
+    {\pctxC} \arrow[rr, "\ext^\vJ", shift left=2.5] & \perp & {\pworldC} \arrow[ll, "\res_\vJ", shift left=2.5] \arrow[loop right, r, "\monFLSFin"]
+\end{tikzcd}
+\hspace{20pt}
+\(\begin{array}{r@{\,}c@{\,}l}
+    \monFLSFinAlias & : & \pctxC \to \pctxC \\
+    \monFLSFinAlias\vX & = & \res_\vJ(\monFLSFin(\ext^\vJ\vX)) = \End{\vw \xto\sigma \vw' \in \commaC\vw\vJ} \monFLSFin(\vX\vJ)(\vw')
+\end{array}\)
+\end{center}
+We would like this monad $\monFLSFinAlias$ to be the (free) model on $\pctxC$ of our theory, \ie to be the representation of the monad on $\pctxC$ induced by the equational theory.
+

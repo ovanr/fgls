@@ -1,4 +1,4 @@
-\documentclass{article}
+\documentclass{book}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -6,7 +6,7 @@
 \usepackage[english]{babel}
 \usepackage[a4paper, margin=1in]{geometry}
 \usepackage[section]{placeins}
-\usepackage[backend=biber,maxbibnames=9,sorting=ynt,style=alphabetic]{biblatex}
+\usepackage[natbib,backend=biber,maxbibnames=9,sorting=ynt,style=alphabetic]{biblatex}
 \usepackage[hidelinks]{hyperref}
 \usepackage{appendix}
 \usepackage{dutchcal}
@@ -26,14 +26,23 @@
 \usepackage{enumerate}
 \usepackage[theorems,breakable,skins]{tcolorbox}
 \usepackage{xcolor}
+\usepackage{calc}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc,positioning,shapes.multipart,cd,patterns,decorations.pathreplacing,decorations.pathmorphing}
 \usepackage{tikz-cd}
 \usepackage{mdframed}
+\usepackage{todonotes}
+\usepackage{enumerate}
+\usepackage{stackengine}
+\usepackage{scalerel}
+\usepackage{caption}
+\usepackage{subcaption}
 \usepackage{aliascnt} %% for fixing cleveref with theorems
 % \usepackage{parskip}  % adds a line between paragraphs
 
 \addbibresource{bibliography.bib}
+
+\raggedbottom
 
 % Make paragraph bold
 \makeatletter
@@ -49,10 +58,6 @@
 \newif\iftodo
 % \todotrue
 \todofalse
-
-\newif\ifcomments
-% \todotrue
-\commentsfalse
 
 \input{macros}
 
@@ -175,9 +180,18 @@
 \author{Orpheas van Rooij}
 
 \maketitle
+\setcounter{tocdepth}{3}
+\tableofcontents
 
-\input{theory}
-\input{monad}
+\chapter{Finitary Full Ground Local State Monad}
+\input{categories}
+\input{fin-monad}
+
+\chapter{Presentation}
+\input{presentation}
+
+\appendix
+\chapter{Appendix}
 \input{appendix}
 
 \printbibliography

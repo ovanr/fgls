@@ -1,0 +1,627 @@
+
+\section{Representation}
+\label{sec:representation}
+
+Recall that a finitary computation $\phi \in \monFLS\vX\vw$ is one that is realised by a \emph{triple} $\triple\Sigma\cov\ev$ (notation $\cov,\ev \Vdash_\Sigma \phi$),
+where $\Sigma$ is a finite set of worldlets $\Sigma$, $\cov$ is a partition over $\vw$ and $\ev$ is a $\Sigma$-indexed family of $(\vX\anyLF\dash \times \heapletF)$-valued resultlets.
+Let $\typeTriples^\vw_\vX$ be the set of all triples over world $\vw$ and valued in $(\vX\anyLF\dash \times \heapletF)$, 
+and fix world $\vw$ and functor $\vX$ from hereon, \ie a triple $\triple\Sigma\cov\ev$ is assumed to be in $\typeTriples^\vw_\vX$.
+
+In general, multiple triples may realise the same computation, therefore, 
+in order to establish the representation theorem linking the PAT terms with the finitary FGLS submonad $\monFLSFin$, 
+we first develop the theory around them.
+
+\subsection{Redundancy Ordering on Triples}
+
+We introduce an appropriate preorder ($\sqsubseteq$) on triples, thought of as a redundancy ordering.
+The intuition behind $\triple\Sigma\cov\ev \sqsubseteq \triple{\Sigma'}{\cov'}{\ev'}$ is that both triples realise the same finitary computation but $\triple\Sigma\cov\ev$ contains less redundant information. 
+
+\begin{definition}[Redundancy ordering on triples] Ordering $\triple\Sigma\cov\ev \sqsubseteq \triple{\Sigma'}{\cov'}{\ev'}$ is defined as
+    \[ \Exists{\me : \Sigma \to \Sigma' \in \famC\wlinstC} \cov' = \me \comp \cov
+       \LAnd \All{\mwlA' \in \Sigma'} \typeRes(\vX\anyLF\dash \times \heapletF)(\me_{\mwlA'})(\proj_{\indF\me(\mwlA')}\ev) \approx \proj_{\mwlA'}\ev' \]
+Since $\cov$ is an epimorphism we have that $\me$ is unique if it exists, therefore this relation propositional.
+It is not total because triples may be incomparable: both may contain fewer redundant information than the other but at different rooted heaplets.
+It is also not anti-symmetric since category $\worldC$ is not skeletal.
+\end{definition}
+
+\begin{example}
+\renewcommand\ndsize{16}
+    Consider triple 
+    $\vt_1 = \triple{\varL{\vl : \sortBool}}
+                    {\varL{\vl : \sortBool} \To \varL{\vl : \sortBool}}
+                    {\inj_{\varL\vl \to \anyL{\vl' : \sortNat}{\vl : \sortBool}}\pair{\vl'}{ \vl' \mapsto \InjL\Unit}}$.
+                    It considers the identity partition on $\varL{\vl : \sortBool}$ that matches with any heap, 
+                    and for result it allocates one location $\vl' : \sortNat$ with value $\InjL\Unit$ and returns $\vl'$.
+
+    Now consider triple $\vt_2$ that has partition $\cov \eqdef \varL{\vl : \sortBool} \to \concL{\vl : \sortBool}; \concL{\vl : \sortBool}$
+    with data
+\begin{tikzpicture}[baseline=(l.base)]
+        \node[ccell=$\vl$] (l) {\tiny $\,\False\,$};
+\end{tikzpicture} for the first worldlet and
+\begin{tikzpicture}[baseline=(l.base)]
+        \node[ccell=$\vl$] (l) {\tiny $\,\True\,$};
+\end{tikzpicture} for the second,
+    \ie matches the first worldlet if the value in $\vl$ is $\False$ and the second worldlet when it is $\True$.  
+    Let its resultlets in both cases be an allocation of one new cell $\vl'$ with value $\InjL\Unit$ and leaving cell $\vl$ the same:
+    $\inj_{\varL{\vl : \sortBool} \to \concL{\vl : \sortBool, \vl' : \sortNat}}\pair{\vl'}{\vl' \mapsto \InjL\Unit}$.
+    We have that $\vt_1 \sqsubseteq \vt_2$ witnessed by $\cov$ itself.
+\end{example}
+
+
+We consider the generated equivalence relation of $\sqsubseteq$ and we establish by \cref{lem:repr-equiv} that this exactly characterises the triples that induce the same finitary computation.
+\begin{lemma}[Ordering and Realisation]\label{lem:redorder-realise}
+    If $\triple\Sigma\cov\ev \Vdash \phi$ for some $\phi \in \monFLS\vX\vw$, and $\triple\Sigma\cov\ev \sqsubseteq \triple{\Sigma'}{\cov'}{\ev'}$
+    then $\triple{\Sigma'}{\cov'}{\ev'} \Vdash \phi$ 
+\end{lemma}
+\begin{proof}
+    Consider a $\pair\sigma\mvarM$, \ie a morphism $\varL\vw \xto{\pair\sigma\mvarM} \concL{\vw'}$.
+    We have a diagram:
+    \begin{center}
+    \begin{tikzcd}
+        {\varL\vw} \ar[rr, "\pair\sigma\mvarM"] \ar[d, "\cov"'] 
+            && {\concL{\vw'}}
+    \\
+        {\Sigma} \ar[urr, dashed, "\widetilde{\pair\sigma\mvarM}"] \ar[d, two heads, "\me"]
+    \\
+        {\Sigma'} \ar[uurr, dashed, "\widetilde{\pair\sigma\mvarM}'"']
+    \end{tikzcd}
+    \end{center}
+    and notice that all inner triangles commute.
+    Therefore, if $\mwlA = \indF{\widetilde{\pair\sigma\mvarM}}(\star), \mwlA' = \indF{\widetilde{\pair\sigma\mvarM}'}(\star)$, we have:
+    \begin{align*}
+        \phi\pair\sigma\mvarM &= \quot^\vX_{\vw'}(\typeRes(\vX\anyLF\dash \times \heapletF)(\widetilde{\pair\sigma\mvarM}_\mwlA)(\proj_\mwlA\ev))
+        \\
+                              &= \quot^\vX_{\vw'}(\typeRes(\vX\anyLF\dash \times \heapletF)(\widetilde{\pair\sigma\mvarM}'_{\mwlA'} \comp \me_{\mwlA'})(\proj_{\indF\me(\mwlA')}\ev))
+        \\
+                              &= \quot^\vX_{\vw'}(\typeRes(\vX\anyLF\dash \times \heapletF)(\widetilde{\pair\sigma\mvarM}'_{\mwlA'})(\proj_{\mwlA'}\ev'))
+    \end{align*}
+\end{proof}
+
+\begin{lemma}[Representation of Equivalence]\label{lem:repr-equiv}
+    Two triples are relatable $\triple\Sigma\cov\ev \sqsubseteq_{\mathsf{gen}} \triple{\Sigma'}{\cov'}{\ev'}$ iff they realise the same finitary computation:
+    \[ \Exists{\phi \in \monFLS\vX\vw}{\cov,\ev \Vdash_\Sigma \phi \LAnd \cov',\ev' \Vdash_{\Sigma'} \phi} \]
+\end{lemma}
+\begin{proof}
+    For the $(\to)$ direction, first consider the induced computation $\phi_{\triple\Sigma\cov\ev}$ by \cref{lem:induced-computation}.
+    Then induct on the chain given by $\sqsubseteq_{\mathsf{gen}}$ and apply \cref{lem:redorder-realise} at each step followed by \cref{lem:uniq-realise}. 
+
+    For the $(\from)$ direction, 
+    \orpheas{Needs completion.}
+\end{proof}
+
+\begin{lemma}
+    If two triples realise the same finitary computation:
+    \[ \Exists{\phi \in \monFLS\vX\vw}{\cov,\ev \Vdash_\Sigma \phi \LAnd \cov',\ev' \Vdash_{\Sigma'} \phi} \]
+     then their least upper bound w.r.t. $\sqsubseteq$ exists.
+\end{lemma}
+\begin{proof}
+    \orpheas{Needs completion.}
+\end{proof}
+
+We therefore have an isomorphism between finitary computations and equivalence classes of triples:
+\[ \monFLSFin\vX\vw \iso \quotient{\typeTriples^\vw_\vX}{\sqsubseteq_{\mathsf{gen}}} \]
+
+\begin{paragraph}{Absence of canonical representative triples.}
+One hopes that every equivalence class of related triples contains least ones which could be chosen as the representatives.
+That is, for an equivalence class $\vE \in \quotient{\typeTriples^\vw_\vX}{\sqsubseteq_{\mathsf{gen}}}$,
+we seek representative triples $\triple{\Sigma_\vr}{\cov_\vr}{\ev_\vr} \in \vE$ that satisfy
+\[ \All{\triple\Sigma\cov\ev \in \vE} \triple{\Sigma_\vr}{\cov_\vr}{\ev_\vr} \sqsubseteq \triple\Sigma\cov\ev \]
+Such triples would contain the least amount of redundant data needed to realise the finitary computation and would be unique up to unique iso.
+The following remark though shows that such triples may not always exist, that is, there are triples that realise the same computation but are mutually incomparable.
+In light of this observation, we abandon the idea of representative triples and instead focus on the equivalence classes themselves.
+
+\begin{remark}[Incomparable Triples]
+Let $\vx, \vy : \vX(\vl_1 : \sortBool, \vl_2 : \sortBool)$ with $\vx \neq \vy$, and consider the following two triples that return either $\vx$ or $\vy$ and leave the heaplet unchanged.
+\begin{center}
+\renewcommand\ndsize{18}
+\begin{minipage}{.45\textwidth}
+\begin{mdframed}
+\begin{tikzpicture}
+    \node[ccell=$\vl_1$] (l1) [] {\tiny $\True$};
+    \node[ccell=$\vl_2$] (l2) [below=0pt of l1] {\tiny $\True$}; 
+    \node [below=0pt of l2] () {returns $\vx\phantom{y}$};
+\end{tikzpicture}
+\begin{tikzpicture}
+    \node[ccell=$\vl_1$] (l1) [] {\tiny $\False$};
+    \node[vcell=$\vl_2$] (l2) [below=0pt of l1] {}; 
+    \node [below=0pt of l2] () {returns $\vx\phantom{y}$};
+\end{tikzpicture}
+\begin{tikzpicture}
+    \node[ccell=$\vl_1$] (l1) [] {\tiny $\True$};
+    \node[ccell=$\vl_2$] (l2) [below=0pt of l1] {\tiny $\False$}; 
+    \node [below=-1pt of l2] () {returns $\vy$};
+\end{tikzpicture}
+\captionof*{figure}{Triple 1}
+\end{mdframed}
+\end{minipage}
+\hspace{5pt}
+\begin{minipage}{.45\textwidth}
+\begin{mdframed}
+\begin{tikzpicture}
+    \node[ccell=$\vl_1$] (l1) [] {\tiny $\False$};
+    \node[ccell=$\vl_2$] (l2) [below=0pt of l1] {\tiny $\False$}; 
+    \node [below=0pt of l2] () {returns $\vx\phantom{y}$};
+\end{tikzpicture}
+\begin{tikzpicture}
+    \node[vcell=$\vl_1$] (l1) [] {};
+    \node[ccell=$\vl_2$] (l2) [below=0pt of l1] {\tiny $\True$}; 
+    \node [below=0pt of l2] () {returns $\vx\phantom{y}$};
+\end{tikzpicture}
+\begin{tikzpicture}
+    \node[ccell=$\vl_1$] (l1) [] {\tiny $\True$};
+    \node[ccell=$\vl_2$] (l2) [below=0pt of l1] {\tiny $\False$}; 
+    \node [below=-1pt of l2] () {returns $\vy$};
+\end{tikzpicture}
+\captionof*{figure}{Triple 2}
+\end{mdframed}
+\end{minipage}
+\end{center}
+They are both least since they cannot be factored any further and also mutually incomparable via $\sqsubseteq$.
+\end{remark}
+\end{paragraph}
+
+\subsection{Serialisation}
+
+We seek to show that partitions can be decomposed to smaller partitions that each represent a read from a location variable.
+\begin{definition}[Read Morphisms]\label{def:read-morphisms}
+    For a location variable $\vl : \vC \in \varLF\mwlA$, a morphism $\mwlA \xto\me \Sigma$ is called a \emph{read} from $(\vl : \vC)$ 
+    if it is the least such morphism that satisfies: 
+\begin{itemize}
+    \item Every $\me_{\mwlA'}$ for $\mwlA' \in \Sigma$ instantiates $\vl$, \ie $(\vl : \vC) \pltimes{\anyLF{\mwlA'}} \varLF{\mwlA'} = \emptyset$.
+\end{itemize}
+Least here means that for any other $\me' : \mwlA \to \Sigma'$ that satisfies the condition above
+we have a unique factoring \begin{tikzcd}{\mwlA} \ar[r, "\me"] \ar[rr, bend right=15, "\me'"'] & {\Sigma} \ar[r, dashed, "\exists"] & {\Sigma'}\end{tikzcd}.
+\end{definition}
+
+\begin{lemma}\label{lem:read-partition}
+    Read morphisms are partitions and unique up to iso.
+\end{lemma}
+\begin{proof}
+    Let $\me$ be a read morphism over a $\vl \in \varLF\mwlA$ and consider 
+    \begin{tikzcd}\mwlA \ar[r, "\me"] & {\Sigma} \ar[r, yshift=2pt, "\phi_1"] \ar[r, yshift=-2pt, "\phi_2"'] & {\Sigma'}\end{tikzcd}.
+    Since $\phi_1 \comp \me = \phi_2 \comp \me$, they must instantiate $\vl$ at every component due to the factoring through $\me$ and so by uniqueness we have that $\phi_1 = \phi_2$.
+    That they are also partitions follows directly from the universal property.
+
+    Uniqueness of read morphisms themselves follows directly by their epi property.
+\end{proof}
+
+\begin{lemma}\label{lem:read-concL}
+    A read morphism $\mwlA \xto\me \Sigma$ from a location $\vl : \vC \in \varLF\mwlA$ does not introduce any concrete locations other than $\vl$ at each component,
+    \ie every $\me_{\mwlA'}$ for $\mwlA' \in \Sigma$ satisfies $\concLF{\mwlA'} \iso \concLF\mwlA \oplus (\vl : \vC)$.
+\end{lemma}
+\begin{proof}
+    If there exists a component which has more locations instantiated other that $\vl : \vC$ we can factor it through a morphism that does not allocate the extra location. 
+    The UP of $\me$ would then give us a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:read-varL}
+    A read morphism $\mwlA \xto\me \Sigma$ from a location $\vl : \vC \in \varLF\mwlA$ does not introduce any location variables that are not contained in the instantiation of $\vl$ at every component,
+    \ie every $\me_{\mwlA'}$ for $\mwlA' \in \Sigma$ satisfies $\All{\vl' : \vC' \in \varLF{\mwlA'}} \vl' \in \img{\varLF{\me_{\mwlA'}}} \LOr \vl' \isIn \proj_\vl \mvarM_{\me_{\mwlA'}}$
+\end{lemma}
+\begin{proof}
+    By \cref{lem:read-concL}, every $\me_{\mwlA'}$ instantiates only $\vl$ and since $\me$ is connected, every location variable introduced must be reachable from $\vl$, \ie it must be contained in its instantiation data.
+\end{proof}
+
+\begin{remark}
+    We call the read over a singleton worldlet $\varL{\vl : \vC}$ as the enumeration of sort $\vC$.
+\end{remark}
+
+\begin{example}
+\renewcommand\ndsize{16}
+    The only enumeration of $\ctype\sortZero \eqdef \tyZero$ is the empty partition $\varL{\vl : \sortZero} \to$,
+    for $\ctype\sortUnit \eqdef \tyUnit$ is the singleton partition $\varL{\vl : \sortUnit} \to \concL{\vl : \sortUnit}$ with unit data.
+    The enumeration of $\sortLBool$ is
+    \[ \varL{\vl : \sortLBool} \to \concL{\vl : \sortLBool}; \anyL{\vl : \sortLBool}{\vl' : \sortBool}; \anyL{\vl : \sortLBool}{\vl' : \sortBool, \vl'' : \sortLBool} \]
+    with data given by
+\begin{tikzpicture}[baseline=(l.base)]
+        \node[ccell=$\vl$] (l) {\tiny $\,\InjL\Unit\,$};
+\end{tikzpicture},
+\begin{tikzpicture}[baseline=(l.base)]
+    \node[vcell=$\vl'$] (l') [] {};
+    \node[ccell=$\vl$] (l) [below=0pt of l'] {\tiny $\pair\bullet\bullet$};
+    \draw[cptr] ($ (l.center) + (-3pt,-1pt) $) to ++\wwest to ++\north to ++\north to ++\eeast to ++(0pt,-4pt);
+    \draw[cptr] ($ (l.center) + (2pt,0pt) $) to ++\east to ++\south to ++\west to ++(0pt,4pt);
+\end{tikzpicture}
+and
+\begin{tikzpicture}[baseline=(l''.base)]
+    \node[vcell=$\vl'$] (l') [] {};
+    \node[ccell=$\vl$] (l) [below=0pt of l'] {\tiny $\pair\bullet\bullet$};
+    \node[vcell=$\vl''$] (l'') [below=0pt of l] {};
+    \draw[cptr] ($ (l.center) + (-3pt,-1pt) $) to ++\wwest to ++\north to ++\north to ++\eeast to ++(0pt,-4pt);
+    \draw[cptr] ($ (l.center) + (2pt,0pt) $) to ++\east to ++\south to ++(-6pt,0pt);
+\end{tikzpicture}
+\end{example}
+
+\begin{lemma}\label{lem:fg-sort-enumeration-existence}
+    Every sort $\vC$ that has an full-ground type interpretation can be enumerated. 
+\end{lemma}
+\begin{proof}
+\renewcommand\ndsize{16}
+    Let $\typeSort$ be a set of sorts, $\ctypekw : \typeSort \to \typeFG(\typeSort)$ be an interpretation of these sorts to full-ground types.
+    In order to get a useful induction hypothesis, we define auxiliary sorts $\dag^\typeSort$ as $\typeSort$ closed under unary function symbols $\proj_1,\proj_2,\inj_1,\inj_2$,
+    with a partial interpretation function $\dag^\ctypekw : \typeSort' \finto \typeFG(\typeSort)$ defined inductively as 
+    \begin{align*}
+        \dag^\ctypekw(\vC \in \typeSort) & = \ctype\vC \\
+        \dag^\ctypekw(\proj_\vi{\dag^\vC}) & = \vD_\vi  \;\mif \dag^\ctypekw(\dag^\vC) = \vD_1 \tyProd \vD_2 \\
+        \dag^\ctypekw(\inj_\vi{\dag^\vC}) & = \vD_\vi  \;\mif \dag^\ctypekw(\dag^\vC) = \vD_1 \tySum \vD_2
+    \end{align*}
+    The idea being that for $\ctype\vC = \tyUnit + (\tyRef\vC \tyProd \tyUnit)$ we have an auxiliary sort $\dag^\ctypekw(\inj_2(\proj_1\vC)) = \tyRef\vC$.
+    Let $\dag^\typeSort$ be the sorts in $\typeSort'$ that are defined in $\dag^\ctypekw$.
+
+    We then prove by induction on $\vD$ the statement
+    \begin{equation}\label{eq:fg-types-enumeration}
+        \forall \vD \in \typeFG(\typeSort), \dag^\vC \in \dag^\typeSort, \dag^\ctypekw(\dag^\vC) = \vD \implies \dag^\vC \text{ is enumerable}
+    \end{equation}
+    Applying \labelcref{eq:fg-types-enumeration} to a sort $\vC \in \typeSort$ gives us an enumeration $\varL{\vl : \vC} \xto\phi \Sigma$ for signature $\dag^\typeSort,\dag^\ctypekw$.
+    This implies that $\phi$ is an enumeration for $\typeSort,\ctypekw$ as well:
+    the locations in every $\sigma_\vi \in \Sigma$ are sorted in $\typeSort$ because $\phi$ is connected and $\dag^\ctypekw$ has domain $\typeFG(\typeSort)$.
+
+    We now sketch the cases of the proof, so let $\dag^\vC \in \dag^\typeSort, \dag^\ctypekw(\dag^\vC) = \vD$.
+    \begin{itemize}
+        \item[-] $\vD = \tyZero)$ Given by the empty family $\varL{\vl : \dag^\vC} \to$
+        \item[-] $\vD = \tyUnit)$ Given by the singleton family $\varL{\vl : \dag^\vC} \to \concL{\vl : \dag^\vC}$ with data 
+\begin{tikzpicture}[baseline=(l.base)]
+        \node[ccell=$\vl$] (l) {\tiny $\,\Unit\,$};
+\end{tikzpicture}
+
+        \item[-] $\vD = \tyRef\vC)$ Note that $\vC \in \typeSort$. 
+                                    Now if $\vC = \dag^\vC$ we have two rooted heaplets
+                                    $\varL{\vl : \vC} \to \concL{\vl: \vC}; \anyL{\vl : \vC}{\vl' : \vC}$ with data
+\begin{tikzpicture}[baseline=(l.base)]
+    \node[ccell=$\vl$] (l) [below=0pt of l'] {\tiny $\bullet$};
+    \draw[cptr] ($ (l.center) + (-3pt,-1pt) $) to ++\west to ++\north to ++\eeast to ++(0pt,-4pt);
+\end{tikzpicture} and
+\begin{tikzpicture}[baseline=(l.base)]
+    \node[vcell=$\vl'$] (l') [] {};
+    \node[ccell=$\vl$] (l) [below=0pt of l'] {\tiny $\bullet$};
+    \draw[cptr] ($ (l.center) + (-3pt,-1pt) $) to ++\west to ++\north to ++\north to ++\eeast to ++(0pt,-4pt);
+\end{tikzpicture}
+
+                                   Otherwise if $\vC \neq \dag^\vC$ we have a single rooted heaplet
+                                   $\varL{\vl : \vC} \to \anyL{\vl : \vC}{\vl' : \vC}$ with data
+\begin{tikzpicture}[baseline=(l.base)]
+    \node[vcell=$\vl'$] (l') [] {};
+    \node[ccell=$\vl$] (l) [below=0pt of l'] {\tiny $\bullet$};
+    \draw[cptr] ($ (l.center) + (-3pt,-1pt) $) to ++\west to ++\north to ++\north to ++\eeast to ++(0pt,-4pt);
+\end{tikzpicture}
+
+        \item[-] $\vD = \vD_1 \tySum \vD_2)$ The IH give us enumerations $\varL{\vl : \inj_\vi\dag^\vC} \xto{\phi_\vi} \Sigma_\vi$ for $\vi \in \{1,2\}$.
+            Every $\phi_\vi$ can be lifted to $\varL{\vl : \dag^\vC} \xto{\phi_\vi'} \Sigma_\vi'$ by wrapping the data of each component with $\inj_\vi$ constructor 
+            and replacing the sort $\inj_\vi\dag^\vC$ with $\dag^\vC$ since there can be no pointers back to $\vl$.
+
+            When $\dag^\vC \in \typeSort$ one also adds for every $\varL{\vl : \inj_\vi\dag^\vC} \to \mwlA \in \phi_\vi$ that has a location variable $\vl' : \dag^\vC$ 
+            another rooted heaplet $\varL{\vl : \dag^\vC} \to \mwlA \ominus \varL{\vl'}$ that reroutes $\vl'$ to $\vl$.
+            The resulting pairing $\pair{\phi_1'}{\phi_2'} : \varL{\vl : \dag^\vC} \to \Sigma_1' \times \Sigma_2'$ is an enumeration for $\vD_1 \tySum \vD_2$.
+
+        \item[-] $\vD = \vD_1 \tyProd \vD_2)$ The IH give us enumerations $\varL{\vl : \proj_\vi\dag^\vC} \xto{\phi_\vi} \Sigma_\vi$ for $\vi \in \{1,2\}$.
+            (i) We form their compound morphism $\varL{\vl : \dag^\vC} \xto{\phi} \Sigma$ by firstly merging every $\proj_\vi\dag^\vC \to \mwlA \in \phi_\vi$ with 
+            every $\proj_\vj\dag^\vC \to \mwlA' \in \phi_\vj$ into a morphism: $\varL\vl \to \concL\vl \oplus (\mwlA \ominus \concL\vl) \oplus (\mwlA' \ominus \concL\vl)$
+            with data given by pairing the two values.
+
+            (ii) One then adds for every combined morphism that has two locations of the same sort in $\typeSort$ and each come from separate $\vD_\vi$, 
+            a new morphism that conflates the two.
+
+            Lastly, just as with $(\vD = \vD_1 \tySum \vD_2)$, when $\dag^\vC \in \typeSort$ one also adds for every morphism from step (ii) with location variable $\vl' : \dag^\vC$ 
+            another rooted heaplet that reroutes $\vl'$ to the instantiation of $\vl$.
+    \end{itemize}
+\end{proof}
+
+\begin{lemma}\label{lem:read-morph-exist}
+    When $\mwlA$ is consistent, the read morphism from every $\vl : \vC \in \varLF\mwlA$ exists and is given by extending the enumeration of $\vC$.
+\end{lemma}
+\begin{proof}
+    Consider the following pushout where $\ve_\vC$ is the enumeration of sort $\vC$ given by \cref{lem:fg-sort-enumeration-existence} and let $\mvarM : \dheapF(\concLF\mwlA, \anyLF\mwlA)$ be the heaplet given by the assumption.
+\begin{center}
+\begin{tikzcd}
+    {\varL{\vl : \vC}} \ar[d, "\pair{\varL\vl}\mvarM"'] \ar[r, "\ve_\vC"] & {\Sigma_\vC} \ar[d] \ar[dr, dashed]
+    \\
+    {\mwlA} \ar[r, "\ext^{\pair{\varL\vl}\mvarM}\ve_\vC"] \ar[rr, bend right=20, "\me'"'] & {\varL\vw \liplus{\varL\vl} \Sigma_\vC} \posquare{ul} \ar[r, dashed] & {\Sigma'}
+\end{tikzcd}
+\end{center}
+Every component of $\ext^{\pair{\varL\vl}\mvarM}\ve_\vC$ instantiates $\vl$ since it is a commuting square and further for the least property a $\me'$ induces a morphism from the UP of $\me_\vC$ which further induces a morphism by the UP of the pushout.
+Uniqueness follows from $\ext^{\pair{\varL\vl}\mvarM}\ve_\vC$ being epi.
+\end{proof}
+
+\begin{definition}[Selective Reads]
+    A morphism $\Sigma \xto\pi \Sigma'$ is called a \emph{selective read}
+    if every one of its fibers $\mwlA \xto{\fiber_\pi\mwlA} \Sigma_{\fiber_\pi\mwlA}$ for $\mwlA \in \Sigma$ is one of the following:
+        \begin{itemize}
+            \item $\fiber_\pi\mwlA$ is an iso, \emph{or}
+            \item $\fiber_\pi\mwlA$ is a read morphism along some location variable $\vl : \vC \in \varLF\mwlA$.
+        \end{itemize}
+\end{definition}
+
+\begin{lemma}
+    Selective reads are partitions.
+\end{lemma}
+\begin{proof}
+    Let $\Sigma \xto\pi \Sigma'$ be the morphism in question.
+    By \cref{lem:partition-fibers}, it is enough to show that every fiber of $\pi$ is a partition,
+    so consider a fiber $\mwlA \xto{\fiber_\pi\mwlA} \Sigma_{\fiber_\pi\mwlA}$.
+    If $\fiber_\pi\mwlA$ is iso then it is a partition or it is a read which is also a partition by \cref{lem:read-partition}.
+\end{proof}
+
+\noindent
+We consider the class of selective read morphisms closed under composition, and call these \emph{serialisable} morphisms. 
+\begin{definition}[Serialisable Morphisms]
+    A morphism $\Sigma \xto\pi \Sigma'$ is called \emph{serialisable} if it can be factored as a composition of selective reads,
+    \ie exists a finite sequence of selective reads $\me_{0 \leq \vi < \vn}$ s.t.
+    \begin{center}
+    \begin{tikzcd}
+        {\Sigma} \ar[r, "\exists \me_0"] \ar[rr, end anchor=south, bend right=25, "\pi"'] & {\Sigma_1} \ar[r, phantom, "\hdots"] & {\Sigma_\vn = \Sigma'}
+    \end{tikzcd}
+    \end{center}
+\end{definition}
+
+\noindent
+There exist morphisms that cannot be serialised.  
+\begin{remark}[Non-Serialisable Morphisms]
+    Consider $\varL{\vl_1, \vl_2, \vl_3 : \sortBool} \to\concL{\vl_1,\vl_2,\vl_3}; \anyL{\vl_1,\vl_3}{\vl_2}; \anyL{\vl_1,\vl_2}{\vl_3}; \anyL{\vl_2,\vl_3}{\vl_1}; \concL{\vl_1,\vl_2,\vl_3}$ with data given in \cref{fig:non-serialisable-morph}.
+    For every location variable in $\varL{\vl_1, \vl_2, \vl_3 : \sortBool}$ there exists a rooted heaplet in the partition that does not instantiate it.
+    As a result, there exist no read morphism to begin factoring.
+    \begin{center}
+\renewcommand\ndsize{18}
+\begin{mdframed}
+\centering
+\begin{tikzpicture}
+    \node[ccell=$\vl_1$] (l1) [] {\tiny $\False$};
+    \node[ccell=$\vl_2$] (l2) [below=0pt of l1] {\tiny $\True$}; 
+    \node[ccell=$\vl_3$] (l3) [below=0pt of l2] {\tiny $\True$}; 
+\end{tikzpicture}
+\hspace{10pt}
+\begin{tikzpicture}
+    \node[ccell=$\vl_1$] (l1) [] {\tiny $\True$};
+    \node[vcell=$\vl_2$] (l2) [below=0pt of l1] {}; 
+    \node[ccell=$\vl_3$] (l3) [below=0pt of l2] {\tiny $\True$}; 
+\end{tikzpicture}
+\hspace{10pt}
+\begin{tikzpicture}
+    \node[ccell=$\vl_1$] (l1) [] {\tiny $\False$};
+    \node[ccell=$\vl_2$] (l2) [below=0pt of l1] {\tiny $\False$}; 
+    \node[vcell=$\vl_3$] (l3) [below=0pt of l2] {}; 
+\end{tikzpicture}
+\hspace{10pt}
+\begin{tikzpicture}
+    \node[vcell=$\vl_1$] (l1) [] {};
+    \node[ccell=$\vl_2$] (l2) [below=0pt of l1] {\tiny $\True$}; 
+    \node[ccell=$\vl_3$] (l3) [below=0pt of l2] {\tiny $\False$}; 
+\end{tikzpicture}
+\hspace{10pt}
+\begin{tikzpicture}
+    \node[ccell=$\vl_1$] (l1) [] {\tiny $\True$};
+    \node[ccell=$\vl_2$] (l2) [below=0pt of l1] {\tiny $\False$}; 
+    \node[ccell=$\vl_3$] (l3) [below=0pt of l2] {\tiny $\False$}; 
+\end{tikzpicture}
+\end{mdframed}
+\captionof{figure}{Non-Serialisable Partition (the public world is $\varL{\vl_1, \vl_2, \vl_3 : \sortBool}$)}
+\label[figure]{fig:non-serialisable-morph}
+\hspace{5pt}
+\end{center}
+\end{remark}
+
+\begin{lemma}[Selective Reads are stable under pushouts]\label{lem:selective-reads-stable-pushout}
+    In a pushout diagram 
+    \begin{tikzcd}
+        {\Sigma} \ar[r, "\rho"] \ar[d, "\pi"] 
+            & {\Sigma'} \ar[d, "\ext^\rho\pi"]
+        \\
+        {\Sigma''} \ar[r, "\ext^\pi\rho"']
+            & {\Sigma' \liplus\Sigma \Sigma''} \posquare{ul}
+    \end{tikzcd} where $\rho$ is a selective read morphism, then $\ext^\pi\rho$ is also a selective read.
+\end{lemma}
+\begin{proof}
+    Since $\famC\wlinstC$ is a coextensive category (from being the finite product completion of $\wlinstC$),
+    pushouts are stable under products.
+    Therefore, for every $\mwlA \in \Sigma$, we have a pushout
+    \begin{tikzcd}
+        {\mwlA} \ar[r, "\fiber_\rho\mwlA"] \ar[d, "\fiber_\pi\mwlA"'] 
+            & {\Sigma_{\fiber_\rho\mwlA}} \ar[d, "\ext^{\fiber_\rho\mwlA}{\fiber_\pi\mwlA}"' yshift=2pt]
+        \\
+        {\Sigma_{\fiber_\pi\mwlA}} \ar[r, "\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA"']
+            & {} \posquare{ul}
+    \end{tikzcd}
+
+    If $\fiber_\rho\mwlA$ is an iso, then $\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA$ is componentwise iso, therefore a selective read.
+    If $\fiber_\rho\mwlA$ is a read along some location variable $\vl : \vC \in \varLF\mwlA$, 
+    consider a fiber $\Sigma_{\fiber_\pi\mwlA} \ni \mwlA' \xto{\fiber_{\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA}\mwlA'} \Sigma_{\fiber_{\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA}\mwlA'}$.
+    If it is iso we are done, otherwise since it is epi and not iso, 
+    every one of its component is not iso, and since every component is connected, 
+    all the components must instantiate at least one location variable from $\varLF{\mwlA'}$.
+    Since it is a pushout square, and by \cref{lem:read-concL}, $\fiber_\rho\mwlA$ introduces only one concrete location (the instantiation), 
+    then all the components of the fiber must instantiate the same location variable $\anyLF{{(\fiber_\pi\mwlA)}_{\mwlA'}}(\vl)$.
+    It remains to show the UP of read morphisms, which follows directly by the UP of $\fiber_\rho\mwlA$ and by noticing that this is a pushout square:
+    \begin{tikzcd}
+        {\mwlA} \ar[rr, "\fiber_\rho\mwlA"] \ar[d, "{(\fiber_\pi\mwlA)}_{\mwlA'}"'] 
+            && {\Sigma_{\fiber_\rho\mwlA}} \ar[d, "\ext^{\fiber_\rho\mwlA}{\fiber_\pi\mwlA}"]
+        \\
+        {\mwlA'} \ar[rr, "\fiber_{\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA}\mwlA'"']
+            && {\Sigma_{\fiber_{\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA}\mwlA'}} \posquare{ull}
+    \end{tikzcd}
+\end{proof}
+
+\begin{corollary}[Serialisable Morphisms are stable under pushouts]\label{lem:serialisable-morph-stable-pushout}
+    Consider
+    \begin{tikzcd}
+        {\Sigma} \ar[r, "\rho"] \ar[d, "\pi"] 
+            & {\Sigma'} \ar[d, "\ext^\rho\pi"]
+        \\
+        {\Sigma''} \ar[r, "\ext^\pi\rho"']
+            & {\Sigma' \liplus\Sigma \Sigma''} \posquare{ul}
+    \end{tikzcd} where $\rho$ is a serialisable morphism, then $\ext^\pi\rho$ is also serialisable.
+\end{corollary}
+\begin{proof}
+    Follows directly from pushout pasting and \cref{lem:selective-reads-stable-pushout}.
+\end{proof}
+
+\begin{definition}[Serialisable Sort]
+We define \emph{serialisable} sorts as follows:
+\[ \serialisable{\vC \in \typeSort} \eqdef \inhabited\vC \tySum \serialisable{\varL{\vl : \vC} \to \emptyset} \]
+The idea being if $\vC \in \typeSort$ is serialisable and uninhabitable, we can give a sequence of reads starting from $\vl : \vC$ that witnesses the contradiction.
+\end{definition}
+\begin{example}
+    Let $\vC_{\vi \in \typeNat} \in \typeSort$ be a countably infinite set, and define the interpretation function as $\ctype{\vC_\vi} \eqdef \tyRef{\vC_{\vi + 1}}$.
+    Notice that every $\vC_\vi$ is uninhabitable since heaps are finite, and further every partition $\varL{\vl : \vC_\vi} \to \emptyset$ is not serialisable:
+    the read morphism from $\vl : \vC_\vi$ is the singleton partition $\varL{\vl : \vC_\vi} \to \anyL{\vC_\vi}{\vC_{\vi + 1}}$ with a single location variable of sort $\vC_{\vi + 1}$.
+    As a result, the only option is to continue reading from $\vC_{\vi + 1}$ again and so by induction we can show that we can never get the empty partition.
+\end{example}
+
+\begin{lemma}
+    When $\typeSort$ is finite and $\ctype : \typeSort \to \typeFG(\typeSort)$, we can constructively decide whether a sort is serialisable or not.
+\end{lemma}
+
+\begin{lemma}\label{lem:partition-loc-var}
+    Let $\mwlA \xto\pi \Sigma$ be a partition, and assume that every sort is serialisable.
+    We have that either there exists a location variable in $\varLF\mwlA$ that gets instantiated in a stable way, or $\pi$ is serialisable.
+\end{lemma}
+\begin{proof}
+    If no location variables get instantiated, $\pi$ must contain only isomorphisms since every component is connected and variable preserving.  
+    Now if $\pi$ has more than one component, by non-overlappingness we would get a contradiction from being also iso.
+    So $\pi$ has either one iso component and so serialisable, or is the empty partition.
+    If it is the empty partition, $\mwlA$ is uninhabitable and by \cref{lem:uninh-worldlet-uninh-loc} there must exist a location variable in $\vl : \vC \in \varLF\mwlA$ with $\vC$ uninhabitable.
+    Since every sort is serialisable, we can witness the contradiction as a series of reads.
+\end{proof}
+
+\begin{lemma}
+    Assume that every sort is serialisable.
+    For every partition $\varL\vw \xto\pi \Sigma$, there exists a serialisable morphism $\Sigma \xto\me \Sigma'$ s.t. $(\me \comp \pi)$ is also serialisable.
+\end{lemma}
+\begin{proof}\phantom\nl
+
+    \paragraph{Construction}\nl
+    \begin{center}
+    \begin{tikzcd}[]
+        {\Sigma_0 \eqdef \varL\vw} \ar[d, "\pi"'] \ar[rr, "\me_1"]
+            &&[-1.5em] {\Sigma_1} \ar[d, "\ext^{\me_1}\pi"] \ar[rr, "\me_2 \eqdef \Prod{\mwlA \in \Sigma_1} \me_{2, \mwlA}"]
+                &&[-1.5em] {\Sigma_2} \ar[d, "\ext^{\me_2}{(\ext^{\me_1}\pi)}"] \ar[r, phantom, "\hdots"]
+                    & {\Sigma_{\vn - 1}} \ar[r, "\me_\vn"] \ar[d, "\ext^{\me_{\vn-1}}\pi"]
+                        &[-1.5em] {\Sigma_\vn} \ar[d, "\iso"', "\ext^{\me_\vn}\pi"]
+        \\
+        {\Sigma} \ar[rr, "\ext^\pi\me_1"' yshift=-3pt]
+            &&[-1.5em] {\Sigma \liplus{\varL\vw} \Sigma_1} \posquare{ull} \ar[rr, "\ext^{(\ext^{\me_1}\pi)}\me_2"' yshift=-3pt]
+                &&[-1.5em] {(\Sigma \liplus{\varL\vw} \Sigma_1) \liplus{\Sigma_1} \Sigma_2} \posquare{ull} \ar[r, phantom, "\hdots"]
+                    & {} \ar[r, "\ext^\pi\me_\vn"' yshift=-3pt]
+                        &[-1.5em] {((\Sigma_1 \liplus{\varL\vw} \Sigma_2) \hdots) \liplus{\Sigma_{\vn - 1}} \Sigma_\vn} \posquare{ul}
+    \end{tikzcd}
+    \captionof{figure}{Denote $\ext^{\me_\vi}\pi \eqdef \ext^{\me_\vi}(\hdots (\ext^{\me_1}\pi))$ and $\ext^\pi{\me_\vi} \eqdef \ext^{(\ext^{\me_{\vi-1}}(\hdots (\ext^{\me_1}\pi)))}\me_\vi$}
+    \label{fig:serialisable-lem-proof}
+    \end{center}
+
+    Step 1) Using \cref{lem:partition-loc-var}, 
+    we get that either $\pi$ is serialisable or there exists a location variable $\vl : \vC \in \vw$ that get instantiated by at least one rooted heaplet in $\pi$.
+    In the latter case, by \cref{lem:read-morph-exist}, since $\varL\vw$ is consistent, we have a read morphism from $\vl : \vC \in \varL\vw$.
+    In either case, denote the induced serialisable morphism as $\me_1$. 
+    We consider the pushout of $\pi$ with $\me_1$ (see \cref{fig:serialisable-lem-proof}).
+    If $\ext^{\me_1}\pi$ is iso we are done since by \cref{lem:serialisable-morph-stable-pushout}, $\ext^\pi\me_1$ is also serialisable.
+
+    Step $1 < \vi + 1$)
+    Notice that $\Sigma_\vi$ cannot be empty since by assumption $\ext^{\me_\vi}\pi$ is not iso.
+    Consider every fiber $\fiber_{\ext^{\me_\vi}\pi}\mwlA : \mwlA \to \Sigma_{\fiber_{\ext^{\me_\vi}\pi}\mwlA} \subseteq 
+                                                               (\Sigma_1 \liplus{\varL\vw} \Sigma_2) \hdots) \liplus{\Sigma_{\vi - 1}} \Sigma_\vi$
+    for $\mwlA \in \Sigma_\vi$.
+    The fiber $\fiber_{\ext^{\me_\vi}\pi}\mwlA$ is a partition since partitions are stable under pushouts and are given componentwise by \cref{lem:partition-fibers}. 
+    By \cref{lem:partition-loc-var}, it is also either serialisable or there exists a location variable that gets instantiated by one of its components.
+
+    In the latter case, let $(\ext^{\me_\vi}\pi)_{\mwlA'} : \mwlA \to \mwlA' \in \Sigma_{\fiber_{\ext^{\me_\vi}\pi}\mwlA}$ be that component that has a location variable in $\varLF\mwlA$ that gets instantiated by $(\ext^{\me_\vi}\pi)_{\mwlA'}$.
+    We consider the induced diagram seen in \cref{fig:induced-diagram}.
+    Notice that every square is a general unifier square, and by the pasting law of general unifiers, the outer square is also a general unifier. 
+    Therefore, by \cref{lem:forced-loc-exist-gu}, the location variable in $\varLF\mwlA$ is either instantiated in a forced way or there exists another location variable in $\varLF\mwlA$ that is instantiated in a forced way.
+    Denote the forced instantiation as $\vl : \vC \in \varLF\mwlA$.
+    Since $\mwlA$ is consistent witnessed by morphism $(\me_\vi \comp \hdots \me_\vi)_\mwlA$, 
+    we have a read morphism by \cref{lem:read-morph-exist} which reads from $\vl \in \varLF\mwlA$. 
+    Therefore either $\fiber_{\ext^{\me_\vi}\pi}\mwlA$ is serialisable or we have a read morphism from $\vl \in \varLF\mwlA$.
+    Thus we have a serialisable morphism $\me_{\vi + 1, \mwlA}$ and we define $\me_{\vi + 1}$ as the cartesian product of all $\me_{\vi + 1,\mwlA}$ components, one for every fiber of $\ext^{\me_\vi}\pi$.
+    Further consider the pushout of $\me_{\vi + 1}$ with $\ext^{\me_\vi}\pi$.
+    We repeat the same process, if $\ext^{\me_{\vi+1}}\pi$ is iso we are done, otherwise we take the relevant pushout.
+    \begin{center}
+    \begin{tikzcd}
+        {\varL\vw} \ar[d] \ar[rr, "(\me_1)_{\indF{\me_\vi \comp \hdots \comp \me_2}(\mwlA)}"]
+            &&[-1.5em] {\mwlA_{\indF{\me_\vi \comp \hdots \comp \me_2}(\mwlA)} \in \Sigma_1} \ar[d] \ar[rr, phantom, "\hdots"]
+                &&[-1.5em] {\mwlA_{\indF{\me_\vi}(\mwlA)} \in \Sigma_{\vi - 1}} \ar[d, "(\ext^{\me_{\vi-1}}\pi)_{\mwlA_{\indF{\ext^\pi\me_\vi}(\mwlA')}}"'] 
+                                                                                                      \ar[rr, "(\me_\vi)_\mwlA"]
+                    &&[-1.5em] {\mwlA \in \Sigma_\vi} \ar[d, "(\ext^{\me_\vi}\pi)_{\mwlA'}"]
+        \\
+        {\mwlA_{\indF{\ext^\pi\me_\vi \comp \hdots \comp \ext^\pi\me_1}(\mwlA')}} \ar[rr]
+            &&[-1.5em] {\mwlA_{\indF{\ext^\pi\me_\vi \comp \hdots \comp \ext^\pi\me_2}(\mwlA')}} \ar[rr, phantom, "\hdots"]
+                &&[-1.5em] {\mwlA_{\indF{\ext^\pi\me_\vi}(\mwlA')}} \ar[rr, "(\ext^\pi{\me_\vi})_{\mwlA'}"']
+                    &&[-1.5em] {\mwlA'}
+    \end{tikzcd}
+    \captionof{figure}{The induced diagram of a $(\ext^{\me_\vi}\pi)_{\mwlA'} : \mwlA \to \mwlA' \in ((\Sigma_1 \liplus{\varL\vw} \Sigma_2) \hdots) \liplus{\Sigma_{\vi - 1}} \Sigma_\vi$ for some $1 \leq \vi \leq \vn$}
+    \label{fig:induced-diagram}
+    \end{center}
+
+    \paragraph{Termination}
+    It remains to show that we will eventually reach a point $\vn$ where $\ext^{\me_\vn}\pi$ will be iso.
+
+    Consider a $\mwlA \in \Sigma_\vi$ for some $1 \leq \vi$.
+    Every location in the ancestors of $\mwlA$ that we read from comes from a component in the initial partition $\pi$ (see \cref{fig:induced-diagram}).
+    By \cref{lem:forced-loc-up}, every location that we read in its ancestor must be mapped from a different concrete location in a component in $\pi$.
+    As a result there always exists an injection $\anyLF\mwlA \injto \oplus_{\mwlA' \in \Sigma} \anyLF{\mwlA'}$.
+    Since at every step $\vi$ there must exist at least one $\mwlA \in \Sigma_\vi$ to read from (otherwise $\ext^{\me_{\vi-1}}\pi$ would be iso),
+    we must eventually terminate.
+\end{proof}
+
+\subsection{Reification}
+
+\subsubsection{Equality Testing on Public Locations}
+
+We first focus on equality testing and give the normal forms of terms that use operations $\{\eqFGTerm\vC\}_{\vC \in \typeSort}$.
+That is, we consider the theory with equations \RULE\eqEqIdemp, \RULE\eqEqComm, \RULE\eqEqSub and \RULE\eqEqRefl.
+
+The normal forms of equality testing will be the first component of the overall normal forms for FGLS.
+This is justified from $\eqFGTerm\relax$ commuting with $\newFGOp$, $\readOp$ and $\writeOp$ by \RULE\eqAllocCommEq, \RULE\eqReadCommEq, \RULE\eqWriteCommEq), 
+when performing equality testing between locations that come from the context.
+
+Let $\vw$ be a world and let $\vw_\vC \eqdef \{ \vl' : \vC' \in \vw \mid \vC = \vC' \}$ for a $\vC \in \typeSort$ be the selection of $\vC$-sorted locations.
+The total number of partitions, \ie equivalence classes, of $\vw_\vC$ is given using Stirling numbers of the second kind \cite{stanley1999enumerative,staton2013instances}:
+\[ 
+    \Partition(\vw_\vC) \eqdef \sum_{\vi = 0}^{\card{\vw_\vC}}\Stirling{\card{\vw_\vC}}{\vi}
+\]
+Convince yourself that we can enumerate every possible partition, therefore justifying the notation $\vs \in \Partition(\vw_\vC)$ which ranges over all partitions $\vs$.
+Further, we can realise every partition $\vs$ to a world $\vw_\vs \leq \vw_\vC$ by selecting representative locations.
+We denote the $\typeSort$-indexed product of partition of $\vs$ as $\Partition(\vw) \eqdef \Prod{\vC \in \typeSort}\Partition(\vw_\vC)$.
+
+Consider the variable context 
+$\Gamma_\vw \eqdef [ \vx_\vs : \vw_\vs \mid \vs \in \Partition(\vw) ]$ 
+which has a variable for every sort respecting partition of $\vw$.
+The term sketched in \cref{fig:norm-form-eq} is called the canonical term for the partitioning of world $\vw$, 
+typed as $\vw \mid \Gamma_\vw \vdash \vt_\eqOpVerb$.
+For every sort $\vC$, we perform all the necessary equality tests between locations in $\vw_\vC$, 
+\eg the figure gives all the tests needed for $\vw_\vC = (\vl_1 : \vC, \vl_2 : \vC, \vl_3 : \vC)$.
+We then follow these terms with the equality tests for the next sort (we assume $\typeSort$ is countable).
+
+\begin{figure}[ht]
+\begin{center}
+\begin{tikzcd}[column sep=small]
+    {} \arrow[ddd, xshift=-15pt, start anchor=north, end anchor=north, no head, decorate, decoration={brace,mirror}, "\text{sort $\vC$}" left=3pt] 
+        &&& {\eqFGTerm[\vC](\vl_1,\vl_2)} \ar[dll, "\vl_1 = \vl_2"'] \ar[drr, "\vl_1 \neq \vl_2"]
+    \\
+        & {\eqFGTerm[\vC](\vl_1, \vl_3)} \ar[ddl, end anchor=north east, "\vl_2 = \vl_3"'] \ar[ddr, end anchor=north west, "\vl_2 \neq \vl_3"]
+            &&&& {\eqFGTerm[\vC](\vl_1, \vl_3)} \ar[ddl, end anchor=north east, "\vl_1 = \vl_3"'] \ar[dr, end anchor=north west, "\vl_1 \neq \vl_3"]
+    \\ 
+        &&&&&& {\eqFGTerm[\vC](\vl_2, \vl_3)} \ar[dl, end anchor=north east, "\vl_2 = \vl_3"'] \ar[dr, end anchor=north west, "\vl_2 \neq \vl_3"]
+    \\
+        {\vdots} \arrow[d, xshift=-15pt, start anchor=north, end anchor=north, no head, decorate, decoration={brace,mirror}, yshift=-3pt, "\text{sort $\vC'$}" left=3pt] 
+            && {\vdots} && {\vdots} & {\vdots} && {\vdots}
+    \\[-15pt]
+        {\vdots} \arrow[d, xshift=-15pt, start anchor=north, end anchor=north, no head, decorate, decoration={brace,mirror}, yshift=-3pt, "\text{$\vdots$}" left=10pt] 
+            && {\vdots} && {\vdots} & {\vdots} && {\vdots}
+    \\[-15pt]
+        {\vx_{\vs_1}[\vw_{\vs_1}]} &&&&&&& {\vx_{\vs_\vk}[\vw_{\vs_\vk}]}
+\end{tikzcd}
+\end{center}
+\caption{Sketch of the canonical term for the partitioning of $\vw$.
+         In this example we assume $\vw_\vC = (\vl_1 : \vC, \vl_2 : \vC, \vl_3 : \vC)$.} 
+\label{fig:norm-form-eq}
+\end{figure}
+
+Every leaf (continuation) represents a partition of $\vw$ by inspecting which locations are equated in its ancestors. 
+Therefore, we pass to each leaf the corresponding variable $\vx_\vs[\vw_\vs]$ that accesses the representative world $\vw_\vs$ contained in $\vw$.
+
+\begin{example}
+    The equality testing normal form for context $(\vl_1 : \vC, \vl_2 : \vC, \vl_3 : \vC)$ is the term described in \cref{fig:norm-form-eq} where $\vk = 5$.
+\end{example}
+
+\begin{lemma}
+    Every term $\ptyped\vw\Gamma\vt$ over the theory of equality testing is isomorphic to morphisms $\alpha_\vt : \Gamma_\vw \to \Gamma \in \fsreprC\ctxC$ in the free coproduct completion of $\ctxC$.
+    We show this by proving $\ptyped\vw\Gamma \vt \equiv \vt_\eqOpVerb[\vec{\abs{\vw_\vs} \alpha_\vt(\vx_\vs)/\vx_\vs}]$.
+\end{lemma}

@@ -1,0 +1,62 @@
+
+\section{PAT for binary local state}
+\label{adx:pat-bls}
+
+The PAT for binary local state has six operations (see \cite{staton2013instances}, \S V.E): 
+\[\begin{array}{c@{\qquad\qquad}c@{\qquad\qquad}c@{\qquad\qquad}c}
+    \eqOp                          :  2 \mid [0,0] &
+    \newOp_{\vi \in \{ 0, 1 \}}    :  0 \mid [1]   &
+    \readOp                        :  1 \mid [0,0] &
+    \writeOp_{\vi \in \{ 0, 1 \}}  :  1 \mid [0] 
+\end{array}\]
+and the following equations:
+\begin{itemize}
+    \item Equality testing:
+          \begin{align*}
+              \peqtyped{\va,\vb}{\vx : 0}{\eqTerm\va\vb\vx\vx}\vx                                           & & \label{eq:eq-idemp}\tag{idemp-\eqOp} \\
+              \peqtyped{\va,\vb,\vc,\vd}{\vx,\vy,\vu,\vv : 0}{\eqTerm\va\vb{(\eqTerm\vc\vd\vx\vy)}{(\eqTerm\vc\vd\vu\vv)}}
+                                                             {\eqTerm\vc\vd{(\eqTerm\va\vb\vx\vu)}{(\eqTerm\va\vb\vy\vv)}} 
+                                                                                                            & & \label{eq:eq-comm}\tag{comm-\eqOp} \\
+              \peqtyped{\va,\vb}{\vx : 1, \vy : 0}{\eqTerm\va\vb{\vx[\va]}\vy}{\eqTerm\va\vb{\vx[\vb]}\vy}  & & \label{eq:eq-sub}\tag{sub-\eqOp} \\
+              \peqtyped\va{\vx, \vy : 0}{\eqTerm\va\va\vx\vy}\vx                                            & & \label{eq:eq}\tag{\eqOp}
+          \end{align*}
+    \item Allocation:
+          \begin{align*}
+              \peqtyped\ctxNil{\vx : 0}{\newTerm\vi\pvarA\vx}\vx                                                            & & \label{eq:new-idemp}\tag{idemp-\newOp} \\
+              \peqtyped\ctxNil{\vx : 2}{\newTerm\vi\va\newTerm\vi\vb\vx[\va,\vb]}{\newTerm\vi\va\newTerm\vi\vb\vx[\vb,\va]}    & & \label{eq:new-comm}\tag{comm-\newOp} \\
+              \peqtyped\va{\vx,\vy : 1}{\newTerm\vi\vb(\eqTerm\va\vb{\vx[\vb]}{\vy[\vb]})}{\newTerm\vi\vb{\vy[\vb]}}        & & \label{eq:new-fresh}\tag{fresh-\newOp} \\
+              \peqtyped\ctxNil{\vx_0,\vx_1 : 1}{\newTerm\vi\va{\readTerm\va{\vx_0[\va]}{\vx_1[\va]}}}{\newTerm\vi\va\vx_\vi[\va]}
+                                                                                                                            & & \label{eq:new-read}\tag{$\newOp/\readOp$} \\
+              \peqtyped\ctxNil{\vx : 1}{\newTerm\vi\va\writeTerm\vj\va{\vx[\va]}}{\newTerm\vj\va\vx[\va]}
+                                                                        & & \label{eq:new-write}\tag{$\newOp/\writeOp$} \\
+              \peqtyped{\va,\vb}{\vx,\vy : 1}{\newTerm\vi\vc{(\eqTerm\va\vb{\vx[\vc]}{\vy[\vc]})}}{\eqTerm\va\vb{(\newTerm\vi\vc\vx[\vc])}{(\newTerm\vi\vc\vy[\vc]})}
+                                                                                                                            & & \label{eq:new-comm-eq}\tag{comm-$\newOp/\eqOp$} \\
+              \peqtyped\va{\vx,\vy : 1}{\newTerm\vi\vb{\readTerm\va{\vx[\vb]}{\vy[\vb]}}}{\readTerm\va{(\newTerm\vi\vb\vx[\vb])}{(\newTerm\vi\vb\vy[\vb])}}
+                                                                                                                            & & \label{eq:new-comm-read}\tag{comm-$\newOp/\readOp$}
+          \end{align*}
+    \item Reading: 
+          \begin{align*}
+              \peqtyped{\va,\vb}{\vx,\vy,\vu,\vv : 0}{\readTerm\va{\readTerm\vb\vx\vy}{\readTerm\vb\vu\vv}}
+                                                     {\readTerm\vb{\readTerm\va\vx\vu}{\readTerm\va\vy\vv}}
+                                                                        & & \label{eq:read-read}\tag{$\readOp/\readOp$} \\
+              \peqtyped\va{\vx : 0}\vx{\readTerm\va{\writeTerm{0}\va\vx}{\writeTerm{1}\va\vx}}
+                                                                        & & \label{eq:read-write}\tag{$\readOp/\writeOp$} \\
+              \peqtyped{\va,\vb,\vc}{\vx,\vy,\vu,\vv : 0}{\readTerm\vc{(\eqTerm\va\vb\vx\vy)}{(\eqTerm\va\vb\vu\vv)}}
+                                                         {\eqTerm\va\vb{\readTerm\vc\vx\vu}{\readTerm\vc\vy\vv}}
+                                                                        & & \label{eq:read-comm-eq}\tag{comm-$\readOp/\eqOp$}
+          \end{align*}
+    \item Writing: 
+          \begin{align*}
+              \peqtyped{\va,\vb}{\vx : 0}{\writeTerm\vi\va{\writeTerm\vj\vb\vx}}{\eqTerm\va\vb{\writeTerm\vj\vb\vx}{\writeTerm\vj\vb{\writeTerm\vi\va\vx}}} 
+                                                                        & & \label{eq:write-comm}\tag{$\writeOp/\writeOp$} \\
+              \peqtyped{\va,\vb}{\vx_0, \vx_1: 0}{\writeTerm\vi\va{\readTerm\vb{\vx_0}{\vx_1}}}
+                                                 {\eqTerm\va\vb{\writeTerm\vi\va{\vx_\vi}}{\readTerm\vb{(\writeTerm\vi\va{\vx_0})}{(\writeTerm\vi\va{\vx_1})}}} 
+                                                                        & & \label{eq:write-read}\tag{$\writeOp/\readOp$} \\
+              \peqtyped{\va,\vb,\vc}{\vx, \vy: 0}{\writeTerm\vi\vc{\eqTerm\va\vb\vx\vy}}
+                                                 {\eqTerm\va\vb{\writeTerm\vi\vc\vx}{\writeTerm\vi\vc\vy}}
+                                                                        & & \label{eq:write-comm-eq}\tag{comm-$\writeOp/\eqOp$} \\
+              \peqtyped\va{\vx : 1}{\writeTerm\vi\va{\newTerm\vj\vb\vx[\vb]}}{\newTerm\vj\vb{\writeTerm\vi\va{\vx[\vb]}}}
+                                                                        & & \label{eq:write-comm-new}\tag{comm-$\writeOp/\newOp$}
+          \end{align*}
+\end{itemize}
+

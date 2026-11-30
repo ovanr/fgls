@@ -260,3 +260,98 @@ In this case $\vP : \funC\initC\setC \to \funC\initC\setC$ is the so-called hidi
         \end{itemize}
 \end{itemize}
 
+\subsection{FGLS Monad}
+\label{sec:fgls-monad}
+
+We give an alternative description of the FGLS monad $\monFLS : \funC\worldC\setC \to \funC\worldC\setC$ using natural transformations. 
+We utilise this presentation to define the finitary submonad from.
+\[
+    \monFLS\vX\vw \iso \homF{\funC\instC\setC}{\homF\worldC\vw{\instU(\dash)} \times \heapF}{\vP(\vX\instU \times \heapF)}
+\]
+where $\instU : \instC \to \worldC$ is the forgetful functor that forgets the heap data.
+We further define the functorial action, unit and join of the FGLS monad in terms of this naturality style.
+
+\subsubsection*{Functorial action}
+
+\begin{definition}[Functorial action of $\monFLS$ on renamings]
+    Let $\sigma :  \vw \injto \vw'$ be a renaming in $\worldC$ in
+\begin{align*}
+    \monFLS\vX\sigma & : \monFLS\vX\vw \to \monFLS\vX\vw' \\
+    \phi & \mapsto \homF\worldC{\vw'}{\instU(\dash)} \times \heapF \xto{(\dash \comp \sigma) \times 1} 
+    \homF\worldC\vw{\instU(\dash)} \times \heapF \xto\phi \vP(\vX\instU \times \heapF)
+\end{align*}
+\end{definition}
+
+\subsubsection*{Unit of Monad}
+
+
+\begin{definition}[Unit of $\monFLS$]
+\begin{align*}
+    \eta_\vX & : \vX \To \monFLS\vX \\
+    \vx      & \mapsto_\vw \homF\worldC\vw{\instU(\dash)} \times \heapF \xto{\vX(\dash)(\vx) \times 1} \vX\instU \times \heapF 
+                                                          \xto{\eta^\vP_{\vX\instU \times \heapF}} \vP(\vX\instU \times \heapF)
+\end{align*}
+where $\vX(\dash)(\vx)$ is simply the functorial action of $\vX$ on $\vx$.
+\end{definition}
+
+\subsubsection*{Join of Monad}
+
+\begin{definition}[Multiplication of $\monFLS$]
+\begin{align*}
+    \mu_\vX & : \Exp\monFLS2\vX \To \monFLS\vX \\
+    \phi & \mapsto_\vw \homF\worldC\vw{\wlinstU(\dash)} \times \heapF \xto\phi \vP(\monFLS\vX\wlinstU \times \heapF) \xto{\vP(\eval)} \Exp\vP2(\vX\wlinstU \times \heapF)
+    \xto{\mu^\vP_{\vX\wlinstU \times \heapF}} \vP(\vX\wlinstU \times \heapF)
+\end{align*}
+where $\eval \pair\phi\vh \overeq\vw \phi_\vw\pair{1_\vw}\vh$.
+\end{definition}
+
+\begin{lemma}[Quotienting in the Hiding Monad on Heaplets]\label{lem:thmon-quotient}
+    For $\inj_{\mwlA \xato{\rho_1} \mwlA_1} \va_1$, and $\inj_{\mwlA \xato{\rho_2} \mwlA_2} \va_2$, 
+    we have that $\eqclass{\rho_1}\va_1 = \eqclass{\rho_2}\va_2 \in \wlhideMon\vA\mwlA$ iff there exist 
+    \begin{tikzcd}
+        & {\mwlA} 
+            \ar[dl, -malloctip, "\rho_1"'] \ar[dr, -alloctip, "\rho_2"]
+    \\ 
+    {\mwlA_1} 
+        \ar[dr, -alloctip, "\exists \wlinstU\me_1'"'] 
+            && {\mwlA_2} 
+                \ar[dl, -malloctip, "\exists \wlinstU\me_2'"]
+    \\ 
+        & {\hat\mwlA}
+    \end{tikzcd}
+    s.t. $\vA(\me_1')(\va_1) = \vA(\me_2')(\va_2)$.
+\end{lemma}
+\begin{proof}
+    This is a direct generalisation of the proof in \cref{lem:hmon-quotient}. 
+    We first show that the RHS relation is an equivalence. 
+    Reflexivity and symmetry is immediate.
+    For transitivity, we have
+    \begin{center}
+        \begin{tikzcd}
+                && {\mwlA_{12} \liplus{\mwlA_2} \mwlA_{23}}
+        \\
+            & {\mwlA_{12}} 
+                \ar[ur, -alloctip, "\ext^{\wlinstU\me_{22}}\me_{23}"]
+                    && {\mwlA_{23}}
+                        \ar[lu, -malloctip, "\ext^{\wlinstU\me_{23}}\me_{22}"']
+        \\
+        {\mwlA_1}
+            \ar[ur, -malloctip, "\wlinstU\me_1"]
+                && {\mwlA_2}
+                        \ar[ul, -malloctip, "\wlinstU\me_{22}"] \ar[ur, -alloctip, "\wlinstU\me_{23}"']
+                        && {\mwlA_3}
+                            \ar[ul, -malloctip, "\wlinstU\me_3"']
+        \\\\
+                && {\mwlA}
+                    \ar[uull, -malloctip, "\rho_1"] \ar[uu, -alloctip, "\rho_2"] \ar[uurr, -alloctip, "\rho_3"']
+        \end{tikzcd}
+    \end{center}
+    Notice that the top square commutes by \cref{lem:ligu-rmono-exist}
+    which implies that $\inj_{\rho_1}(\va_1) \sim \inj_{\rho_3}(\va_3)$.
+
+    To prove that the generated relation by the colimit is exactly $\sim$, one shows direction $\to$ by inducting on the list of related elements,
+    and for $\from$, notice that if $\inj_{\rho_1}(\va_1) \sim \inj_{\rho_2}(\va_2)$, then
+    \[ \inj_{\rho_1}\va_1 \leq \inj_{\instU\me_1 \comp \rho_1}\vA(\me_1)(\va_1) \ge \inj_{\rho_2}\va_2 \]
+
+\end{proof}
+

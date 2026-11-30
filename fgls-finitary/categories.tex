@@ -1,8 +1,6 @@
 
-\section{Introduction}
-
 In this document we generalise worlds, heaps and stateful values to \emph{worldlets}, \emph{heaplets} and \emph{resultlets},
-with all of them being notions that will be used to achieve our main objecting:
+with all of them being notions that will be used to achieve our main objective:
 to give a specific finitary submonad of the Full-Ground Local State monad \cite{kammar2017monad}.
 
 We begin by revisiting the categories $\worldC$ (worlds and injections) and $\instC$ (world and injections with instantiation data) where we mainly focus on their local independence structure~\cite{simpson2018category}.
@@ -10,10 +8,8 @@ We introduce the category of worldlets $\worldletC$ that introduces a notion of 
 We extend the local independence structure to $\worldletC$ in order to define a suitable generalisation of the hiding monad on worldlets.
 We give the category of worldlet instantiations $\wlinstC$, which introduces instantiation data to $\worldletC$.
 
-\section{Categories}
-
-\input{theory/cat-W}
-\input{theory/cat-WI}
-\input{theory/cat-WL}
-\input{theory/cat-WLI}
-\input{theory/cat-fam-WLI}
+\include{categories/cat-W}
+\include{categories/cat-WI}
+\include{categories/cat-WL}
+\include{categories/cat-WLI}
+\include{categories/cat-fam-WLI}

@@ -1,0 +1,537 @@
+
+\section{Equations}
+\label{sec:equations}
+
+\Cref{fig:eq-alloc-1,fig:eq-alloc-2} present the PAT equations for Full Ground Local State.
+
+\begin{figure}[t]
+\begin{mathpar}
+\inferrule[\RULEDEF\eqAllocNatCtx]{
+    \sigma : \vw_1 \to \vw_1' \in \ctxC
+}{
+    \vw_1' \mid \vx : \vw_2 \vdash
+        \newFGTerm\mvarM(\sigma; \abs{\vw_2}\vx[\vw_2])
+            \equiv
+        \newFGTerm{\dheapF(\vw_2, \sigma \oplus \vw_2)(\mvarM)}(\vw_1'; \abs{\vw_2}\vx[\vw_2])
+}
+
+\inferrule[\RULEDEF\eqAllocComm]{
+    \sigma : \vw_2 \xto\iso \vw_2' \in \worldC \and
+    \mvarM = \dheapF(\sigma, \vw_1 \oplus \inv^\sigma)(\mvarM')
+}{
+    \vw_1 \mid \vx : \vw_2 \vdash  
+    \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\vx[\vw_2])
+            \equiv
+    \newFGTerm{\mvarM'}(\vw_1; \abs{\vw_2'}\vx[\sigma])
+}
+
+\inferrule[\RULEDEF\eqAllocIdemp]{}{
+    \vw_1 \mid \vx : [] \vdash
+        \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\vx)
+            \equiv 
+        \vx
+}
+
+\inferrule[\RULEDEF\eqAllocFreshEnv]{
+    \vl_1 : \vC \in \vw_1 \and \vl_2 : \vC \in \vw_2
+}{
+\begin{array}{l@{\,}l}
+    \vw_1 \mid \vx : \vw_2 \vdash &
+    \newFGTerm\mvarM(\vw_1; \abs{\vw_2} \vx[\vw_2] \eqFGTermInfx{\vl_1 = \vl_2} \vy[\vw_2])
+\arcr & \equiv 
+        \newFGTerm\mvarM(\vw_1; \abs{\vw_2} \vy[\vw_2])
+\end{array}
+}
+
+\inferrule[\RULEDEF\eqAllocFreshPairwise]{
+    \vl_1 : \vC \in \vw_2 \and \vl_2 : \vC \in \vw_2 \and \vl_1 \neq \vl_2
+}{
+\begin{array}{l@{\,}l}
+    \vw_1 \mid \vx : \vw_2 \vdash &
+        \newFGTerm\mvarM(\vw_1; \abs{\vw_2} \vx[\vw_2] \eqFGTermInfx{\vl_1 = \vl_2} \vy[\vw_2])
+\arcr & \equiv 
+        \newFGTerm\mvarM(\vw_1; \abs{\vw_2} \vy[\vw_2])
+\end{array}
+}
+
+\inferrule[\RULEDEF\eqAllocComp]{}{
+\begin{array}{l@{\,}l}
+    \vw_1 \mid \vx : \vw_2 \oplus \vw_2' \vdash &
+    \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\newFGTerm{\mvarM'}(\vw_1 \oplus \vw_2; \abs{\vw_2'}\vx[\vw_2 \oplus \vw_2']))
+\arcr & 
+\equiv \newFGTerm{\mvarM[\vw_1 \oplus \incl_1] \setDunion \mvarM'}(\vw_1; \abs{\vw_2 \oplus \vw_2'} \vx[\vw_2 \oplus \vw_2'])
+\end{array}
+}
+
+\inferrule[\RULEDEF\eqAllocRead]{
+    \cvarCtx = \listCompr{\vx_\vp : \vw_2 \oplus \vw}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC} \and
+    \vl : \vC \in \vw_2 \and
+}{
+\begin{array}{l@{\,}l}
+    \vw_1 \mid \cvarCtx \vdash &
+    \newFGTerm\mvarM(\vw_1; \abs{\vw_2} \readFGTerm(\vl; \listCompr{\abs\vw \vx_\vp[\vw_2 \oplus \vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC}))
+\arcr & \equiv 
+\newFGTerm\mvarM(\vw_1; \abs{\vw_2} \vx_{\pat(\maplookup\mvarM\vl)}[\vw_2 \oplus \sigma_{\pat(\maplookup\mvarM\vl)}])
+\end{array}
+}
+
+\inferrule[\RULEDEF\eqAllocWrite]{
+    \vl : \vC \in \vw_2
+}{
+\begin{array}{l@{\,}l}
+    \vw_1 \mid \vx : \vw_2 \vdash &
+    \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\writeFGTerm{\vw_1, \vw_2 \valvdash \vV}(\vl, \vw_1 \oplus \vw_2; \vx[\vw_2]))
+\arcr & \equiv 
+    \newFGTerm{\mvarM\mapupdate\vl\vV}(\vw_1; \abs{\vw_2}\vx[\vw_2])
+\end{array}
+}
+
+\inferrule[\RULEDEF\eqAllocCommEq]{
+    \vl_1 : \vC, \vl_2 : \vC \in \vw_1
+}{
+\begin{array}{l@{\,}l}
+    \vw_1 \mid \vx : \vw_2, \vy : \vw_2 \vdash &
+    \newFGTerm\mvarM(\vw_1; \abs{\vw_2} \vx_1[\vw_2] \eqFGTermInfx{\vl_1 = \vl_2} \vx_2[\vw_2])
+\arcr & \equiv 
+    \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\vx[\vw_2]) \eqFGTermInfx{\vl_1 = \vl_2} \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\vy[\vw_2]) 
+\end{array}
+}
+
+\inferrule[\RULEDEF\eqAllocCommRead]{
+    \vl : \vC \in \vw_1 \and
+    \cvarCtx = \listCompr{\vx_\vp : \vw_2 \oplus \vw}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC}
+}{
+\begin{array}{l@{\,}l}
+\vw_1 \mid \cvarCtx \vdash &
+    \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\readFGTerm(\vl; \listCompr{\abs\vw \vx_\vp[\vw_2 \oplus \vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC})
+\arcr & \equiv 
+    \readFGTerm(\vl; \listCompr{\abs\vw \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\vx_\vp[\vw_2 \oplus \vw])}
+                                     {\eqclass{\pattypedS\vw\vp} \in \patSem\vC})
+\end{array}
+}
+\\
+\inferrule[\RULEDEF\eqEqIdemp]{}{
+    \vl_1,\vl_2 : \vC \mid \vx : [] \vdash \vx \eqFGTermInfx{\vl_1 = \vl_2} \vx \equiv \vx
+}
+
+\inferrule[\RULEDEF\eqEqComm]{}{
+    \vl_1,\vl_2 : \vC, \vl_3, \vl_4 : \vC' \mid \vx,\vy,\vu,\vv : [] \vdash
+        (\vx \eqFGTermInfx{\vl_3 = \vl_4} \vy) \eqFGTermInfx{\vl_1 = \vl_2} (\vu \eqFGTermInfx{\vl_3 = \vl_4} \vv)
+        \equiv
+        (\vx \eqFGTermInfx{\vl_1 = \vl_2} \vu) \eqFGTermInfx{\vl_3 = \vl_4} (\vy \eqFGTermInfx{\vl_1 = \vl_2} \vv)
+}
+
+\inferrule[\RULEDEF\eqEqSub]{}{
+    \vl_1, \vl_2 : \vC \mid \vx : [\vC], \vy : [] \vdash \vx[\vl_1] \eqFGTermInfx{\vl_1 = \vl_2} \vy \equiv \vx[\vl_2] \eqFGTermInfx{\vl_1 = \vl_2} \vy)
+}
+
+\inferrule[\RULEDEF\eqEqRefl]{}{
+    \vl : \vC \mid \vx : [], \vy : [] \vdash \vx \eqFGTermInfx{\vl = \vl} \vy \equiv \vx
+}
+
+\end{mathpar}
+\caption{PAT Equations for FGLS (Allocation and Equality Testing)}
+\label{fig:eq-alloc-1}
+\end{figure}
+
+\begin{figure}
+\begin{mathpar}
+\inferrule[\RULEDEF\eqWriteNatCtx]{
+    \vl : \vC \in \vw_1' \and \sigma : \vw_1 \to \vw_1' \in \ctxC
+}{
+    \vw_1' \mid \vx : [] \vdash
+        \writeFGTerm{\vw_1 \valvdash \vV}(\vl, \sigma; \vx[])
+            \equiv
+        \writeFGTerm{\vw_1' \valvdash \vV[\sigma]}(\vl, \vw_1'; \vx[])
+}
+
+\inferrule[\RULEDEF\eqWriteComm]{
+    \vl_1 : \vC, \vl_2 : \vC \in \vw
+}{
+\begin{array}{l@{\,}l}
+    \vw \mid \vx : [] \vdash &
+               \writeFGTerm{\vw \valvdash \vV_1}(\vl_1, \vw; \writeFGTerm{\vw \valvdash \vV_2}(\vl_2, \vw;\vx))
+\arcr & \equiv
+        \writeFGTerm{\vw \valvdash \vV_2}(\vl_2, \vw;\vx)
+        \eqFGTermInfx{\vl_1 = \vl_2}
+        \writeFGTerm{\vw \valvdash \vV_2}(\vl_2, \vw; \writeFGTerm{\vw \valvdash \vV_1}(\vl_1, \vw;\vx))
+\end{array}
+}
+
+\inferrule[\RULEDEF\eqWriteRead]{
+    \cvarCtx = \listCompr{\vx_\vp : \vw}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC} \and
+    \vl_1 : \vC,\vl_2 : \vC \in \vw'
+}{
+\begin{array}{l@{\,}l}
+    \vw' \mid \cvarCtx \vdash & 
+    \writeFGTerm{\vw' \valvdash \vV}(\vl_1; \readFGTerm(\vl_2; \listCompr{\abs\vw \vx_\vp[\vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC}))
+\arcr & \equiv
+    \writeFGTerm{\vw' \valvdash \vV}(\vl_1; \vx_{\pat(\vV)}[\sigma_{\pat(\vV)}]) \eqFGTermInfx{\vl_1 = \vl_2}
+\arcr
+      & \quad \readFGTerm(\vl_2; \listCompr{\abs\vw \writeFGTerm{\vw' \valvdash \vV}(\vl_1, \vw'; \vx_\vp[\vw])}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC})
+\end{array}
+}
+
+\inferrule[\RULEDEF\eqWriteCommEq]{
+    \vl_1 : \vC, \vl_2 : \vC \in \vw \and \vl_3 : \vC' \in \vw 
+}{
+\begin{array}{l@{\,}l}
+\vw \mid \vx, \vy : [] \vdash &
+        \writeFGTerm{\vw \valvdash \vV}(\vl_3, \vw; \vx \eqFGTermInfx{\vl_1 = \vl_2} \vy))
+\arcr & \equiv
+        \writeFGTerm{\vw \valvdash \vV}(\vl_3, \vw;\vx)
+        \eqFGTermInfx{\vl_1 = \vl_2}
+        \writeFGTerm{\vw \valvdash \vV}(\vl_3, \vw;\vy)
+\end{array}
+}
+
+\inferrule[\RULEDEF\eqWriteCommAlloc]{
+    \vl : \vC \in \vw_1
+}{
+\begin{array}{l@{\,}l}
+\vw_1 \mid \vx : \vw_2 \vdash &
+    \writeFGTerm{\vw_1 \valvdash \vV}(\vl, \vw_1; \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\vx[\vw_2]))
+\arcr & \equiv
+    \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\writeFGTerm{\vw_1 \valvdash \vV}(\vl, \vw_1; \vx[\vw_2]))
+\end{array}
+}
+
+\inferrule[\RULEDEF\eqReadRead]{
+    \cvarCtx = \listCompr{\listCompr{\vx_{\vp_1,\vp_2} : \vw_1 \oplus \vw_2}{\eqclass{\pattypedS{\vw_2}{\vp_2}} \in \patSem{\vC_2}}}
+                                    {\eqclass{\pattypedS{\vw_1}{\vp_1}} \in \patSem{\vC_1}}
+}{
+\begin{array}{l@{\,}l}
+    \vl_1 : \vC_1, \vl_2 : \vC_2 \mid \cvarCtx \mid &
+\begin{array}[t]{@{}l@{\,}l@{}}
+    \readFGTerm(\vl_1; [ \abs{\vw_1} \readFGTerm(\vl_2, [ \abs{\vw_2} \vx[\vw_1 \oplus \vw_2] & \mid \eqclass{\pattypedS{\vw_2}{\vp_1}} \in \patSem{\vC_2})]
+    \arcr                                                                                                   & \mid \eqclass{\pattypedS{\vw_1}{\vp_1}} \in \patSem{\vC_1}])
+\end{array}
+\arcr   &                                                         
+\arcr   & \equiv
+\begin{array}[t]{@{}l@{\,}l@{}}
+    \readFGTerm(\vl_2; [\abs{\vw_2} \readFGTerm(\vl_1,
+                              [ \abs{\vw_1} \vx[\vw_1 \oplus \vw_2] & \mid \eqclass{\pattypedS{\vw_1}{\vp_1}} \in \patSem{\vC_1})]
+\arcr                                                               
+                                                                    & \mid \eqclass{\pattypedS{\vw_2}{\vp_2}} \in \patSem{\vC_2})]
+\end{array}
+\end{array}
+}
+
+\inferrule[\RULEDEF\eqReadWrite]{
+}{
+    \vl : \vC \mid \vx : [] \mid
+    \readFGTerm(\vl; \listCompr{\abs\vw \writeFGTerm{\vw \valvdash \vp}(\vl, \vw; \vx)}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC})
+        \equiv
+        \vx
+}
+
+\inferrule[\RULEDEF\eqReadCommEq]{
+    \cvarCtx = \listCompr{\vx_\vp, \vy_\vp : \vw}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC}
+}{
+\begin{array}{l@{\,}l}
+    \vl_1,\vl_2 : \vC', \vl_3 : \vC \mid \cvarCtx \vdash &
+        \readFGTerm(\vl_3; \listCompr{\abs\vw \vx_\vp[\vw] \eqFGTermInfx{\vl_1 = \vl_2} \vy_\vp[\vw])}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC})
+\arcr
+        & \equiv
+        \readFGTerm(\vl_3; \listCompr{\abs\vw \vx_\vp[\vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC})
+\arcr
+        & \quad \eqFGTermInfx{\vl_1 = \vl_2} \readFGTerm(\vl_3; \listCompr{\abs\vw \vy_\vp[\vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC})
+\end{array}
+}
+
+\end{mathpar}
+\caption{PAT Equations for FGLS (Writing and Reading)}
+\label{fig:eq-alloc-2}
+\end{figure}
+
+\subsection{Equations for allocation}
+
+\RULE\eqAllocNatCtx states that allocation is natural with the mapping of the parameters from the context,
+and \RULE\eqAllocComm states that allocations should be viewed up to isomorphism (see \cref{sec:alloc-comm}).
+\RULE\eqAllocIdemp says that allocation is not observable when the bound variables are not used.
+Fresh name allocation \RULE\eqAllocFreshEnv,\RULE\eqAllocFreshPairwise says that performing equality testing between a location $\vl_2 \in \vw_2$ and a location $\vl_1 : \vC$ from the context always returns false.
+\RULE\eqAllocRead says that performing an allocation followed by a read is the same as performing an allocation and selecting the continuation according to what we have allocated. 
+\begin{example}[\eqAllocRead]
+For $\ctype\vC = \tyUnit \tySum \tyRef\vC$ we have:
+\begin{mathpar}
+\inferrule{
+    \vl_1 \in \vw_2 \and
+    \cvarCtx = \vx_1 : \vw_2, \vx_2 : \vw_2 \oplus (\vl : \vC) \and
+    \maplookup\mvarM{\vl_1} = \typedv{\vw_1 \oplus \vw_2}[\InjR{\vl_2}]{\ctype\vC}
+}{
+    \vw_1 \mid \cvarCtx \vdash
+        \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\vx_2[\vw_2 \oplus \vl_2])
+            \equiv
+        \newFGTerm\mvarM(\vw_1; \abs{\vw_2}{\readFGTerm(\vl_1; \MatchContVert
+                                                                    {\InjL\Unit}{\vx_1[\vw_2]} 
+                                                                    {\InjR\vl}{\vx_2[\vw_2 \oplus \vl]))}}
+}
+\end{mathpar}
+\end{example}
+
+\RULE\eqAllocWrite says that we can collapse an allocation followed by a write to a single allocation if the location we are writing in is in the set of allocated locations.
+\RULE\eqAllocCommEq says that allocation commutes with equality testing.
+\RULE\eqAllocCommRead says that allocation commutes with reading on locations that are not in the allocated set. 
+Lastly, \RULE\eqAllocComp says that we can compose two allocations into one.
+\begin{example}[\eqAllocCommRead]
+For $\ctype\vC = \tyUnit \tySum \tyRef\vC$ we have:
+\begin{mathpar}
+\inferrule{
+    \vl_1 : \vC \in \vw_1 \and
+    \cvarCtx = \vx_1 : \vw_2, \vx_2 : \vw_2 \oplus (\vl_2 : \vC)
+}{
+\begin{array}{l@{\,}l}
+\vw_1 \mid \cvarCtx \vdash &
+\newFGTerm\mvarM(\vw_1; \abs{\vw_2} \readFGTerm(\vl_1; \MatchContVert
+                                                                    {\InjL\Unit}{\vx_1[\vw_2]} 
+                                                                    {\InjR\vl}{\vx_2[\vw_2 \oplus \vl])}
+\arcr
+    & \equiv
+    \readFGTerm(\vl_1; \MatchContVert
+                                {\InjL\Unit}{\newFGTerm\mvarM(\vw_1; \abs{\vw_2}\vx_1[\vw_2])}
+                                {\InjR\vl}{\newFGTerm\mvarM(\vw_1; \abs{\vw_2}\vx_2[\vw_2 \oplus \vl]))}
+\end{array}
+}
+\end{mathpar}
+\end{example}
+
+\begin{lemma}
+Equation \RULE\eqAllocNatHeap is derivable from \RULE\eqAllocComm, \RULE\eqAllocIdemp, \RULE\eqAllocComp
+\begin{mathpar}
+\inferrule[\RULEDEF\eqAllocNatHeap]{
+    \mvarM : \dheapF(\vw_2, \vw_1 \oplus \vw_2) \and
+    \mvarM' : \dheapF(\vw_2', \vw_1 \oplus \vw_2')
+    \\\\
+    \sigma : \vw_2 \to \vw_2' \in \worldC \and
+    \dheapF(\sigma, \vw_1 \oplus \vw_2')(\mvarM') = \dheapF(\vw_2, \vw_1 \oplus \sigma)(\mvarM)
+}{
+    \vw_1 \mid \vx : \vw_2 \vdash 
+    \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\vx[\vw_2])
+            \equiv 
+    \newFGTerm{\mvarM'}(\vw_1; \abs{\vw_2'}\vx[\sigma])
+}
+\end{mathpar}
+\end{lemma}
+
+\subsubsection*{Commutativity of Allocation}\label{sec:alloc-comm}
+
+\paragraph{Two cell case}
+
+Allocations of two \emph{mirrored} cells should be indistinguishable.
+As an example of two mirrored cells consider $\ctype\vC = \tyRef\vC$ and the following cells.
+The two cells on the left are not mirrored, whereas the two on the right are.
+\begin{center}
+\begin{tikzpicture}[
+    node distance=5mm,
+    arr/.style = {draw, semithick, {Circle[]}-{Triangle[scale=0.8]}, shorten <=-1mm},
+    N/.style = {draw,minimum size=1.6em, outer sep=0pt}
+]
+    \node[N, label=below:$\vl_1$] (n1) {};
+    \node[N, label=below:$\vl_2$] (n2) [right=of n1] {};
+    \node[N, label=below:$\vl_1$] (n3) [right=3cm of n2] {};
+    \node[N, label=below:$\vl_2$] (n4) [right=of n3] {};
+    \draw[arr] (n1.center) -- ++(-0.5, 0) -- ++(0,0.5) -- ++(0.5,0) -- (n1.north);
+    \draw[arr] (n2.center) |- (n1.east);
+    \draw[arr] (n3.center) -- ++(0,0.5) -- ($ (n4.center) + (0,0.5) $) -- (n4.north);
+    \draw[arr] (n4.center) |- (n3.east);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{General case}
+
+We can generalise the above equation further to handle situations where the symmetry is between three or more cells.
+For instance, consider the following heaplet where each cell stores a tuple of a natural number and a reference.
+No two cells are pairwise mirrored but we do have a three-way mirroring relation.
+\begin{center}
+\begin{tikzpicture}[
+    node distance=5mm,
+    arr/.style = {draw, semithick, {Circle[]}-{Triangle[scale=0.8]}, shorten <=-1mm},
+    N/.style = {draw,minimum size=1.6em, outer sep=0pt}
+]
+    \node[N, label=above left:$\vl_1$] (na1) {$0$};
+    \node[N] (na2) [right=0pt of na1.east] {};
+    \node[N] (nb1) [below right=30pt of na2.east] {$0$};
+    \node[N, label=above right:$\vl_2$] (nb2) [right=0pt of nb1.east] {};
+    \node[N] (nc2) [below left=30pt of na1.west] {};
+    \node[N, label=above left:$\vl_3$] (nc1) [left=0pt of nc2.west] {$0$};
+    \draw[arr] (na2.center) -- (nb1.north);
+    \draw[arr] (nb2.center) -- ++(0, -0.5) -- ($ (nc1.center) + (0,-0.5) $) -- (nc1.south);
+    \draw[arr] (nc2.center) -- (na1.west);
+\end{tikzpicture}
+\end{center}
+Particularly if $\mvarM : \heapF(\{\vl_1, \vl_2, \vl_3\})$ represents the heap above, we have that the following equation should be valid as there is no way for a term to distinguish the two variable orderings.
+\begin{align*}
+\ctxNil \mid \vx : [\vC, \vC, \vC] \vdash & \newFGTerm\mvarM(\abs{\vl_1\spac \vl_2\spac \vl_3}\vx[\vl_1,\vl_2,\vl_3])
+                                            \equiv
+                                            \newFGTerm\mvarM(\abs{\vl_1\spac \vl_2\spac \vl_3}\vx[\vl_3,\vl_1,\vl_2])
+\end{align*}
+
+\noindent
+On the other hand, the equation should not hold for certain reorderings of variables, such as:
+\begin{align*}
+\ctxNil \mid \vx : [\vC, \vC, \vC] \vdash & \newFGTerm\mvarM(\abs{\vl_1\spac \vl_2\spac \vl_3}\vx[\vl_1,\vl_2,\vl_3])
+                                            \not\equiv
+                                            \newFGTerm\mvarM(\abs{\vl_1\spac \vl_2\spac \vl_3}\vx[\vl_2,\vl_1,\vl_3])
+\end{align*}
+since we can distinguish them using the following counter-example:
+
+Consider the term $\ptyped{\vl, \vl', \vl'' : \vC}{\vy_1, \vy_2 : []}\vt$ such that:
+\begin{enumerate}
+    \item Reads the value of the first parameter $\vl$ (so continuation is extended with a parameter $\vl''' : \vC$).
+    \item Stores back in $\vl$ the value $\pair{1}{\vl'''}$.
+    \item Performs a nested read starting from $\vl'$ until it reaches a cell with the value $1$ stored (do at most two reads).
+    \item If the nested read took exactly one read, returns $\vy_1$, otherwise returns $\vy_2$.
+\end{enumerate}
+Notice that $\vt[\vl_1/\vl,\vl_2/\vl',\vl_3/\vl''] \equiv \vy_2$ but $\vt[\vl_2/\vl,\vl_1/\vl',\vl_3/\vl''] \equiv \vy_1$ thus the above equation is inconsistent.
+
+In particular, if we view the heap as a labelled, directed, multi-edge graph, we have an equation for every reordering of variables 
+that induces a graph isomorphism (preserves both vertexes and edges).
+
+\subsection{Equations for reading}
+
+\RULE\eqReadRead says that reading operations commute.
+\RULE\eqReadWrite says that reading followed by a write of the value that we read from is not observable.
+\RULE\eqReadCommEq says that reading commutes with equality testing.
+
+\begin{example}[\eqReadWrite]
+For $\ctype\vC = \tyUnit \tySum \tyRef\vC$ we have:
+\begin{mathpar}
+\vl_1 : \vC \mid \vx : [] \vdash 
+                \vx \equiv
+                \readFGTerm(\vl_1; \MatchContVert
+                                        {\InjL\Unit}{\writeFGTerm{\valvdash\InjL\Unit}(\vl_1;\vx)}
+                                        {\InjR{\vl_2}}{\writeFGTerm{\vl_2 : \vC\valvdash \InjR{\vl_2}}(\vl_1,\vl_2; \vx))}
+\end{mathpar}
+\end{example}
+
+\begin{example}[\eqReadCommEq]
+For $\ctype\vC = \tyUnit \tySum \tyRef\vC$ we have:
+\begin{mathpar}
+\begin{array}{l@{\,}l}
+    \vl_1,\vl_2 : \vC', \vl_3 : \vC,\mid \vx_1, \vy_1 : [], \vx_2, \vy_2 : [\vC] \vdash &
+        \readFGTerm(\vl_3; \MatchContVert{\InjL\Unit}{\vx_1 \eqFGTermInfx{\vl_1 = \vl_2}  \vy_1}
+                                         {\InjR\vl}{\vx_2[\vl] \eqFGTermInfx{\vl_1 = \vl_2} \vy_2[\vl]}
+\arcr
+        & \equiv
+         \readFGTerm(\vl_3; \MatchCont{\InjL\Unit}{\vx_1}{\InjR\vl}{\vx_2[\vl])}
+\arcr
+        & \multicolumn{1}{c}{\eqFGTermInfx{\vl_1 = \vl_2}}
+\arcr
+        & \multicolumn{1}{r}{\readFGTerm(\vl_3; \MatchCont{\InjL\Unit}{\vy_1} {\InjR\vl}{\vy_2[\vl])}}
+\end{array}
+\end{mathpar}
+\end{example}
+
+\begin{lemma}
+    \begin{mathpar}
+        \inferrule[\RULEDEF\eqReadIdemp]{}{
+            \ptyped{\vl : \vC}{\vx : []} \vx \equiv \readFGTerm(\vl; \listCompr{\abs{\_} \vx}{\_ \in \patSem\vC}
+        }
+    \end{mathpar}
+    is derivable.
+\end{lemma}
+\begin{proof}
+    \begin{align*}
+        \vx & \xequiv{\tiny\RULE\eqReadWrite} 
+            \readFGTerm(\vl; \listCompr{\abs\vw \writeFGTerm{\vw \valvdash \vp}(\vl, \vw; \vx)}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC}) 
+        \\
+            & \xequiv{\tiny\RULE\eqWriteRead}
+            \readFGTerm(\vl;
+                       \listCompr{\abs\vw 
+                                  \writeFGTerm{\vw \valvdash \vp}(\vl, \vw; 
+                                    \readFGTerm(\vl; \listCompr{\abs{\_} \vx}{\_ \in \patSem\vC}) 
+                       )}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC}) 
+        \\
+            & \xequiv{\tiny\RULE\eqReadWrite} 
+                      \readFGTerm(\vl; \listCompr{\abs{\_} \vx}{\_ \in \patSem\vC}) 
+    \end{align*}
+\end{proof}
+
+\begin{lemma}
+    \begin{mathpar}
+        \inferrule[\RULEDEF\eqReadWriteRead]{
+            \cvarCtx = \listCompr{\vx_\vp : \vw}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC}
+        }{
+\begin{array}{l@{\,}l}
+        \ptyped{\vl : \vC}\Gamma &
+            \readFGTerm(\vl; \listCompr{\abs\vw \vx_\vp[\vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC})
+\arcr & \equiv
+                \readFGTerm(\vl; \listCompr{\abs\vw \writeFGTerm{\vw \valvdash \vp}(\vl, \vw; \vx_\vp[\vw])}
+                                                 {\eqclass{\pattypedS\vw\vp} \in \patSem\vC})
+\end{array}
+        }
+    \end{mathpar}
+    is derivable.
+\end{lemma}
+\begin{proof}
+    \begin{align*}
+        & \readFGTerm(\vl; \listCompr{\abs\vw \vx_\vp[\vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC}) & \\
+        & \xequiv{\tiny\RULE\eqReadWrite} 
+            \readFGTerm(\vl; \listCompr{\abs{\vw'} \writeFGTerm{\vw' \valvdash \vp'}(\vl, \vw'; 
+                                              \readFGTerm(\vl; \listCompr{\abs\vw \vx_\vp[\vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC})} 
+                                             {\eqclass{\pattypedS{\vw'}{\vp'}} \in \patSem\vC}) & \\
+        & \xequiv{\tiny\RULE\eqWriteRead} 
+            \readFGTerm(\vl; \listCompr{\abs{\vw'} \writeFGTerm{\vw' \valvdash \vp'}(\vl, \vw'; \vx_\vp[\vw'])}
+                                             {\eqclass{\pattypedS{\vw'}{\vp'}} \in \patSem\vC}) & \\
+    \end{align*}
+\end{proof}
+
+\begin{lemma}
+    \begin{mathpar}
+        \inferrule[\RULEDEF\eqReadDup]{
+            \cvarCtx = \listCompr{\vx_{\vp,\vp'} : \vw \oplus \vw'}
+                                 {\eqclass{\pattypedS{\vw'}{\vp'}} \in \patSem\vC, \eqclass{\pattypedS\vw\vp} \in \patSem\vC}
+        }{
+\begin{array}{l@{\,}l}
+        \ptyped{\vl : \vC}\Gamma &
+            \readFGTerm(\vl; \listCompr{\abs\vw \vx_{\vp,\vp}[\vw \oplus \vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC})
+\arcr & \equiv
+            \readFGTerm(\vl; \listCompr{\abs{\vw'} 
+                        \readFGTerm(\vl; \listCompr{\abs\vw \vx_{\vp',\vp}[\vw' \oplus \vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC}}
+                {\eqclass{\pattypedS{\vw'}{\vp'}} \in \patSem\vC})
+            )
+\end{array}
+        }
+    \end{mathpar}
+    is derivable.
+\end{lemma}
+\begin{proof}
+    \begin{align*}
+        & \readFGTerm(\vl; \listCompr{\abs\vw \vx_{\vp,\vp}[\vw \oplus \vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC}) & \\
+        & \xequiv{\tiny\RULE\eqReadWrite} 
+            \readFGTerm(\vl; \listCompr{\abs{\vw'} \writeFGTerm{\vw' \valvdash \vp'}(\vl, \vw'; 
+                                             \readFGTerm(\vl; \listCompr{\abs\vw \vx_{\vp,\vp}[\vw \oplus \vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC}))}
+                                             {\eqclass{\pattypedS{\vw'}{\vp'}} \in \patSem\vC}) & \\
+        & \xequiv{\tiny\RULE\eqWriteRead} 
+            \readFGTerm(\vl; \listCompr{\abs{\vw'} \writeFGTerm{\vw' \valvdash \vp'} (\vl, \vw'; \vx_{\vp',\vp'}[\vw' \oplus \vw'])}
+                                             {\eqclass{\pattypedS{\vw'}{\vp'}} \in \patSem\vC}) & \\
+        & \xequiv{\tiny\RULE\eqWriteRead} 
+        \readFGTerm(\vl; \listCompr{\abs{\vw'} \writeFGTerm{\vw' \valvdash \vp'}(\vl, \vw'; \readFGTerm(\vl; \listCompr{\abs\vw \vx_{\vp',\vp}[\vw' \oplus \vw]}
+                                                                                                                    {\eqclass{\pattypedS\vw\vp} \in \patSem\vC})}
+                                             {\eqclass{\pattypedS{\vw'}{\vp'}} \in \patSem\vC}) & \\
+        & \xequiv{\tiny\RULE\eqReadWriteRead} 
+        \readFGTerm(\vl; \listCompr{\abs{\vw'} \readFGTerm(\vl; \listCompr{\abs\vw \vx_{\vp',\vp}[\vw' \oplus \vw]}
+                                                                                            {\eqclass{\pattypedS\vw\vp} \in \patSem\vC})}
+                                             {\eqclass{\pattypedS{\vw'}{\vp'}} \in \patSem\vC}) & \\
+    \end{align*}
+\end{proof}
+
+\subsection{Equations for writing}
+
+\RULE\eqWriteComm says that we can either collapse two consecutive writes into one, or commute them. 
+\RULE\eqWriteRead says that we can either collapse a write followed by read into a write, or commute them.
+\RULE\eqWriteCommEq says that writing commutes with equality testing on different parameters.
+Lastly, via \RULE\eqWriteCommAlloc we can commute a write followed by an allocation when the parameter we are writing to is not part of the allocated set.
+
+\begin{example}[\eqWriteRead]
+For $\ctype\vC = \tyUnit \tySum \tyRef\vC$ we have:
+\[\begin{array}{l@{\,}l}
+    \vl_1,\vl_2,\vl_3 : \vC \mid \vx_1 : [], \vx_2 : [\vC] \vdash & 
+    \writeFGTerm{\vl_3 \valvdash \InjR{\vl_3}}(\vl_1, \vl_3; \readFGTerm(\vl_2; \MatchCont{\InjL\Unit}{\vx_1}{\InjR\vl}{\vx_2[\vl]}))
+\\ & \equiv
+\writeFGTerm{\vl_3 \valvdash \InjR{\vl_3}}(\vl_1, \vl_3; \vx_2[\vl_3])
+    \eqFGTermInfx{\vl_1 = \vl_2}
+    \readFGTerm(\vl_2; \MatchContVert{\InjL\Unit}{\writeFGTerm{\vl_3 \valvdash \InjR{\vl_3}}(\vl_1, \vl_3; \vx_1)}
+                                     {\InjR\vl}{\writeFGTerm{\vl_3 \valvdash \InjR{\vl_3}}(\vl_1, \vl_3; \vx_2[\vl]))}
+\end{array}\]
+\end{example}

@@ -252,3 +252,72 @@ We also use list notation $[ \mwlA, \mwlA, \mwlA' ]$ to write objects in $\famC\
     \end{tikzcd}
     if $\phi_1$ is complete, so is $\ext^{\phi_2}\phi_1$.
 \end{corollary}
+
+As a side, we prove some useful lemmas regarding partition morphisms that will come in handy.
+\begin{definition}[Fibers]
+    For a morphism $\pi : \Sigma \to \Sigma'$ and $\vi \in \indF\Sigma$, 
+    let $\mwlA_\vi \xto{\fiber_\pi{\mwlA_\vi}} \Sigma_{\fiber_\pi{\mwlA_\vi}}$ be the fiber of $\pi$ at $\mwlA_\vi$ defined as
+    $\Sigma_{\fiber_\pi{\mwlA_\vi}} \eqdef \{ \mwlA_\vj \in \Sigma' : \indF\pi(\vj) = \vi \}$ and $(\fiber_\pi{\mwlA_\vi})_\vj = \pi_\vj$.
+\end{definition}
+It is easy to see that every morphism is isomorphic to the cartesian product of its fibers.
+
+\begin{lemma}\label{lem:partition-fibers}
+    A morphism $\Sigma \xto\pi \Sigma'$ is a partition iff all of its fibers are partitions.
+\end{lemma}
+\begin{proof}
+    $\to$) That every fiber is epi (connected and non-overlapping) follows directly by definition.
+           Now consider the fiber $\mwlA \xto{\fiber_\pi\mwlA} \Sigma_{\fiber_\pi\mwlA}$ together with a $\mwlA \xto\me \concL\vw$. 
+           \begin{center}
+           \begin{tikzcd}[sep=small]
+                {\Sigma} \ar[r, hook, "\mwlA"] \ar[ddr, "\pi"'] 
+                    & {\mwlA} \ar[r, "\me"] \ar[d, "\fiber_\pi\mwlA"] 
+                        & {\concL\vw}
+               \\
+                    & {\Sigma_{\fiber_\pi\mwlA}}
+                \\
+                    & {\Sigma'} \ar[u, hook] \ar[uur, dashed, "\exists \tilde\me"']
+           \end{tikzcd}
+           \end{center}
+           Notice that since $\tilde\me \comp \pi = \me \comp \mwlA$, $\mwlA_{\indF{\tilde\me}(\star)}$ must also be in $\Sigma_{\fiber_\pi\mwlA}$.
+           As a result, $\tilde\me$ factors through $\Sigma_{\fiber_\pi\mwlA}$.
+
+    $\from$) $\pi$ is epi by definition. 
+           Consider $\Sigma \xto\me \concL\vw$ and let $\vi = \indF\me(\star)$:
+           \begin{center}
+           \begin{tikzcd}[sep=small]
+                {\Sigma} \ar[r, hook] \ar[ddr, "\pi"'] 
+                    & {\mwlA_\vi} \ar[r, "\me"] \ar[d, "\fiber_\pi\mwlA_\vi"'] 
+                        & {\concL\vw}
+               \\
+                    & {\Sigma_{\fiber_\pi\mwlA_\vi}} \ar[ur, dashed, "\exists \tilde\me"']
+                \\
+                    & {\Sigma'} \ar[u, hook] 
+           \end{tikzcd}
+           \end{center}
+\end{proof}
+
+\begin{lemma}\label{lem:partition-cancl}
+    Given $\Sigma_1 \xto\pi \Sigma_2 \xto\phi \Sigma_3$, if $\pi$ is epi and $(\phi \comp \pi)$ is a partition, then $\pi$ and $\phi$ are also partitions.
+\end{lemma}
+\begin{proof}
+    Since epis are left cancellative, $\phi$ is also epi. 
+    To show that $\phi$ is a partition consider $\me : \Sigma_2 \to \concL\vw$ (left diagram).
+    Since $\pi$ is epi, the inner triangle commutes.
+    To show that $\pi$ is also a partition, consider $\me : \Sigma_1 \to \concL\vw$ (right diagram) and let $(\tilde\me \comp \phi)$ be the induced morphism.
+    \begin{center}
+    \begin{tikzcd}[sep=small]
+        {\Sigma_1} \ar[r, "\pi"] & {\Sigma_2} \ar[d, "\phi"'] \ar[r, "\me"] & {\concL\vw}
+        \\
+             & {\Sigma_3} \ar[ur, dashed, "\exists \tilde\me"']
+    \end{tikzcd}
+    \hspace{20pt}
+    \begin{tikzcd}[sep=small]
+        {\Sigma_1} \ar[r, "\me"] \ar[d, "\pi"']  & {\concL\vw}
+        \\
+        {\Sigma_2} \ar[d, "\phi"'] 
+        \\
+        {\Sigma_3} \ar[uur, "\tilde\me"']
+    \end{tikzcd}
+    \end{center}
+\end{proof}
+

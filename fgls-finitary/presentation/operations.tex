@@ -1,0 +1,132 @@
+
+\section{Operations}
+\label{sec:operations}
+
+Recall that for binary local state the coarities of the allocation and writing operations range over all possible values of a cell:
+\(\newOp_\False, \newOp_\True, \writeOp_\False, \writeOp_\True\) (see \cref{adx:pat-bls}).
+
+For full-ground local state the co-arities are more complex since 
+(i) the values that are stored in a cell depend on the sort, 
+(ii) values can have parameters in them 
+and (iii) cyclic structures require simultaneous initialisation.
+
+Furthermore, in the binary local state setting, the arity of the (boolean) read operation is two ($\readTerm\vl\vt\vu$) representing the two possible values.
+In the full-ground setting arities are again more complex as (1) the number of continuations depends on the sort of the cell (2) cells can have parameters in them.
+
+\begin{definition}[Heaplet Functor]
+Define the heaplet functor $\dheapF : \opC\worldC \times \ctxC \to \setC$ as:
+\[ \dheapF(\vw^-, \vw^+) = \Prod{\vl : \vC \in \vw^-}\typedv{\vw^+}{\ctype\vC} \]
+Representing $\card{\vw^-}$ many closed full ground values that have access to world $\vw^+$.
+We define the following operations on heaplets (let $\mvarM : \dheapF(\vw^-, \vw^+)$):
+\begin{itemize}
+    \item $\proj_\sigma\mvarM \eqdef \dheapF(\sigma,\id)(\mvarM)$ represents shrinking of the heaplet. 
+    \item $\mvarM[\sigma] \eqdef \dheapF(\id, \sigma)$ is substitution.
+    \item $\mvarM\mapupdate\vl\vV$ as overwriting the value at $\vl$, for $\vl : \vC \in \vw^-$, $\typedv{\vw^+}[\vV]{\ctype\vC}$.
+    \item $\mvarM_1 \setDunion \mvarM_2 : \dheapF(\vw^-_1 \oplus \vw^-_2, \vw^+)$ is the disjoint union of heaplets
+            $\mvarM_1 : \dheapF(\vw^-_1, \vw^+)$, $\mvarM_2 : \dheapF(\vw^-_2, \vw^+)$.
+\end{itemize}
+\end{definition}
+
+\subsection{Allocation operation} 
+
+For every heaplet $\mvarM : \dheapF(\vw_2, \vw_1 \oplus \vw_2)$, we have an allocation operation $\newOp_\mvarM$.
+It allocates $\vw_2$ locations using heaplet $\mvarM : \dheapF(\vw_2, \vw_1 \oplus \vw_2)$, where $\vw_1$ come from the context.
+\[
+\inferrule*{
+    \mvarM : \dheapF(\vw_2, \vw_1 \oplus \vw_2) \and
+    \sigma : \vw_1 \xto\sigma \vw \in \ctxC
+}{
+    \ptyped\vw{\vx : \vw_2}\newFGTerm{\vw_1 \vdash \mvarM^{\vw_2}}(\sigma; \abs{\vw_2}\vx[\vw_2])
+}\]
+It takes a sort-preserving renaming $\sigma : \vw_1 \to \vw$ that maps the location variables in the heaplet to the world in the context.
+If $\vw_1, \vw_2$ are clear from context, we write $\newFGTerm\mvarM(\sigma; \abs{\vw_2}\vx[\vw_2])$.
+
+\begin{remark}
+    We write the arity of computation variables using worlds, \eg $(\vx : \vw)$, 
+    to mean that it expects $\card\vw$ many parameters and a renaming $\vw \to \vw' \in \ctxC$ where $\vw'$ is the current world in context.
+\end{remark}
+
+\subsection{Read operation} 
+
+\paragraph{Patterns}
+A \emph{pre-pattern} $\pattyped\vw\vP\vD$ is a value $\vP$ of full ground type $\vD$ that uses locations $\vw$ linearly:
+\begin{mathpar}
+    \inferrule*{}{\pattyped\relax\Unit\tyUnit}
+
+    \inferrule*{}{\pattyped{\vl : \vC}\vl{\tyRef\vC}}
+
+    \inferrule*{\pattyped\vw\vP{\vD_\vi}}{\pattyped\vw{\Inj_\vi\vP}{\vD_1 \tySum \vD_2}}
+
+    \inferrule*{
+        \pattyped{\vw_1}{\vP_1}{\vD_1} \and
+        \pattyped{\vw_2}{\vP_2}{\vD_2}
+    }{
+        \pattyped{\vw_1; \vw_2}{\Pair{\vP_1}{\vP_2}}{\vD_1 \tyProd \vD_2}
+    }
+\end{mathpar}
+Pre-patterns form a presheaf $(\pattyped\dash{\,}\vD) : \ctxbijC \to \setC$ over $\ctxbijC$, the category of worlds and sort-preserving bijections.
+
+\emph{Patterns} are isomorphism classes of pre-patterns, that is, $\patSem\vD = \Coend{\vw \in \ctxbijC} \pattyped\vw{\,}\vD$.
+Therefore, patterns $\eqclass{\pattyped\vw\vP\vD}, \eqclass{\pattyped{\vw'}{\vP'}\vD} \in \patSem\vD$ are equal iff there exists a bijection $\sigma : \vw \xto\iso \vw'$
+such that $\vP[\sigma] = \vP'$.
+\begin{example}
+These two patterns are equal using substitution $\vl_1 \mapsto \vl_2, \vl_2 \mapsto \vl_1$.
+\[ \eqclass{\pattyped{\vl_1 : \vC, \vl_2 : \vC}{\pair{\vl_1}{\vl_2}}{\tyRef\vC \tyProd \tyRef\vC}} = 
+\eqclass{\pattyped{\vl_1 : \vC, \vl_2 : \vC}{\pair{\vl_2}{\vl_1}}{\tyRef\vC \tyProd \tyRef\vC}} \] 
+\end{example}
+
+Patterns $\patSem\vD$ are finite sets due to linearity and full-ground types being finite, and we therefore assume that we can enumerate all isomorphism classes $\eqclass{\pattypedS\vw\vP} \in \patSem\vD$.
+It is easy to see that we can (constructively) also pick representative pre-patterns.
+We therefore use list comprehension syntax to range over the enumeration of patterns, 
+\eg $\listCompr{\vP}{\eqclass\vP \in \patSem\vD}$ is a list of all the representative pre-patterns of $\patSem\vD$.
+
+\begin{lemma}
+    For every closed full ground value $\typedv{\vw'}[\vV]\vD$ there exists a unique (representative) pre-pattern $\pattyped\vw{\pat(\vV)}\vD$ together with an injective renaming $\sigma_{\pat(\vV)} : \vw \injto \vw'$ such that $\pat(\vV)[\sigma_{\pat(\vV)}] = \vV$.
+\end{lemma}
+
+\paragraph{Read Operation}
+
+For every sort $\vC \in \typeSort$, we have an operation $\readOp^\vC$ that takes a parameter of sort $\vC$ to read from as parameter and has $\patSem{\ctype\vC}$ many continuations.
+
+\begin{mathpar}
+\inferrule{
+    \cvarCtx = \listCompr{\vx_\vp : \vw}{\eqclass{\pattypedS\vw\vp} \in \patSem{\ctype\vC}}
+}{
+    \ptyped{\vl : \vC}\cvarCtx{\readFGTerm[\vC](\vl; \listCompr{\abs\vw \vx_\vp[\vw]}{\eqclass{\pattypedS\vw\vp} \in \patSem{\ctype\vC}})}
+}
+\end{mathpar}
+We often write $\patSem\vC$ to mean $\patSem{\ctype\vC}$. 
+
+\begin{example}
+The read operation for $\ctype\vC = \tyUnit \tySum \tyRef\vC$ is of the form:
+\[
+    \ptyped{\vl : \vC}{\vx_1 : [], \vx_2 : [\vC]}{\readFGTerm[\vC](\vl; \MatchCont{\InjL\Unit}{\vx_1}{\InjR{\vl'}}{\vx_2[\vl']})}
+\]
+\end{example}
+
+\subsection{Write operation}
+
+For every sort $\vC$, closed full ground value $\typedv\vw[\vV]{\ctype\vC}$, we have an write operation $\writeOp_{\vw \vdash \vV}$.
+It takes parameters $(\vl : \vC)$ and $\vw$ from the context, where $\vl$ is the location to write to and $\vw$ are the locations inside the value.
+\begin{mathpar}
+    \inferrule{
+        \typedv\vw[\vV]{\ctype\vC} \and
+        \vl : \vC \in \vw' \and
+        \vw \xto\sigma \vw' \in \ctxC
+    }{
+        \ptyped{\vw'}{\vx : []}{\writeFGTerm[\vC]{\vw \valvdash \vV}(\vl, \sigma;\vx)}
+    }
+\end{mathpar}
+
+\subsection{Equality testing operation} 
+The equality testing operation is standard, for every sort $\vC \in \typeSort$, we have an operation: 
+\begin{mathpar}
+    \inferrule{
+        \vl_1 : \vC, \vl_2 : \vC \in \vw
+    }{
+        \ptyped\vw{\vx,\vy : []}{\vx \eqFGTermInfx[\vC]{\vl_1 = \vl_2} \vy}
+    }
+\end{mathpar}
+which takes two parameters of sort $\vC$ and two continuations that do not bind any new parameters.
+
+We will drop the $\vC \in \typeSort$ annotations from the operations from here on as they can be easily inferred from the context.

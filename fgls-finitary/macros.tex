@@ -12,14 +12,14 @@
     \tcbox[on line,size=fbox,
            colframe=white,colback=LightGray]{\ensuremath{#1}}}
 
-\ifcomments
+\iftodo
 %% Margin notes.
 \paperwidth    =\dimexpr\paperwidth     + 4cm\relax
 \oddsidemargin =\dimexpr\oddsidemargin  + 2cm\relax
 \evensidemargin=\dimexpr\evensidemargin + 2cm\relax
 \marginparwidth=\dimexpr\marginparwidth + 2.2cm\relax
 \usepackage{todonotes}
-\newcommand{\todobox}[3]{{\todo[color=#1!20,bordercolor=#1!80]{\footnotesize\textbf{#2:} #3}}}
+\newcommand{\todobox}[3]{{\todo[inline,color=#1!20,bordercolor=#1!80]{\footnotesize\textbf{#2:} #3}}}
 \newcommand{\orpheas}[1]{\todobox{blue}{Orpheas}{#1}}
 \newcommand{\sam}[1]{\todobox{red}{Sam}{#1}}
 \newcommand{\ohad}[1]{\todobox{magenta}{Ohad}{#1}}
@@ -402,7 +402,7 @@
 
 \def\lambdaref{\ensuremath{\lambda_{\typekw{ref}}}}
 
-\newcommand{\exprkw}[1]{{\rm {\bf #1}}}
+\newcommand{\exprkw}[1]{{\mathrm{{\mathbf{#1}}}}}
 \newcommand{\weaken}[2]{\prescript{#1}{}{\hspace{-1pt}#2}}
 
 % Identifiers.
@@ -623,6 +623,7 @@
 \def\nameRWrite{Red-Write}
 \def\nameREq{Red-Eq}
 \def\nameRAlloc{Red-Alloc}
+
 % -------------------
 % 7. Category Theory.
 % ===================
@@ -669,7 +670,7 @@
 \def\pinstC{\pworldC\mathbf{I}}
 \def\worldletC{\mathcal{W}}
 \def\wlinstC{{\worldletC\mathcal{I}}}
-\newcommand\allocC[1]{{#1}_\mathsf{alloc}}
+\newcommand\allocC[1]{{#1}_{\newOp}}
 
 \newcommand{\homF}[3]{{#1}({#2}, {#3})}
 \newcommand{\diagF}[1]{\Delta_{#1}}
@@ -704,8 +705,6 @@
 \newcommand\rheapletF[1]{\mathcal{R}\heapletF_{#1}}
 \newcommand\rheapletRebase[1]{\stecilF^{#1}}
 \newcommand{\worldletCompl}[1]{{#1}^*}
-% \newcommand{\inclITI}[1]{\IfStrEq{#1}{\dash}{1_{(\dash)}}{1_{#1}}}
-\newcommand{\inclITI}[1]{1_{#1}}
 \newcommand{\extF}[2]{(#1 \oplus #2)}
 \newcommand{\Plus}[1]{{#1}^+}
 \newcommand{\UPlus}[1]{(#1)^{\hspace{-1pt}+}\hspace{-1pt}}
@@ -728,7 +727,8 @@
 \newcommand{\ureach}{\mathsf{ur}}
 \newcommand{\reach}{\mathsf{r}}
 \newcommand{\GU}[2]{\mathsf{GU}(#1, #2)}
-\newcommand\realise[3]{#1,#2 \Vdash #3}
+% \newcommand\realise[4][1]{#1,#2 \Vdash #3}
+\NewDocumentCommand{\realise}{m m O{} m}{#1,#2 \Vdash_{#3} #4}
 \newcommand\inhabited[1]{\mathsf{inhabited}(#1)}
 \def\inh{\mathsf{inh}}
 \newcommand\consistent[1]{\mathsf{consistent}(#1)}

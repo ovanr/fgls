@@ -1,0 +1,141 @@
+
+\section{End related lemmas}
+\label{adx:end-lemmas}
+
+Unless otherwise specified let $\vA,\vB,\vG : \mcatC \to \setC$, $\vF : \mcatC \to \mcatD$  and the following morphisms in $\commaC\vD\vF$:
+\begin{center}
+\begin{tikzcd}
+    {\vF\vC}
+        \arrow[rr, "{\vF\vh}"]
+    &&
+    {\vF\vC'}
+    \\
+    &
+    {\vD}
+        \arrow[ul, "\vf"]
+        \arrow[ur, "\vg"']
+\end{tikzcd}
+\end{center}
+
+\begin{lemma}\label{lem:coslice-ends-proof}
+    \[ \End{\vC \in \mcatC} \Exp{\vG\vC}{\homF\mcatD\vD{\vF\vC}} \iso \End{\vf : \vD \to \vF\vC \in \commaC\vD\vF} \vG\vC \]
+\end{lemma}
+\begin{proof}
+    The morphism $\End{\vC \in \mcatC} \Exp{\vG\vC}{\homF\mcatD\vD{\vF\vC}} \dashrightarrow \End{\vf : \vD \to \vF\vC \in \commaC\vD\vF} \vG\vC$ is from the following wedge:
+    \begin{center}
+        \begin{tikzcd}
+            & {\End{\vC \in \mcatC} \Exp{\vG\vC}{\homF\mcatD\vD{\vF\vC}}}
+                \arrow[dl, "\proj_\vC"']
+                \arrow[dr, "\proj_{\vC'}"]
+        \\
+            {\Exp{\vG\vC}{\homF\mcatD\vD{\vF\vC}}}
+                \arrow[dd, "{\dash(\vf)}"]
+                \arrow[dr, "{\vG\vh \comp \dash}"]
+            &&
+            {\Exp{\vG{\vC'}}{\homF\mcatD\vD{\vF{\vC'}}}}
+                \arrow[dd, "{\dash(\vg)}"]
+                \arrow[dl, "{\Lam\vk \dash(\vF\vh \comp \vk)}"']
+        \\
+            &
+                {\Exp{\vG{\vC'}}{\homF\mcatD\vD{\vF\vC}}}
+                    \arrow[dr, "{\dash(\vf)}"]
+            &
+        \\
+            {\vG\vC}
+                \arrow[rr, "{\vG\vh}"]
+            &&
+            {\vG{\vC'}}
+        \end{tikzcd}
+    \end{center}
+    The morphism $\End{\vf : \vD \to \vF\vC \in \commaC\vD\vF} \vG\vC \dashrightarrow \End{\vC \in \mcatC} \Exp{\vG\vC}{\homF\mcatD\vD{\vF\vC}} $ is from the following wedge:
+    \begin{center}
+        \begin{tikzcd}
+            &
+                {\End{\vf : \vD \to \vF\vC \in \commaC\vD\vF} \vG\vC}
+                    \arrow[dl, "{\Lam\vf \proj_\vf(\dash)}"']
+                    \arrow[dr, "{\Lam\vg \proj_\vg(\dash)}"]
+                    \arrow[dd, "{\Lam\vk \proj_{\vF\vh \comp \vk}(\dash)}"]
+        \\
+            {\Exp{\vG\vC}{\homF\mcatD\vD{\vF\vC}}}
+                \arrow[dr, "{\vG\vh \comp \dash}"]
+            &&
+            {\Exp{\vG{\vC'}}{\homF\mcatD\vD{\vF{\vC'}}}}
+                \arrow[dl, "{\Lam\vk \dash(\vF\vh \comp \vk)}"]
+        \\
+            &
+                {\Exp{\vG{\vC'}}{\homF\mcatD\vD{\vF\vC}}}
+        \end{tikzcd}
+    \end{center}
+    It follows directly that these two induced morphisms are inverses, and thus the two ends are isomorphic.
+\end{proof}
+
+\begin{lemma}\label{lem:coslice-end-exponent-proof}
+    \[ \End{\vf : \vD \to \vF\vC \in \commaC\vD\vF} \Exp\vB\vA\vC \iso \End{\vf : \vD \to \vF\vC \in \commaC\vD\vF} \Exp{\vB\vC}{\vA\vC} \]
+\end{lemma}
+\begin{proof}
+
+The morphism  $\End{\vf : \vD \to \vF\vC \in \commaC\vD\vF} \Exp\vB\vA\vC \dashrightarrow \End{\vf : \vD \to \vF\vC \in \commaC\vD\vF} \Exp{\vB\vC}{\vA\vC}$ is from the following wedge:
+\begin{center}
+    \begin{tikzcd}
+    & {\End{\vf : \vD \to \vF\vC \in \commaC\vD\vF} \Exp\vB\vA\vC}
+        \arrow[dl, "{\proj_\vf}"']
+        \arrow[dr, "{\proj_\vg}"]
+    \\
+    {\Exp\vB\vA\vC}
+        \arrow[d, "{\Lam\va (\dash)_\vC\pair{1_\vC}\va}"]
+        \arrow[rr, "{(\Lam{\pair\vk\va} (\dash)_{\hat\vC}\pair{\vk \comp \vh}\va)_{\hat\vC \in \mcatC}}"]
+        &&
+    {\Exp\vB\vA{\vC'}}
+        \arrow[d, "{\Lam{\va'} (\dash)_{\vC'}\pair{1_{\vC'}}{\va'}}"]
+    \\
+    {\Exp{\vB\vC}{\vA\vC}}
+        \arrow[dr, "{\vB\vh \comp \dash}"]
+        &&
+    {\Exp{\vB\vC'}{\vA\vC'}}
+        \arrow[dl, "{\dash \comp \vA\vh}"]
+    \\
+    &
+    {\Exp{\vB\vC'}{\vA\vC}}
+    \end{tikzcd}
+\end{center}
+
+The morphism  $\End{\vf : \vD \to \vF\vC \in \commaC\vD\vF} \Exp{\vB\vC}{\vA\vC} \dashrightarrow \End{\vf : \vD \to \vF\vC \in \commaC\vD\vF} \Exp\vB\vA\vC$ is from the following wedge:
+\begin{center}
+    \begin{tikzcd}
+        &
+        {\End{\vf : \vD \to \vF\vC \in \commaC\vD\vF} \Exp{\vB\vC}{\vA\vC}}
+            \arrow[dl, "{(\Lam{\pair\vk\va} \proj_{\vF\vk \comp \vf} (\dash)(\va))_{\hat\vC \in \mcatC}}"']
+            \arrow[dr, "{(\Lam{\pair\vk\va} \proj_{\vF\vk \comp \vg} (\dash)(\va))_{\hat\vC \in \mcatC}}"]
+    \\
+        {\Exp\vB\vA\vC}
+        \arrow[rr, "{\Exp\vB\vA\vh = (\Lam{\pair\vk\va} (\dash)_{\hat\vC}\pair{\vk \comp \vh}\va)_{\hat\vC \in \mcatC}}"']
+    &&
+        {\Exp\vB\vA{\vC'}}
+    \end{tikzcd}
+\end{center}
+    which commutes by:
+\begin{tikzcd}
+    {\vF{\hat\vC}}
+        \arrow[rr, no head, Rightarrow, no head]
+    &&
+    {\vF{\hat\vC}}
+    \\
+    {\vF{\vC'}}
+        \arrow[u, "{\vF\vk}"]
+    &&
+    \\
+    {\vF\vC}
+        \arrow[u, "{\vF\vh}"]
+        \arrow[rr, "{\vF\vh}"]
+    &&
+    {\vF\vC'}
+        \arrow[uu, "{\vF\vk}"]
+    \\
+    &
+    {\vD}
+        \arrow[ul, "\vf"]
+        \arrow[ur, "\vg"']
+\end{tikzcd}
+That the end projections form a natural transformation and that the two induced morphisms are inverses is not hard to prove.
+\end{proof}
+

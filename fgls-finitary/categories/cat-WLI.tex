@@ -52,19 +52,6 @@ We lift the variable extension functor from $\worldletC$ to $\wlinstC$
 \end{array}\]
 \end{definition}
 
-\begin{lemma}[Inhabitation in $\wlinstC$]\label{def:inhabited-sorts-wlinstC}
-    A set of sorts is inhabited (\cref{def:inhabited-sorts}) iff
-    for every worldlet $\mwlA$, there exists a concrete worldlet $\concL{\vw'}$ and a morphism $\mwlA \xto\me \concL{\vw'}$.
-\end{lemma}
-\begin{proof}
-    For the $\to$ direction, consider $\varLF\mwlA$ and so for every $\vl : \vC \in \varLF\mwlA$ we have a $\vl : \vC \to \vw$.
-    By induction on world $\varLF\mwlA$, this gives us a $\varLF\mwlA \to \hat\vw$ and a heap $\mvarM : \heapF(\hat\vw)$ by taking the disjoint sum of the worlds and heaps.
-    We use this data to construct a morphism from $\mwlA$ to $\concL{\concLF\mwlA \oplus \hat\vw}$.
-
-    For the $\from$ direction, we have a morphism $\varL{\vl : \vC} \xto\me \concL\vw$ for every $\vl : \vC$ which is exactly the data needed.
-\end{proof}
-
-
 \begin{lemma}[Monomorphisms in $\wlinstC$]\label{lem:monos-tinistC}
     Every morphism in $\wlinstC$ is mono.
 \end{lemma}
@@ -235,6 +222,56 @@ We lift the variable extension functor from $\worldletC$ to $\wlinstC$
     As a result, the new square with root $\mwlA'$ will commute and thus it must be that $\vl : \vC$ is already in $\mwlA$.
 \end{proof}
 
+\subsubsection{Inhabitability}
+
+For a worldlet $\mwlA$, we define \emph{consistency} and \emph{inhabitability} as:
+\[
+\consistent\mwlA \eqdef \heapletF(\mwlA) \neq \emptyset \qquad
+\inhabited\mwlA  \eqdef \Coprod{\vw \in \worldC} \wlinstC(\mwlA, \concL\vw) \neq \emptyset \quad
+\]
+Further define sort inhabitability as $\inhabited\vC \eqdef \inhabited{\varL{\vl : \vC}}$.
+
+\begin{definition}[Inhabitation in $\wlinstC$]\label{def:inhabited-sorts-wlinstC}
+    Category $\wlinstC$ is said to be inhabited iff for every worldlet $\mwlA$, we have $\inhabited\mwlA$.
+\end{definition}
+% \begin{proof}
+%     For the $\to$ direction, consider $\varLF\mwlA$ and so for every $\vl : \vC \in \varLF\mwlA$ we have a $\vl : \vC \to \vw$.
+%     By induction on world $\varLF\mwlA$, this gives us a $\varLF\mwlA \to \hat\vw$ and a heap $\mvarM : \heapF(\hat\vw)$ by taking the disjoint sum of the worlds and heaps.
+%     We use this data to construct a morphism from $\mwlA$ to $\concL{\concLF\mwlA \oplus \hat\vw}$.
+%     For the $\from$ direction, we have a morphism $\varL{\vl : \vC} \xto\me \concL\vw$ for every $\vl : \vC$ which is exactly the data needed.
+% \end{proof}
+
+\begin{lemma}\label{lem:uninh-worldlet-uninh-loc}
+    If $\mwlA$ is uninhabitable then there exists a location variable $\vl : \vC \in \varLF\mwlA$ with $\vC$ uninhabitable.
+\end{lemma}
+\begin{proof}
+    We argue classically, unless we can algorithmically check whether a sort is inhabited or not.
+    If $\varLF\mwlA = \emptyset$ then it is concrete and so trivially inhabitable.
+    Further, if all location variables in $\varLF\mwlA$ are of inhabitable sort, 
+    let $\inh_{\vl : \vC} : \varL{\vl : \vC} \to \concL{\vw_\vC}$ for every $\vl : \vC \in \varLF\mwlA$ be the corresponding witnesses.
+    We can make $\mwlA$ inhabited by taking $\concL{\concLF\mwlA} \oplus_{\vl : \vC \in \varLF\mwlA} \inh_\vl$ using the canonical iso $\mwlA \iso \concL{\concLF\mwlA} \oplus \varL{\varLF\mwlA}$.
+\end{proof}
+
+If $\concLF\mwlA$ has a zero sorted location and $\varLF\mwlA$ does not (so $\mwlA$ is inconsistent), 
+we can inhabit a zero sorted location variable and so inhabitability of $\mwlA$ does not guarantee that variables $\varLF\mwlA$ are of inhabited sorts.
+Therefore, we need to assume consistency as the following lemma proves.
+
+\begin{lemma}\label{lem:uninh-loc-uninh-worldlet}
+    Let $\mwlA$ be consistent. 
+    If there exists a location variable $\vl : \vC \in \varLF\mwlA$ with $\vC$ uninhabitable then $\mwlA$ is uninhabitable.
+\end{lemma}
+\begin{proof}
+    $\to$)
+    Let $\inh_\mwlA : \mwlA \to \concL\vw$ be the witness of $\mwlA$ being inhabitable. 
+    Since $\mwlA$ is also consistent we have a morphism $\anyL{\vl : \vC} \to \anyLF\mwlA$, for every $\vl : \vC \in \varLF\mwlA$, and therefore every location variable is inhabited which is a contradiction.
+\end{proof}
+
+So thinking contrapositively, \cref{lem:uninh-loc-uninh-worldlet} says that if $\mwlA$ is consistent, inhabitability of $\mwlA$ means that variables $\varLF\mwlA$ are of inhabited sorts.
+
+\begin{lemma}
+    When $\typeSort$ is finite and $\ctype : \typeSort \to \typeFG(\typeSort)$, there exists an algorithm that can decide whether any worldlet $\mwlA$ is inhabitable or not.
+\end{lemma}
+
 \subsubsection{Reachability}
 
 A concept that becomes relevant when we introduce instantiation data with location variables is the notion of reachable and unreachable locations.
@@ -280,32 +317,39 @@ We talk about (un)reachable concrete locations and (un)reachable location variab
     Notice that $\vl_1 \inclto \vl_1,\vl_2,\vl_3$ is not the least as it does not satisfy condition (ii) for $\vl_1$.
 \end{example}
 
-\paragraph{Reachability in terms of Heap Walks}
+\paragraph{Reachability in terms of Heaplet Walks}
 
-We give an alternative, algorithmic description of reachability (\cref{def:reach-loc}) in terms of \emph{heap walks} which describe finite, sequential traversals of the heap.
-\begin{definition}[Heap Walks]
+We give an alternative, algorithmic description of reachability (\cref{def:reach-loc}) in terms of \emph{heaplet walks} which describe finite, sequential traversals of the heap.
+\begin{definition}[Heaplet Walks]
     For a heap $\mvarM \in \heapletF(\mwlA)$, a sequence 
     \[ \vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \vl : \vC \in \concLF\mwlA \times \klstar{\concLF\mwlA} \times \anyLF\mwlA \] 
-    is called a \emph{heap walk} if
+    is called a \emph{heaplet walk} if
     \[ \All{\vi < \vn} \concLF\mwlA(\vl_{\vi+1}) \isIn \proj_{\vl_\vi} \mvarM  \LAnd \vl \isIn \proj_{\vl_\vn} \mvarM \]
     and it contains \emph{no duplicate locations}
     \[ \All{\vi, \vj \le \vn} \vi \neq \vj \implies \vl_\vi \neq \vl_\vj \LAnd \All{\vi \le \vn} \concLF\mwlA(\vl_\vi) \neq \vc \]
+
+    The proposition $\vl \isIn \vd$ for some $\vl \in \vw$, and $\vd \in \sem{\ctype\vC}(\vw)$, 
+    states that location $\vl$ is accessed inside cell $\vd$.
+    Formally we define it through the iso $\ctype\vC \iso \Coprod{\vi \in \vI} \yoneda{\vw_\vi}$ for some finite set $\vI$.
+    A $\vd = \inj_{\vi \in \vI}\sigma^{\vw_\vi \to \vw}$, and $\vl \isIn \vd \eqdef \vl \in \img{\sigma}$.
+    Notice that that $\vl\isIn\vd$ is preserved and reflected under injective renamings:
+    $\sem{\ctype\vC}(\sigma')(\vd) = \inj_\vi (\sigma' \comp \sigma)$, and so $\sigma'(\vl) \in \img{\sigma' \comp \sigma}$ iff $\vl \in \img\sigma$.
 \end{definition}
-We informally use the proposition $(\vl \isIn \vd)$ to state that location $\vl$ is accessed inside cell $\vd$.
 For brevity, we avoid defining this directly but the intuition should be clear.
 \begin{example}
-    Consider the heap from \cref{ex:reach-loc}. Its heap walks are 
+    Consider the heap from \cref{ex:reach-loc}. Its heaplet walks are 
     (i) $\vl_3, \vl_1, \vl_2$, 
     (ii) $\vl_3, \vl_1$, 
     (iii) $\vl_1, \vl_2$
 \end{example}
 
-\begin{definition}[Reachable Location via a Heap Walk]
+
+\begin{definition}[Reachable Location via a Heaplet Walk]
     A location $\vl : \vC \in \anyLF\mwlA$ is said to be reachable from $\vl' : \vC' \in \anyLF\mwlA$ in heaplet $\mvarM : \heapletF(\mwlA)$ if 
-    $\vl = \vl'$ or there exists a heap walk $\vl' : \vC', \vec\vl, \inv^{\concLF\mwlA}(\vl) : \vC$ via $\mvarM$.
+    $\vl = \vl'$ or there exists a heaplet walk $\vl' : \vC', \vec\vl, \inv^{\concLF\mwlA}(\vl) : \vC$ via $\mvarM$.
 \end{definition}
 
-\begin{definition}[Reachable Locations via Heap Walks]\label{def:reach-loc-hwalks}
+\begin{definition}[Reachable Locations via Heaplet Walks]\label{def:reach-loc-hwalks}
     The reachable locations from $\vw \xto\tau \anyLF\mwlA$ w.r.t. a worldlet heap $\mvarM : \heapletF(\mwlA)$
     is a $\vw^\reach \xto{\tau^\ureach} \anyLF\mwlA$ that satisfies
     \begin{enumerate}[(i)]
@@ -330,20 +374,20 @@ For brevity, we avoid defining this directly but the intuition should be clear.
     Direction $\To$) 
     Let $\vl' : \vC \in \vw^\reach$.
     If $\tau^\ureach(\vl') \in \img\tau$ we are done as then $\vl'$ is reachable from itself. 
-    If $\tau^\ureach(\vl') \not\in \img\tau$, we enumerate all heap walks $\vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \tau^\ureach(\vl') : \vC$ of at most $\card{\vw^\reach}$ length, 
+    If $\tau^\ureach(\vl') \not\in \img\tau$, we enumerate all heaplet walks $\vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \tau^\ureach(\vl') : \vC$ of at most $\card{\vw^\reach}$ length, 
     that further satisfy $\All\vi \mwlA(\vl_\vi) \in \img{\tau^\ureach}$.
-    There must exist at least one such heap walk as then $\vw^\reach \setDiff \{\vl'\}$ would be the least world.
-    If any of these heap walks has $\mwlA(\vl_0) \in \img\tau$ we are done.  
-    Otherwise collect all $\vl_\vi$ in all the enumerated heap walks and remove them from $\vw^\reach$, call this $\hat\vw^\reach$.
+    There must exist at least one such heaplet walk as then $\vw^\reach \setDiff \{\vl'\}$ would be the least world.
+    If any of these heaplet walks has $\mwlA(\vl_0) \in \img\tau$ we are done.  
+    Otherwise collect all $\vl_\vi$ in all the enumerated heaplet walks and remove them from $\vw^\reach$, call this $\hat\vw^\reach$.
     We show that $\hat\vw^\reach$ would be the least world which would be a contradiction.
     Take a $\vl'' \in \hat\vw^\reach \pltimes{\anyLF\mwlA} \concLF\mwlA$, and consider the locations in $\vd_{\vl''}$.
-    If $\vd_{\vl''}$ contains a location $\vl'''$ which is not in $\hat\vw^\reach$ it would mean that $\vl'''$ is part of a heap walk generated above. 
-    Since the heap walks do not contain duplicates it must be less than $\card{\vw^\reach}$ and thus we can extend that heap walk with $\vl'$.
+    If $\vd_{\vl''}$ contains a location $\vl'''$ which is not in $\hat\vw^\reach$ it would mean that $\vl'''$ is part of a heaplet walk generated above. 
+    Since the heaplet walks do not contain duplicates it must be less than $\card{\vw^\reach}$ and thus we can extend that heaplet walk with $\vl'$.
     So that would be a contradiction that $\vl' \in \hat\vw^\reach$.
-    And so $\hat\vw^\reach$ is the least world which is itself a contradiction and so there must exist at least one heap walk with $\concLF\mwlA(\vl_0) \in \img\tau$.
+    And so $\hat\vw^\reach$ is the least world which is itself a contradiction and so there must exist at least one heaplet walk with $\concLF\mwlA(\vl_0) \in \img\tau$.
 
     Direction $\From$) We have that $\vl' : \vC$ is reachable from some $\tau(\vl)$. If $\vl = \vl'$ we are done.
-    Otherwise we have a heap walk $\vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \vl' : \vC$ with $\concLF\mwlA(\vl_0) \in \img\tau$.
+    Otherwise we have a heaplet walk $\vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \vl' : \vC$ with $\concLF\mwlA(\vl_0) \in \img\tau$.
     Proceed by induction on $\vn$. If $\vn = 0$, then $\concLF\mwlA(\vl_0) \in \img\tau$, and so it is also in $\img{\tau^\ureach}$.
     If $\vl_\vn \in \vw^\reach$ and $\vl_{\vn+1} \in \vd_{\vl_\vn}$, then $\vl_{\vn + 1}$ must also be in $\vw^\reach$ by the  
     fact that $\vd_{\vl_\vn}$ factors through $\vw^\reach$.
@@ -352,7 +396,7 @@ For brevity, we avoid defining this directly but the intuition should be clear.
     \cref{def:reach-loc-hwalks} $\implies$ \cref{def:reach-loc}) 
     Consider a $\vl : \vC \in \vw^\reach \pltimes{\anyLF\mwlA} \concLF\mwlA$, and $\vd_\vl \in \sem{\phi(\vC)}\anyLF\mwlA$.
     Since $\vl$ is in $\vw^\reach$, $\vl$ is reachable from a $\tau(\vl''')$ by assumption, and any location in $\vd_\vl$ will also be reachable 
-    by extending the heap walk with that new location.
+    by extending the heaplet walk with that new location.
     As a result, by the bi-implication, the new location will also be in $\vw^\reach$.
 \end{proof}
 
@@ -588,7 +632,7 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
 
              Consider $\vl' : \vC \in \anyLF{\mwlA_2}$, which by connectedness gives us a $\vl : \vC \in \anyLF{\mwlA_\me}$ s.t. $\anyLF{\uncon\me}(\vl) = \vl'$.
              If $\vl$ is in the image of $\anyLF{\con\me}$ we are done.
-             Otherwise by \cref{lem:reach-loc-prop-equiv} we have a heap walk $\vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \vl : \vC$
+             Otherwise by \cref{lem:reach-loc-prop-equiv} we have a heaplet walk $\vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \vl : \vC$
              along $\mvarM_{\mwlA_\me}$ where $\concLF{\mwlA_\me}(\vl_0) \in \img{\anyLF{\con\me}}$.
 
              We proceed by induction on the length of the sequence to show that 
@@ -679,6 +723,35 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
 \end{lemma}
 \begin{proof}
     By \cref{lem:con-fact-is-vpres}, $\uncon\me$ is variable preserving which by \cref{lem:vpres-dcon-equiv} means it disconnected.
+\end{proof}
+
+\begin{definition}[Walks via Morphisms]\label{def:walks}
+    Let $\me : \mwlA \to \mwlA'$ be a morphism in $\wlinstC$.
+    A finite sequence $\vec\vl \in \klstar{(\concLF{\mwlA'} \ominus \concLF\me)} \times \anyLF{\mwlA'}$ is a $\me\walk$
+    if it is a sequence $\vec\vl = \vl_1 : \vC_1, \hdots, \vl_\vn : \vC_\vn$ with $\vn \geq 2$ s.t.
+    \begin{enumerate}[(i)]
+        \item there exists a $\vl_1' : \vC_1 \in \varLF\mwlA$, such that $\varLF\me(\vl_1') = \concLF{\mwlA'}(\vl_1)$
+        \item $\vl_1, \hdots, \vl_\vn$ is a heaplet walk along 
+                $\mvarM_\me \in \heapletF(\concLF{\mwlA'} \ominus \concLF\me \xto{\compl{\concLF\me}} \concLF{\mwlA'} \xto{\concLF{\mwlA'}} \anyLF{\mwlA'})$
+    \end{enumerate}
+\end{definition}
+    
+\begin{lemma}\label{lem:pres-walk}
+    Given $\mwlA_1 \xto{\me_1} \mwlA_2 \xto{\me_2} \mwlA_3$, we have that 
+    \[ \vec{\vl'},\vl \isWalk{\me_1} \iff \concLF{\me_2}(\vec{\vl'}),\anyLF{\me_2}(\vl) \isWalk{(\me_2 \comp \me_1)} \]
+\end{lemma}
+\begin{proof}
+    Consider sequences $\vl_1 : \vC_1, \hdots, \vl_\vn : \vC_\vn$ via $\me_1$
+    and $\concLF{\me_2}(\vl_1), \hdots, \anyLF{\me_2}(\vl_\vn)$ via $(\me_2 \comp \me_1)$, and \cref{def:walks}. 
+    Property (i) is satisfied for ($\to$) by 
+    \[ \varLF{\me_2 \comp \me_1}(\vl_1') = \anyLF{\me_2}(\varLF{\me_1}(\vl_1')) = \anyLF{\me_2}(\concLF{\mwlA_2}(\vl_1)) = \concLF{\mwlA_3}(\concLF{\me_2}(\vl_1)) \]
+    and for $(\from)$, $\varLF{\me_1}(\vl_1') = \concLF{\mwlA_2}(\vl_1)$ follows by $\anyLF{\me_2}$ being mono.
+    For (ii), we have that
+    $\proj_{\concLF{\me_2}(\vl_\vi)} \mvarM_{\me_2 \comp \me_1} = \sem{\ctype\vC}(\anyLF{\me_2})(\proj_{\vl_\vi} \mvarM_{\me_1})$ and
+    $\concLF{\mwlA_3}(\concLF{\me_2}(\vl_{\vi+1}) = \anyLF{\me_2}(\concLF{\mwlA_2}(\vl_{\vi+1}))$.
+    Since $\isIn$ is preserved and reflected under renaming $\anyLF{\me_2}$, we have
+    \[ \concLF{\mwlA_2}(\vl_{\vi+1}) \isIn \proj_{\vl_\vi} \mvarM_{\me_1} \iff \concLF{\mwlA_3}(\concLF{\me_2}(\vl_{\vi+1})) \isIn \proj_{\concLF{\me_2}(\vl_\vi)} \mvarM_{\me_2 \comp \me_1} \]
+    For (iii), use a corresponding proof as for (ii).
 \end{proof}
 
 \subsubsection{Factorisation System}\label{sec:fact-wlinstC}
@@ -1200,6 +1273,248 @@ We call these special unifiers \emph{general unifiers}.
     It will then equip every representative cospan with data given by \cref{lem:gen-cospan-data} for every side which by \cref{lem:general-unifier-data} tells us that it should be the only data that we have to consider. 
     All that is left to check for it to be a general unifier is that it forms a commuting square in $\wlinstC$.
     If the algorithm finds no such commuting generated cospans then it must be that the span does not unify.
+\end{proof}
+
+\begin{lemma}\label{lem:fg-cell-prop}
+    Consider $\vd_\vi : \sem{\ctype\vC}(\vw_\vi)$, $\vl_\vi : \vC \in \vw_\vi$, $\sigma_\vi : \vw_\vi \injto \vw$ for $\vi \in \{ 1,2\}$ and $\ctype\vC$ being a full ground type.
+    Assume $\sem{\ctype\vC}(\sigma_1)(\vd_1) = \sem{\ctype\vC}(\sigma_2)(\vd_2)$, $\sigma_1(\vl_1) = \sigma_2(\vl_2)$ and $\vl_\vi \isIn \vd_\vi$.
+    Then for any $\hat\sigma_\vi : \vw_\vi \injto \hat\vw$ s.t. $\sem{\ctype\vC}(\hat\sigma_1)(\vd_1) = \sem{\ctype\vC}(\hat\sigma_2)(\vd_2)$
+    we have $\hat\sigma_1(\vl_1) = \hat\sigma_2(\vl_2)$.
+\end{lemma}
+\begin{proof}
+    Recall that full ground types are isomorphic to finite sums of representables and so
+    by unpacking all the assumptions we have that
+    there exists a finite set $\vX$ with $\vx \in \vX$ and injections $\sigma_\vi'$, 
+    such that $\vd_\vi \iso \inj_{\vx \in \vX}\sigma_\vi'$ and exist $\vl_\vi'$ s.t. $\sigma_\vi'(\vl_\vi') = \vl_\vi$.
+    By $\sigma_1(\vl_1) = \sigma_2(\vl_2)$ we have $\vl_1' = \vl_2'$.
+    And so:
+    \[ \hat\sigma_1(\vl_1) = \hat\sigma_1(\sigma_1'(\vl_1')) = \hat\sigma_2(\sigma_2'(\vl_2')) =  \hat\sigma_2(\vl_2) \]
+\end{proof}
+
+We introduce the notion of forced locations that represent locations that we are forced to conflate in order for the square to commute. 
+\begin{definition}[Forced Locations]
+In a square
+\begin{tikzcd}[sep=small,baseline=(bl)]
+    |[alias=bl]|{\mwlA} \ar[d, "\me_1"'] \ar[r, "\me_2"] \ar[dr, "\me"]
+        & {\mwlA_1} \ar[d, "\me_1'"]
+    \\
+    {\mwlA_2} \ar[r, "\me_2'"']
+        & {\hat\mwlA}
+\end{tikzcd}
+locations $\vl_1 \in \anyLF{\mwlA_1}$ and $\vl_2 \in \anyLF{\mwlA_2}$ that satisfy $\anyLF{\me_1'}(\vl_1) = \anyLF{\me_2'}(\vl_2)$ are said to be \emph{forced} if either
+    \begin{itemize}
+        \item $\anyLF{\me_1'}(\vl_1) \in \img{\anyLF\me}$ \emph{or}
+        \item there exists a $\me\walk$ $\vec\vl, \anyLF{\me_1'}(\vl_1)$ that is in both $\me_1$ and $\me_2$:
+            \[ \All{\vl' \in \vec\vl} \vl' \in \img{\concLF{\me_1'}} \setInt \img{\concLF{\me_2'}} \]
+    \end{itemize}
+    We call a location $\vl : \vC \in \anyLF{\hat\mwlA}$ forced if there exist forced locations $\vl_1,\vl_2$ with $\anyLF{\me_1'}(\vl_1) = \vl = \anyLF{\me_2'}(\vl_2)$.
+\end{definition}
+
+\begin{corollary}
+    Forced locations are reachable (\cref{def:reach-loc}) \ie it is part of the connected component of the morphism.
+\end{corollary}
+    
+\begin{example}\phantom\nl
+\begin{center}
+\renewcommand\ndsize{16}
+    \begin{tikzcd}[remember picture,sep=small]
+            & {\varL{\vl_1: \sortNat}} \ar[dl] \ar[dr]
+\\ 
+        |[alias=ll]|{\anyL{\vl_1}{\vl_2}} \ar[dr] 
+                && |[alias=lr]|{\concL{\vl_1,\vl_2}} \ar[dl] 
+\\
+            & {\concL{\vl_1, \vl_2: \sortNat}}
+    \end{tikzcd}
+    \hspace{25pt}
+    \begin{tikzcd}[remember picture,sep=small]
+            & {\varL{\vl_1, \vl_2 : \sortNat}} \ar[dl] \ar[dr]
+\\ 
+        |[alias=rl]|{\anyL{\vl_1,\vl_3}{\vl_2}} \ar[dr] 
+                && |[alias=rr]|{\anyL{\vl_2,\vl_3}{\vl_1}} \ar[dl] 
+\\
+            & {\concL{\vl_1, \vl_2, \vl_3 : \sortNat}}
+    \end{tikzcd}
+
+    \begin{tikzpicture}[overlay, remember picture] 
+        % left up 
+        \node[ccell=$\vl_1$] (ll1) [above=20pt of ll, xshift=15pt] {};
+        \node[vcell=$\vl_2$] (ll2) [below=0pt of ll1] {};
+        \draw[ptr] (ll1.center) to ++\east to ++\south to (ll2.east);
+    
+        % right up 
+        \node[ccell=$\vl_1$] (lr1) [above=20pt of lr, xshift=-15pt] {};
+        \node[ccell=$\vl_2$] (lr2) [below=0pt of lr1] {\tiny $\InjL\Unit$};
+        \draw[ptr] (lr1.center) to ++\east to ++\south to (lr2.east);
+
+        % left down 
+        \node[ccell=$\vl_2$] (ll2) [below=7.5pt of ll, xshift=15pt] {\tiny $\InjL\Unit$};
+    \end{tikzpicture}
+    \begin{tikzpicture}[overlay, remember picture] 
+        % left up 
+        \node[ccell=$\vl_1$] (rl1) [above=25pt of rl, xshift=15pt] {};
+        \node[ccell=$\vl_3$] (rl3) [below=0pt of rl1] {\tiny $\InjL\Unit$};
+        \node[vcell=$\vl_2$] (rl2) [below=0pt of rl3] {};
+        \draw[ptr] (rl1.center) to ++\east to ++\south to (rl3.east);
+    
+        % right up 
+        \node[vcell=$\vl_1$] (rr1) [above=25pt of rr, xshift=-15pt] {};
+        \node[ccell=$\vl_3$] (rr3) [below=0pt of rr1] {\tiny $\InjL\Unit$};
+        \node[ccell=$\vl_2$] (rr2) [below=0pt of rr3] {};
+        \draw[ptr] (rr2.center) to ++\east to ++\north to (rr3.east);
+
+        % left down 
+        \node[ecell=$\vl_1$] (rl1) [below=7.5pt of rl, xshift=15pt] {};
+        \node[ecell=$\vl_3$] (rl3) [below=0pt of rl1] {};
+        \node[ccell=$\vl_2$] (rl2) [below=0pt of rl3] {};
+        \draw[ptr] (rl2.center) to ++\east to ++\north to (rl3.east);
+    
+        % right down 
+        \node[ccell=$\vl_1$] (rr1) [below=7.5pt of rr, xshift=-15pt] {};
+        \node[ecell=$\vl_3$] (rr3) [below=0pt of rr1] {};
+        \node[ecell=$\vl_2$] (rr2) [below=0pt of rr3] {};
+        \draw[ptr] (rr1.center) to ++\east to ++\south to (rr3.east);
+    \end{tikzpicture}
+\end{center}
+\renewcommand\ndsize{15}
+Location $\vl_2$ on the left diagram is forced since $\vl_1, \vl_2$ is a walk in both morphisms.
+Location $\vl_3$ on the right is \emph{not} forced because in
+    \begin{tikzpicture}[baseline={(l1.base)}]
+        \node[ccell=$\vl_1$] (l1) [] {};
+        \node[ccell=$\vl_3$] (l3) [below=0pt of l1] {\tiny $\InjL\Unit$};
+        \node[ccell=$\vl_2$] (l2) [below=0pt of l3] {};
+        \draw[ptr] (l1.center) to ++\east to ++\south to (l3.east);
+        \draw[ptr] (l2.center) to ++\east to ++\north to (l3.east);
+    \end{tikzpicture}
+    there exists no shared walk between
+    \begin{tikzpicture}[baseline={(rl1.base)}]
+        \node[ccell=$\vl_1$] (rl1) [above=25pt of rl, xshift=15pt] {};
+        \node[ccell=$\vl_3$] (rl3) [below=0pt of rl1] {\tiny $\InjL\Unit$};
+        \node[vcell=$\vl_2$] (rl2) [below=0pt of rl3] {};
+        \draw[ptr] (rl1.center) to ++\east to ++\south to (rl3.east);
+    \end{tikzpicture}
+    and 
+    \begin{tikzpicture}[baseline={(rr1.base)}]
+        \node[vcell=$\vl_1$] (rr1) [above=25pt of rr, xshift=-15pt] {};
+        \node[ccell=$\vl_3$] (rr3) [below=0pt of rr1] {\tiny $\InjL\Unit$};
+        \node[ccell=$\vl_2$] (rr2) [below=0pt of rr3] {};
+        \draw[ptr] (rr2.center) to ++\east to ++\north to (rr3.east);
+    \end{tikzpicture}
+\end{example}
+
+\begin{lemma}\label{lem:forced-loc-exist}
+Consider a square
+\begin{tikzcd}[sep=small]
+    {\mwlA} \ar[d, two heads, "\me_2"'] \ar[r, two heads,"\me_1" xshift=-1pt] \ar[dr, "\me" yshift=-1pt]
+        & {\mwlA_1} \ar[d, "\me_1'" xshift=1pt]
+    \\
+    {\mwlA_2} \ar[r, "\me_2'"']
+        & {\hat\mwlA}
+\end{tikzcd}
+and $\anyLF{\me_1'}(\vl_1) = \anyLF{\me_2'}(\vl_2)$.
+If $\vl_1,\vl_2$ are \emph{not} forced, then there exists a location variable $\vl_2' \in \varLF{\mwlA_2}$ that is
+instantiated by $\me_2'$ and $\varLF{\me_2'}(\vl_2')$ is forced.
+\end{lemma}
+\begin{proof}
+    Since $\me_1$ is connected, we have that $\vl_1$ is a reachable location in $\me_1$.
+    Therefore, either $\vl_1 \in \img{\anyLF{\me_1}}$ which means that $\varLF{\me_1'}(\vl_1)$ is forced from the square commuting which is a contradiction,
+    or there exists a $(\me_1)\walk$ $\hat\vl_1 : \vC_1, \hdots, \hat\vl_\vn : \vC_\vn,\vl_1$ with $\vn \geq 1$.
+    By \cref{lem:pres-walk}, $\concLF{\me_1'}(\hat\vl_1), \hdots, \concLF{\me_1'}(\hat\vl_\vn), \anyLF{\me_1'}(\vl_1)$ is a $\me\walk$.
+
+    Consider the smallest $\vi \leq \vn$ s.t. there does not exist a $\hat\vl_\vi' \in \concLF{\mwlA_2}$ s.t. 
+    $\concLF{\me_2'}(\hat\vl_\vi') = \concLF{\me_1'}(\hat\vl_\vi)$.
+    Such $\hat\vl_\vi'$ must exist otherwise by \cref{lem:pres-walk} there would be a corresponding $(\me_2)\walk$ and therefore a contradiction that $\anyLF{\me_1'}(\vl_1)$ is not forced. 
+
+    If $\vi = 1$, then there exists a variable in $\varLF\mwlA$ that is instantiated by $\me_1$ but not by $\me_2$
+    and therefore take that variable in $\mwlA_2$ to be that instantiation that is forced.
+    Otherwise for the case $1 < \vi \leq \vn$, we have that $\concLF{\hat\mwlA}\concLF{\me_1'}(\hat\vl_\vi) \in \img{\anyLF{\me_2}}$ 
+    from $\concLF{\mwlA_1}(\hat\vl_\vi) \isIn \proj_{\hat\vl_{\vi-1}}\mvarM_{\me_1}$ 
+    and $\sem{\ctype\vC}\anyLF{\me_1'}(\proj_{\hat\vl_{\vi-1}}\mvarM_{\me_1}) = \sem{\ctype\vC}\anyLF{\me_2'}(\proj_{\hat\vl'_{\vi-1}}\mvarM_{\me_2})$.
+    Location $\hat\vl_\vi$ is also a variable in $\mwlA_2$ since there does not exists a $\hat\vl_\vi' \in \concLF{\mwlA_2}$.
+    Therefore, this location variable is instantiated by $\me_2'$ and it is forced by the shared walk $\concLF{\me_1'}(\hat\vl_1), \hdots, \concLF{\me_1'}(\hat\vl_\vi)$.
+\end{proof}
+
+\begin{corollary}\label{lem:forced-loc-exist-gu}
+Consider a general unifier square
+\begin{tikzcd}[sep=small]
+    {\mwlA} \ar[d, two heads, "\me_2"'] \ar[r, two heads,"\me_1" xshift=-1pt]
+        & {\mwlA_1} \ar[d, two heads, "\me_1'" xshift=1pt]
+    \\
+    {\mwlA_2} \ar[r, two heads, "\me_2'"']
+        & {\hat\mwlA}
+\end{tikzcd}
+and a location variable $\vl : \vC \in \varLF{\mwlA_2}$ is instantiated by $\me_2'$. 
+Then either $\varLF{\me_2'}(\vl)$ is forced or there exists another location variable $\vl' : \vC' \in \varLF{\mwlA_2}$ that is instantiated and $\varLF{\me_2'}(\vl')$ is forced.
+\end{corollary}
+\begin{proof}
+    Since it is a general unifier square, we have that $\concLF{\me_1'},\concLF{\me_2'}$ are jointly surjective, and therefore there must exist a location $\hat\vl : \vC \in \concLF{\mwlA_1}$ such that $\concLF{\hat\mwlA}\concLF{\me_1'}(\hat\vl) = \varLF{\me_2'}(\vl)$.
+    Then either $\varLF{\me_2'}(\vl)$ is forced or by \cref{lem:forced-loc-exist}, we have another forced instantiation of a location variable in $\varLF{\mwlA_2}$.
+\end{proof}
+
+\begin{lemma}\label{lem:forced-loc-up}
+Consider a square
+\begin{tikzcd}[sep=small]
+    {\mwlA} \ar[d, "\me_2"'] \ar[r, "\me_1" xshift=-1pt]
+        & {\mwlA_1} \ar[d, "\me_1'" xshift=1pt]
+    \\
+    {\mwlA_2} \ar[r, "\me_2'"']
+        & {\mwlA'}
+\end{tikzcd}
+and locations $\vl_1 \in \anyLF{\mwlA_1}$, $\vl_2 \in \anyLF{\mwlA_2}$ that satisfy $\anyLF{\me_1'}(\vl_1) = \anyLF{\me_2'}(\vl_2)$ and are forced.
+Then in any other square of the form
+\begin{tikzcd}[sep=small]
+    {\mwlA} \ar[d, "\me_2"'] \ar[r, "\me_1" xshift=-1pt]
+        & {\mwlA_1} \ar[d, "\me_1''" xshift=1pt]
+    \\
+    {\mwlA_2} \ar[r, "\me_2''"' yshift=-1pt]
+        & {\mwlA''}
+\end{tikzcd}
+we have that $\anyLF{\me_1''}(\vl_1) = \anyLF{\me_2''}(\vl_2)$ and $\vl_1,\vl_2$ are again forced w.r.t. $\me_1'',\me_2''$.
+\end{lemma}
+\begin{proof}
+    Since locations $\vl_1,\vl_2$ are forced w.r.t. $\me_1',\me_2'$ we have that either:
+
+    $\anyLF{\me_1'}(\vl_1) \in \img{\anyLF{\me_1' \comp \me_1}}$)
+        Then there exists $\vl \in \anyLF\mwlA$ s.t. $\anyLF{\me_1}(\vl) = \vl_1$ and $\anyLF{\me_2}(\vl) = \vl_2$.
+        Since the $\me_1'',\me_2''$ square must commute, then 
+        \[ \anyLF{\me_1''}(\vl_1) = \anyLF{\me_1''}(\anyLF{\me_1}(\vl)) = \anyLF{\me_2''}(\anyLF{\me_2}(\vl)) = \anyLF{\me_2''}(\vl_2) \]
+        and therefore $\vl_1,\vl_2$ are forced w.r.t. $\me_1'',\me_2''$.
+
+    Exists a shared $(\me_1' \comp \me_1)\walk$ that leads to $\anyLF{\me_1'}(\vl_1)$)
+    We show that this $(\me_1' \comp \me_1)\walk$ induces an identical walk in $(\me_1'' \comp \me_1)$ that is shared among $\me_1,\me_2$.
+    So let the $(\me_1' \comp \me_1)\walk$ be $\vec\vl,\anyLF{\me_1'}(\vl_1)$ such that
+    $\vec{\inv^{\concLF{\me_1'}}(\vl)},\vl_1$ is a $\me_1\walk$ and $\vec{\inv^{\concLF{\me_2'}}(\vl)},\vl_2$ is a $\me_2\walk$.
+    By \cref{lem:pres-walk}, we have a $(\me_1'' \comp \me_1)\walk$ $\vec{\concLF{\me_1''}(\inv^{\concLF{\me_1'}}(\vl))},\anyLF{\me_1''}(\vl_1)$
+    and a $(\me_2'' \comp \me_2)\walk$ $\vec{\concLF{\me_2''}(\inv^{\concLF{\me_2'}}(\vl))},\anyLF{\me_2''}(\vl_2)$.
+    It is enough to show that these two walks are equal.
+
+    Let $\vec\vl = \hat\vl_1 : \vC_1, \hdots, \hat\vl_\vn : \vC_\vn$ where $\vn \geq 1$.
+    We show by induction that every $1 \leq \vi \leq \vn$ satisfies: 
+    \[ \concLF{\me_1''}(\inv^{\concLF{\me_1'}}(\hat\vl_\vi)) = \concLF{\me_2''}(\inv^{\concLF{\me_2'}}(\hat\vl_\vi)) \]
+
+    For $\vi = 1$, by definition, there exists a $\vl \in \varLF\mwlA$, s.t. $\varLF{\me_1' \comp \me_1}(\vl) = \concLF{\mwlA'}(\hat\vl_1) = \varLF{\me_2' \comp \me_2}(\vl)$.
+    Therefore, 
+    \begin{align*}
+        \concLF{\mwlA''}\concLF{\me_1''}(\inv^{\concLF{\me_1'}}(\hat\vl_1)) 
+                                                            &= \anyLF{\me_1''}\concLF{\mwlA_1}(\inv^{\concLF{\me_1'}}(\hat\vl_1))  \\
+                                                            &= \anyLF{\me_1''}\varLF{\me_1}(\vl)  \\
+                                                            &= \varLF{\me_1'' \comp \me_1}(\vl) \\
+                                                            &= \varLF{\me_2'' \comp \me_2}(\vl) \\
+                                                            &= \anyLF{\me_1''}\varLF{\me_2}(\vl)  \\
+                                                            &= \concLF{\mwlA''}\concLF{\me_2''}(\inv^{\concLF{\me_2'}}(\hat\vl_1)) 
+    \end{align*} 
+    and so $\concLF{\me_1''}(\inv^{\concLF{\me_1'}}(\hat\vl_1)) = \concLF{\mwlA''}\concLF{\me_2''}(\inv^{\concLF{\me_2'}}(\hat\vl_1))$. 
+
+    For the inductive step, the IH gives us
+    $\concLF{\me_1''}(\inv^{\concLF{\me_1'}}(\hat\vl_{\vi-1})) = \concLF{\me_2''}(\inv^{\concLF{\me_2'}}(\hat\vl_{\vi-1}))$
+    and so
+    \begin{align*}
+        \sem{\ctype\vC}\anyLF{\me_1''}(\proj_{\inv^{\concLF{\me_1'}}(\hat\vl_{\vi-1})} \mvarM_{\me_1}) 
+            &= \proj_{\concLF{\me_1''}(\inv^{\concLF{\me_1'}}(\hat\vl_{\vi-1}))} \mvarM_{\me_1'' \comp \me_1} \\
+            &= \proj_{\concLF{\me_2''}(\inv^{\concLF{\me_2'}}(\hat\vl_{\vi-1}))} \mvarM_{\me_2'' \comp \me_2} \\ 
+            &= \sem{\ctype\vC}\anyLF{\me_2''}(\proj_{\inv^{\concLF{\me_2'}}(\hat\vl_{\vi-1})} \mvarM_{\me_2})
+    \end{align*}
+
+    By \cref{lem:fg-cell-prop}, this is gives us that $\anyLF{\me_1''}\concLF{\mwlA_1}\inv^{\concLF{\me_1'}}(\hat\vl_\vi) = \anyLF{\me_2''}\concLF{\mwlA_2}(\inv^{\concLF{\me_2'}}(\hat\vl_\vi))$ and the goal follows by injectivity.
 \end{proof}
 
 \paragraph{Unification and Local Independence Structure}\nl

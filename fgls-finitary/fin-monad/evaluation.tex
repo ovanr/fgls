@@ -206,7 +206,7 @@ A resultlet over $\pair\mwlA{\vX\anyLF\dash \times \heapletF}$ then consists of
 \end{remark}
 
 We define actions of $\typeRes\relax$ on morphisms in $\funC\wlinstC\setC$ and $\wlinstC$ but we stress that some of these actions are not functorial.
-In \cref{sec:tinstC-hiding-monad} we quotient $\typeRes\relax$ to form a functor out of it.
+In \cref{sec:wlinstC-hiding-monad} we quotient $\typeRes\relax$ to form a functor out of it.
 
 \begin{definition}[Action on morphisms in $\funC\wlinstC\setC$]
     For a natural transformation $\alpha : \vA \to \vB$, and every $\mwlA \in \objC\worldletC$
@@ -280,6 +280,97 @@ We call this action \emph{hiding} as it forgets some of the public locations.
     We can apply the contravariant action $\rho'$ to get the resultlet $\inj_{\varL{\vl_3} \to \anyL{\vl_1,\vl_2}{\vl_3}} \va$.
 \end{example}
 
+\paragraph{Reasoning about Resultlets}
+
+We define a suitable notion of isomorphism and equivalence for resultlets. 
+Isomorphism identifies them up to reordering and equivalence of resultlets identifies them up to reordering \emph{and} observable allocations.
+Equivalence of resultlets is a direct generalisation of the quotient employed by the hiding monad extended to resultlets.
+
+\begin{definition}[Isomorphism of Resultlets]
+    Two resultlets are said to be iso 
+        $\inj_{\mwlA \xato{\rho_1} \mwlA_1} \va_1 \iso_\vA \inj_{\mwlA \xato{\rho_2} \mwlA_2} \va_2 : \typeRes(\vA)(\mwlA)$ 
+    if there exists an iso $\me : \mwlA_1 \xto\iso \mwlA_2$ such that $\vA(\me)(\va_1) = \va_2$ and the following diagram commutes:
+    \begin{center}
+    \begin{tikzcd}
+    {\mwlA_1} \ar[rr, "\wlinstU\me"] 
+            && {\mwlA_2}
+    \\ 
+        & {\mwlA} \ar[ul, -malloctip, "\rho_1"] \ar[ur, -alloctip, "\rho_2"']
+    \end{tikzcd}
+    \end{center}
+\end{definition}
+
+\begin{definition}[Equivalence of Resultlets]
+    Two resultlets are said to be equivalent 
+    \[ \inj_{\mwlA \xato{\rho_1} \mwlA_1} \va_1 \approx_\vA \inj_{\mwlA \xato{\rho_2} \mwlA_2} \va_2 : \typeRes(\vA)(\mwlA) \]
+    if there exist allocation morphisms $\me_1', \me_2'$ such that $\vA(\me_1')(\va_1) = \vA(\me_2')(\va_2)$ and the following commutes:
+    \begin{center}
+    \begin{tikzcd}
+        & {\hat\mwlA}
+    \\ 
+    {\mwlA_1} \ar[ur, -alloctip, "\wlinstU\me_1'"] 
+            && {\mwlA_2} \ar[ul, -malloctip, "\wlinstU\me_2'"']
+    \\ 
+        & {\mwlA} \ar[ul, -malloctip, "\rho_1"] \ar[ur, -alloctip, "\rho_2"']
+    \end{tikzcd}
+    \end{center}
+    That $\approx$ is an equivalence relation is a simple exercise.
+\end{definition}
+
+\begin{remark}
+    We often drop the type $\vA$ of resultlets from $\iso_\vA,\approx_\vA$, and use metavariable $\Gamma : \worldC \to \setC$ to represent sums of representables $\yoneda(\vw) : \worldC \to \setC$.
+\end{remark}
+
+\begin{definition}[Representative Resultlets]
+    A resultlet $\inj_{\mwlA \xato{\rho_1} \mwlA_1} \va_1$ is said to be \emph{representative} if  
+    for any other resultlet $\inj_{\mwlA \xato{\rho_2} \mwlA_2} \va_2$ and allocation morphism $\me : \mwlA_2 \ato \mwlA_1$ such that
+    $(\vA)(\me)(\va_2) = \va_1$ and $\wlinstU\me \comp \rho_2 = \rho_1$, we have that $\me$ is iso.
+\end{definition}
+
+\begin{lemma}
+    For resultlets valued over sum of representatives $\Gamma$ and heaplets, $\vr : \typeRes(\Gamma\anyLF\dash \times \heapletF)(\mwlA)$, 
+    there exists a resultlet $\repr\vr$ that is representative and $\vr \approx \repr\vr$.
+\end{lemma}
+
+\begin{figure}[ht]
+\def\isFO{\text{ is FO}}
+\def\isCon{\text{ is connected}}
+\begin{mathpar}
+    \inferrule{}{\vr \iso \vr}
+
+    \inferrule{\vr \approx \vr'}{\vr' \approx \vr}
+    
+    \inferrule{\vr \iso \vr'}{\vr' \iso \vr}
+
+    \inferrule{\vr_1 \approx \vr_2 \and \vr_2 \approx \vr_3}{\vr_1 \approx \vr_3}
+
+    \inferrule{\vr_1 \iso \vr_2 \and \vr_2 \iso \vr_3}{\vr_1 \iso \vr_3}
+
+    \inferrule{\vr \iso \vr'}{\vr' \approx \vr}
+    \\
+    \inferrule{\Gamma\isFO}{\vr \approx_{(\Gamma\anyLF\dash \times \heapletF)} \repr\vr}
+
+    \inferrule{\repr\vr \approx_{(\Gamma\anyLF\dash \times \heapletF)} \repr{\vr'} \and \Gamma\isFO}{\repr\vr \iso_{(\Gamma\anyLF\dash \times\heapletF)} \repr{\vr'}}
+    
+    \inferrule{}{\typeRes(\vA)(\id)(\vr) \iso \vr}
+
+    \inferrule{\vr \approx_\vA \vr'}{\typeRes(\vA)(\me)(\vr) \approx_\vA \typeRes(\vA)(\me)(\vr')}
+
+    \inferrule{\vr \iso_\vA \vr'}{\typeRes(\vA)(\me)(\vr) \iso_\vA \typeRes(\vA)(\me)(\vr')}
+
+    \inferrule{\me\isCon \and \Gamma\isFO}{\typeRes(\Gamma\anyLF\dash \times \heapletF)(\me)(\repr\vr) \iso_\Gamma \repr{\typeRes(\Gamma\anyLF\dash \times \heapletF)(\me)(\vr)}}
+
+    \inferrule{}{\typeRes(\vA)(\me' \comp \me)(\vr) \iso \typeRes(\vA)(\me')(\typeRes(\vA)(\me)(\vr)}
+
+    \inferrule{\Gamma\isFO \and \typeRes(\Gamma\anyLF\dash \times \heapletF)(\me)(\vr) \iso \typeRes(\Gamma\anyLF\dash \times \heapletF)(\me)(\vr')}{\vr \iso \vr'}
+\end{mathpar}
+\caption{Rules for reasoning about resultlets}
+\label{fig:reason-resultlets}
+\end{figure}
+
+\Cref{fig:reason-resultlets} gives some inference rules for reasoning about equivalence and isomorphism of resultlets.
+We leave it as an exercise to the reader for now to show that these rules hold.
+
 \paragraph{Monad Structure on Resultlets}
 
 We equip resultlets with unit and multiplication structure.
@@ -300,74 +391,25 @@ We equip resultlets with unit and multiplication structure.
     \end{align*}
 \end{definition}
 
-\subsubsection{Hiding Monad on Heaplets}
-\label{sec:tinstC-hiding-monad}
+\subsubsection{Hiding Monad on Wordlets}
+\label{sec:wlinstC-hiding-monad}
 
 \begin{definition}[Hiding Monad on Heaplets]
 We generalise the hiding monad $\hideMon$ from \cite{kammar2017monad} to heaplets by appropriately quotienting the type of resultlets 
 \[\begin{array}{r@{\spac}l@{\spac}l}
     \wlhideMon              & : \funC\wlinstC\setC \to \funC\wlinstC\setC \\
-    (\wlhideMon\vA)(\mwlA) & = \Colimit{(\resF\vA_\mwlA)} \ni \eqclass{\mwlA \xato{\rho'} \mwlA'} \va
+    (\wlhideMon\vA)(\mwlA) & = \Colimit{(\resF\vA_\mwlA)} = \quotient{\typeRes\vA\mwlA}{\approx_\vA}
 \end{array}\]
 which satisfies the natural (monad) isomorphism for every $\vA : \wlinstC \to \setC$
-\[ (\wlhideMon\vA) \comp \inclITI\dash \hmonIso \hideMon(\vA \comp \inclITI\dash) \;:\; \instC \to \setC \]
+\[ \hideMon(\vA \comp \concL\dash) \hmonIso (\wlhideMon\vA) \comp \concL\dash \;:\; \instC \to \setC \]
 
 We inject resultlets into the monad using the colimit injections $\inj^{\resF\vA_\mwlA}_{\rho'} : \resF\vA_\mwlA\rho' \to \wlhideMon\vA\mwlA$
 \begin{align*}
     \quot^\vA_\mwlA & : \typeRes\vA\mwlA \to \wlhideMon\vA\mwlA \\
     \inj_{\rho'}\va & \mapsto \inj^{\resF\vA_\mwlA}_{\rho'}(\va)
 \end{align*}
+Write $\quot^\vA_\vw : \typeRes\vA{\concL\vw} \to \hideMon\vA\vw$ for the composite $(\inv^{\hmonIso} \comp \quot_{\concL\vw})$.
 \end{definition}
-
-\begin{lemma}[Quotienting in the Hiding Monad on Heaplets]\label{lem:thmon-quotient}
-    For $\inj_{\mwlA \xato{\rho_1} \mwlA_1} \va_1$, and $\inj_{\mwlA \xato{\rho_2} \mwlA_2} \va_2$, 
-    we have that $\eqclass{\rho_1}\va_1 = \eqclass{\rho_2}\va_2 \in \wlhideMon\vA\mwlA$ iff there exist 
-    \begin{tikzcd}
-        & {\mwlA} 
-            \ar[dl, -malloctip, "\rho_1"'] \ar[dr, -alloctip, "\rho_2"]
-    \\ 
-    {\mwlA_1} 
-        \ar[dr, -alloctip, "\exists \wlinstU\me_1'"'] 
-            && {\mwlA_2} 
-                \ar[dl, -malloctip, "\exists \wlinstU\me_2'"]
-    \\ 
-        & {\hat\mwlA}
-    \end{tikzcd}
-    s.t. $\vA(\me_1')(\va_1) = \vA(\me_2')(\va_2)$.
-\end{lemma}
-\begin{proof}
-    This is a direct generalisation of the proof in \cref{lem:hmon-quotient}. 
-    We first show that the RHS relation is an equivalence. 
-    Reflexivity and symmetry is immediate.
-    For transitivity, we have
-    \begin{center}
-        \begin{tikzcd}
-                && {\mwlA_{12} \liplus{\mwlA_2} \mwlA_{23}}
-        \\
-            & {\mwlA_{12}} 
-                \ar[ur, -alloctip, "\ext^{\wlinstU\me_{22}}\me_{23}"]
-                    && {\mwlA_{23}}
-                        \ar[lu, -malloctip, "\ext^{\wlinstU\me_{23}}\me_{22}"']
-        \\
-        {\mwlA_1}
-            \ar[ur, -malloctip, "\wlinstU\me_1"]
-                && {\mwlA_2}
-                        \ar[ul, -malloctip, "\wlinstU\me_{22}"] \ar[ur, -alloctip, "\wlinstU\me_{23}"']
-                        && {\mwlA_3}
-                            \ar[ul, -malloctip, "\wlinstU\me_3"']
-        \\\\
-                && {\mwlA}
-                    \ar[uull, -malloctip, "\rho_1"] \ar[uu, -alloctip, "\rho_2"] \ar[uurr, -alloctip, "\rho_3"']
-        \end{tikzcd}
-    \end{center}
-    Notice that the top square commutes by \cref{lem:ligu-rmono-exist}
-    which implies that $\inj_{\rho_1}(\va_1) \sim \inj_{\rho_3}(\va_3)$.
-
-    To prove that the generated relation by the colimit is exactly $\sim$, one shows direction $\to$ by inducting on the list of related elements,
-    and for $\from$, notice that if $\inj_{\rho_1}(\va_1) \sim \inj_{\rho_2}(\va_2)$, then
-    \[ \inj_{\rho_1}\va_1 \leq \inj_{\instU\me_1 \comp \rho_1}\vA(\me_1)(\va_1) \ge \inj_{\rho_2}\va_2 \]
-
-\end{proof}
 
 \begin{lemma}
     $\wlhideMon$ together with the covariant actions on morphisms, unit and multiplication from $\typeRes\relax$ form a monad.
@@ -375,8 +417,7 @@ We inject resultlets into the monad using the colimit injections $\inj^{\resF\vA
 \begin{proof}
     \nl
     We first show it is functorial on morphisms $\me : \mwlA_1 \to \mwlA_2 \in \wlinstC$.
-    Consider two related $\inj_{\mwlA_1 \xto\rho \mwlA'} \va'$, $\inj_{\mwlA_1 \xto{\rho'} \mwlA''} \va''$. 
-    By \cref{lem:thmon-quotient} we have
+    Consider two related $\inj_{\mwlA_1 \xto\rho \mwlA'} \va'$, $\inj_{\mwlA_1 \xto{\rho'} \mwlA''} \va''$ \ie we have
     \begin{tikzcd}
         & {\mwlA_1} 
             \ar[dl, -malloctip, "\rho'"'] \ar[dr, -alloctip, "\rho''"] \ar[dd, "\hat\rho"]
@@ -570,7 +611,7 @@ with $\vA(\wlinstU\check\me_1 \comp \ext^{\rho_1'}\me_1)(\va_1'') = \vA(\wlinstU
     where by L.I.C. pasting (\cref{lem:lic-pasting}) the two outer L.I.C. squares are isomorphic,
     witnessed by the iso $\vh$.
     Further, $\vh$ is an allocation morphism by \cref{lem:alloc-cancl}.
-    And so, by \cref{lem:thmon-quotient}, the resultlets are related via $\vh$ and the identity $\concL{(\mwlA_1 \liplus\mwlA \mwlA_2) \liplus{\mwlA_2} \hat\mwlA}$.
+    And so the resultlets are related via $\vh$ and the identity $\concL{(\mwlA_1 \liplus\mwlA \mwlA_2) \liplus{\mwlA_2} \hat\mwlA}$.
     (notice that the data of $\ext^\rho(\ext^{\me_2}\me_1)$ and $\ext^{(\rho \comp \wlinstU\me_2)}\me_1$ are completely determined by $\mvarM_{\me_1}$ and so they match).
 \end{proof}
 
@@ -579,26 +620,58 @@ with $\vA(\wlinstU\check\me_1 \comp \ext^{\rho_1'}\me_1)(\va_1'') = \vA(\wlinstU
 An \emph{evaluation} is a collection of resultlets. 
 
 \begin{definition}[Evaluation]
-    Let $\Sigma$ be a finite family of worldlets and $\vA : \wlinstC \to \setC$.
-    An $\vA$-valued \emph{evaluation} $\ev$ over $\Sigma$ is an indexed family of resultlets $\ev \in \Prod{\mwlA_\vi \in \Sigma} \typeRes\vA\mwlA_\vi$.
+    Let $\Sigma$ be a finite family of worldlets and $\vX : \worldC \to \setC$.
+    An $\vX$-valued \emph{evaluation} $\ev$ over $\Sigma$ is an indexed family of resultlets $\ev \in \Prod{\mwlA \in \Sigma} \typeRes(\vX\anyLF\dash \times \heapletF)(\mwlA)$.
 \end{definition}
 
-Let $\vA : \wlinstC \to \setC$, complete cover $\cov$ over $\pair\vw\Sigma$, $\vA$-valued evaluation $\ev$ over $\Sigma$, 
-and let $\phi$ be
-\begin{center}
-    \begin{tikzcd}
-        {\homF\worldC\vw{\instU(\dash)} \times \heapF} \ar[r, "\phi"]
-            & {\hideMon{(\vA \comp \inclITI\dash)}} \ar[d, "\hmonIso"] 
-        \\
-        {\rheapletF\vw\inclITI\dash} \ar[r, dashed] \ar[u, "\pair{\anyLF\dash}{\mvarM_\dash}", "\iso"']
-            & {\wlhideMon\vA\inclITI\dash}
-    \end{tikzcd}
-\end{center}
-which induces a morphism from $\rheapletF\vw\inclITI\dash \dashto \wlhideMon\vA\inclITI\dash$.
-
+Let $\monFLS$ be the FGLS monad from \citet{kammar2017monad}.
 \begin{definition}[Realisation]
-We say that $\cov$ and $\ev$ realise $\phi$, $\realise\cov\ev\phi$ if
+For $\phi \in \monFLS\vX\vw$, $\vX : \worldC \to \setC$, partition $\cov$ over $\pair\vw\Sigma$ and $\vX$-valued evaluation $\ev$ over $\Sigma$, 
+we say that $\cov$ and $\ev$ realise $\phi$, $\realise\cov\ev[\Sigma]\phi$, if
 for every rooted heap $\me :\, \varL\vw \to \concL{\hat\vw}$, we have
-\[ \hmonIso(\phi\,\pair{\anyLF\me}{\mvarM_\me}) = \wlhideMon(\vA)(\tilde\me)(\proj_{\indF{\tilde\me}(\star)} \ev) \]  
+\[ \phi\,\pair{\anyLF\me}{\mvarM_\me} = \quot_{\hat\vw}(\typeRes(\vX\anyLF\dash \times \heapletF)(\tilde\me)(\proj_{\indF{\tilde\me}(\star)} \ev)) \]  
 where the morphism $\tilde\me : \mwlA_{\indF{\tilde\me}(\star)} \to \concL{\hat\vw}$ is given by completeness.
 \end{definition}
+
+\begin{lemma}[Uniqueness of Realisation]\label{lem:uniq-realise}
+    Given $\phi_1,\phi_2 \in \monFLS\vX\vw$, and a triple $\triple\Sigma\cov\ev$ 
+    such that $\cov,\ev \Vdash_\Sigma \phi_1$ and $\cov,\ev \Vdash_\Sigma \phi_2$ then $\phi_1 = \phi_2$.
+\end{lemma}
+\begin{proof}
+    To show $\phi_1 = \phi_2$ we have to show that for any $\sigma : \vw \to \vw'$, $\mvarM : \heapF(\vw')$ we have $\phi_1 \pair\sigma\mvarM = \phi_2 \pair\sigma\mvarM$.
+    So consider the induced morphism $\widetilde{\pair\sigma\mvarM} : \Sigma \to \concL{\vw'}$ and
+    let $\mwlA \in \Sigma$ be the worldlet given by $\indF{\widetilde{\pair\sigma\mvarM}}(\star)$.
+    \[ \phi_1 \pair\sigma\mvarM = \quot_{\vw'}(\typeRes(\vX\anyLF\dash \times \heapletF)(\widetilde{\pair\sigma\mvarM}_\mwlA)(\proj_\mwlA \ev))
+                                = \phi_2 \pair\sigma\mvarM \]
+\end{proof}
+
+\begin{lemma}[Induced Computation]\label{lem:induced-computation}
+    Every $(\vX\anyLF\dash \times \heapletF)$-valued triple over a world $\vw$, $\triple\Sigma\cov\ev$, induces a computation $\phi_{\triple\Sigma\cov\ev} \in \monFLS\vX\vw$ 
+    s.t. $\cov,\ev \Vdash_\Sigma \phi_{\triple\Sigma\cov\ev}$
+\end{lemma}
+\begin{proof}
+    Define $\phi_{\triple\Sigma\cov\ev}$ at $\sigma : \vw \to \vw'$ and $\mvarM : \heapF(\vw')$ as
+    \[ \quot^\vX_{\vw'}(\typeRes(\vX\anyLF\dash \times \heapletF)(\widetilde{\pair\sigma\mvarM})(\proj_\mwlA \ev)) \]
+    where $\widetilde{\pair\sigma\mvarM} : \Sigma \to \concL{\vw'}$ is the induced morphism and $\mwlA = \indF{\widetilde{\pair\sigma\mvarM}}(\star)$.
+    We have to show that the coherence condition of the end is satisfied:
+    \begin{center}
+    \begin{tikzcd}
+        {\varL\vw} \ar[d, two heads, "\cov"'] \ar[r, two heads, "\me_1"] & {\concL{\vw_1}} \ar[r, -rmonotip, "\me_2"] & {\concL{\vw_2}}
+        \\
+        {\Sigma} \ar[ur, dashed, "\tilde{\me_1}"] \ar[urr, dashed, end anchor=south, "\tilde{\me_2}"']
+    \end{tikzcd}
+    \end{center}
+    And so coherence is given by:
+    \begin{align*}
+        \phi_{\triple\Sigma\cov\ev} \pair{\anyLF{\me_2 \comp \me_1}}{\mvarM_{\me_2 \comp \me_1}}
+            &= \quot_{\vw_2}(\typeRes(\tilde{\me_2})(\proj_{\indF{\tilde{\me_2}(\star)}} \ev)) 
+        \\
+            &= \quot_{\vw_2}(\typeRes(\me_2 \comp \tilde{\me_1})(\proj_{\indF{\me_2 \comp \tilde{\me_1}}(\star)} \ev))
+        \\
+            &= \quot_{\vw_2}(\typeRes(\vX\anyLF\dash \times \heapletF)(\me_2)(\typeRes(\tilde{\me_1})(\proj_{\indF{\tilde{\me_1}}(\star)} \ev)))
+        \\
+            &= \hideMon(\vX \odot \heapF)(\me_2)(\quot_{\vw_1}(\phi_{\triple\Sigma\cov\ev} \pair{\anyLF{\me_1}}{\mvarM_{\me_1}}))
+    \end{align*}
+    That $\realise\cov\ev[\Sigma]{\phi_{\triple\Sigma\cov\ev}}$ follows directly by definition.
+\end{proof}
+
