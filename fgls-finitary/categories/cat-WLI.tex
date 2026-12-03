@@ -411,7 +411,7 @@ For brevity, we avoid defining this directly but the intuition should be clear.
 
 We extend the notion of reachability to morphisms in $\wlinstC$ to characterise morphisms where \emph{all} locations in the codomain that are not part of the image are
 (i) reachable from locations in the domain, and (ii) not reachable from locations in the domain.
-We appropriately call morphisms that satisfy (i) as reachability surjective (R-surjective) and (ii) as no-where reaching.
+We appropriately call morphisms that satisfy (i) as reachability surjective (R-surjective) and (ii) as unreaching.
 
 We first give a factorisation of morphisms in $\wlinstC$, by factoring out the reachable and ureachable components of a morphism.
 
@@ -498,8 +498,8 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
 \begin{definition}[R-Surjective morphisms]\label{def:rsurj-morph}
     A morphism $\me : \mwlA_1 \to \mwlA_2$ is said to be reachability surjective if $\ureach\me$ is an isomorphism.
 \end{definition}
-\begin{definition}[No-Where Reaching morphisms]
-    A morphism $\me : \mwlA_1 \to \mwlA_2$ is said to be no-where reaching if $\reach\me$ is an isomorphism.
+\begin{definition}[UnReaching morphisms]
+    A morphism $\me : \mwlA_1 \to \mwlA_2$ is said to be unreaching if $\reach\me$ is an isomorphism.
 \end{definition}
 
 \begin{lemma}[Factoring R-surjectivity]\label{lem:reach-fact-is-rsurj}
@@ -705,11 +705,11 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
     Regular monos in $\wlinstC$ are closed under composition.
 \end{lemma}
 \begin{proof}
-    Follows from \cref{lem:rmono-vpres-wlinstC} and \cref{lem:vpres-nowhere-reach-equiv}, $\vu$ preserving and reflecting variable preserving morphisms and \cref{lem:comp-vpres}.
+    Follows from \cref{lem:rmono-vpres-wlinstC} and \cref{lem:vpres-ureach-equiv}, $\vu$ preserving and reflecting variable preserving morphisms and \cref{lem:comp-vpres}.
 \end{proof}
 
-\begin{lemma}[Variable Preservation and No-Where Reaching]\label{lem:vpres-nowhere-reach-equiv}
-    A morphism $\me : \mwlA_1 \to \mwlA_2$ is variable preserving iff it is no-where reaching.
+\begin{lemma}[Variable Preservation and Unreaching]\label{lem:vpres-ureach-equiv}
+    A morphism $\me : \mwlA_1 \to \mwlA_2$ is variable preserving iff it is unreaching.
 \end{lemma}
 \begin{proof}
     The $\from$ direction follows from \cref{lem:reach-fact-is-vpres} and since $\reach\me$ is iso it is also variable preserving, and variable preservation is closed under composition.
@@ -717,11 +717,11 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
     Since $\reach\me$ is epi and regular mono it is also iso.
 \end{proof}
 
-\begin{lemma}[Factoring and No-Where Reaching]\label{lem:reach-fact-is-nowhere-reach}
-    For a morphism $\me : \mwlA_1 \to \mwlA_2$, its $\ureach\me$ part is no-where reaching.
+\begin{lemma}[Factoring and Unreaching]\label{lem:reach-fact-is-ureach}
+    For a morphism $\me : \mwlA_1 \to \mwlA_2$, its $\ureach\me$ part is unreaching.
 \end{lemma}
 \begin{proof}
-    By \cref{lem:reach-fact-is-vpres}, $\ureach\me$ is variable preserving which by \cref{lem:vpres-nowhere-reach-equiv} means it is no-where reaching.
+    By \cref{lem:reach-fact-is-vpres}, $\ureach\me$ is variable preserving which by \cref{lem:vpres-ureach-equiv} means it is unreaching.
 \end{proof}
 
 \begin{definition}[Walks via Morphisms]\label{def:walks}
