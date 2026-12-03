@@ -167,7 +167,7 @@ $\eta_\vw(\vx) \in \monFLS\vX\vw$ is given by
 
 To show that $\eta_\vw(\vx)$ is finitary consider the singleton worldlet $\star \mapsto \varL\vw$,
 and the singleton cover over $\pair\vw{\star \mapsto \varL\vw}$, given by the identity rooted heaplet $\cov_\star \eqdef\; \varL\vw \xto1 \varL\vw$.
-Notice that $\cov$ is an isomorphism, and so it is complete.
+Notice that $\cov$ is an isomorphism, and so it is a partition.
 Define the $\vX$-valued evaluation at $\star$ to be the resultlet
 \[ \proj_\star \ev \eqdef\; \eta_{\varL\vw}\pair\vx\emptyset : \typeRes{(\vX\anyLF\dash \times \heapletF)}(\varL\vw) \]
 
@@ -242,7 +242,7 @@ That $\cov,\ev \Vdash \eta_\vw(\vx)$, consider $\varL\vw \xto\me \concL{\hat\vw}
 
     \paragraph{Family of worldlets $\Sigma^{\mu\phi}$}
 
-    We first extract all the ways $\mvarM_\vi$ can unify with cover $\cov_\vi$, that is, we consider the pushout in $\famC\wlinstC$
+    We first extract all the ways $\mvarM_\vi$ can unify with partition $\cov_\vi$, that is, we consider the pushout in $\famC\wlinstC$
     \begin{center}
         \begin{tikzcd}
             {\Prod{\vi \in \indF\Sigma} \varL{\anyLF{\mwlA_\vi'}}}
@@ -259,7 +259,7 @@ That $\cov,\ev \Vdash \eta_\vw(\vx)$, consider $\varL\vw \xto\me \concL{\hat\vw}
 
     Consider a general unifier for a $\mvarM_\vi$, that is consider a $\mwlA_\vk \in \mwlA_\vi' \liplus{\varL{\anyLF{\mwlA_\vi'}}} \Sigma_\vi$,
     and let $\vj \eqdef \indF{\ext^{\cov_\vi}\mvarM_\vi}(\vk)$ be the index of the rooted heaplet in $\cov_\vi$ that matches.
-    We have (connectivity follows from \cref{lem:general-unifier-con-prop})
+    We have (R-surjectivity follows from \cref{lem:general-unifier-con-prop})
     \begin{center}
     \begin{tikzcd}
         & {\varL{\anyLF{\mwlA_\vi'}}} \ar[dl, twoheadrightarrow, "\mvarM_\vi"'] \ar[dr, twoheadrightarrow, "\proj_\vj \comp \cov_\vi"]
@@ -274,15 +274,15 @@ That $\cov,\ev \Vdash \eta_\vw(\vx)$, consider $\varL\vw \xto\me \concL{\hat\vw}
     Intuitively, $\me^\vk_1$ instantiates the variables $\varLF{\mwlA_\vi}$ with enough data to match the rooted heaplet $\proj_\vj \comp \cov_\vi$.
     But we need to be careful, variables $\varLF{\mwlA_\vi}$ represent the extensions on the starting heap before the allocation occurs.
     As a result, we need to select only the $\me^\vk_1$ where the instantiated data do not point into the newly allocated data $\mvarM_{\me_\vi}$.
-    Semantically, this is expressed as $\me^\vk_1$ should preserve the disconnectivity of $\me_\vi$ (\cref{def:dcon-pres-morph}),
-    which is by \cref{lem:dcon-ligu,lem:ligu-dcon} it is equivalent to requiring that
+    Semantically, this is expressed as $\me^\vk_1$ should preserve the unreachable locations of $\me_\vi$ (\cref{def:ul-pres-morph}),
+    which is by \cref{lem:ul-pres-ligu,lem:ligu-ul-pres} it is equivalent to requiring that
 \begin{center}
     \begin{tikzcd}
         & {\mwlA_\vi} 
-            \ar[dl, twoheadrightarrow, "\con{\me^\vk_1 \comp \me_\vi}"'] \ar[dr, -alloctip, "\me_\vi"]
+        \ar[dl, twoheadrightarrow, "\reach{\me^\vk_1 \comp \me_\vi}"'] \ar[dr, -alloctip, "\me_\vi"]
     \\
-    {\mwlA_{\con{\me^\vk_1 \comp \me_\vi}}}
-        \ar[dr, -rmonotip, "\uncon{\me^\vk_1 \comp \me_\vi}"']
+        {\mwlA_{\reach{\me^\vk_1 \comp \me_\vi}}}
+        \ar[dr, -rmonotip, "\ureach{\me^\vk_1 \comp \me_\vi}"']
             && {\mwlA_\vi'}
                 \ar[dl, twoheadrightarrow, "\me^\vk_1"]
     \\
@@ -290,32 +290,32 @@ That $\cov,\ev \Vdash \eta_\vw(\vx)$, consider $\varL\vw \xto\me \concL{\hat\vw}
     \end{tikzcd}
 \end{center}
     is a L.I.G.U.
-    When this is the case, the reachable component $\mwlA_{\con{\me^\vk_1 \comp \me_\vi}}$ represents only instantiations of the variables $\varLF{\mwlA_\vi}$
+    When this is the case, the reachable component $\mwlA_{\reach{\me^\vk_1 \comp \me_\vi}}$ represents only instantiations of the variables $\varLF{\mwlA_\vi}$
     with data that do not point to the allocated locations.
 
-    Let $\dpres_{\me_\vi}(\mwlA_\vi' \pltimes{\varL{\anyLF{\mwlA_\vi'}}} \Sigma_\vi) \subset \mwlA_\vi' \pltimes{\varL{\anyLF{\mwlA_\vi'}}} \Sigma_\vi)$
-    represent the selection of general unifiers from $\mwlA_\vk \in \mwlA_\vi' \pltimes{\varL{\anyLF{\mwlA_\vi'}}} \Sigma_\vi$ such that $\me^\vk_1$ preserves the disconnectivity of $\me_\vi$ as described.
+    Let $\ulpres_{\me_\vi}(\mwlA_\vi' \pltimes{\varL{\anyLF{\mwlA_\vi'}}} \Sigma_\vi) \subset \mwlA_\vi' \pltimes{\varL{\anyLF{\mwlA_\vi'}}} \Sigma_\vi)$
+    represent the selection of general unifiers from $\mwlA_\vk \in \mwlA_\vi' \pltimes{\varL{\anyLF{\mwlA_\vi'}}} \Sigma_\vi$ such that $\me^\vk_1$ preserves the unreachable locations of $\me_\vi$ as described.
 
     \begin{align*}
         \Sigma 
-            \xto{\overbrace{\Prod{\mwlA_\vi \in \Sigma} \ipair\vk{\con{\me^\vk_1 \comp \me_\vi}}}^\embed}
+            \xto{\overbrace{\Prod{\mwlA_\vi \in \Sigma} \ipair\vk{\reach{\me^\vk_1 \comp \me_\vi}}}^\embed}
         \overbrace{
-            \Prod{\mwlA_\vi \in \Sigma} \Prod{\mwlA_\vk \in \dpres_{\me_\vi}(\mwlA_\vi' \pltimes{\varL{\anyLF{\mwlA_\vi'}}} \Sigma_\vi)}\mwlA_{\con{\me^\vk_1 \comp \me_\vi}}
+            \Prod{\mwlA_\vi \in \Sigma} \Prod{\mwlA_\vk \in \ulpres_{\me_\vi}(\mwlA_\vi' \pltimes{\varL{\anyLF{\mwlA_\vi'}}} \Sigma_\vi)}\mwlA_{\reach{\me^\vk_1 \comp \me_\vi}}
         }^{\Sigma^{\mu\phi}} 
     \end{align*}
 
-\paragraph{Cover $\cov^{\mu\phi}$}
+\paragraph{Partition $\cov^{\mu\phi}$}
     It is enough to show that morphism $\embed : \Sigma \to \Sigma^{\mu\phi}$ is a partition, 
-    and take the composition $\cov^{\mu\phi} \eqdef\, \varL\vw \xto\cov \Sigma \xto{\embed} \Sigma^{\mu\phi}$ as our cover (partition morphisms are closed under composition).
+    and take the composition $\cov^{\mu\phi} \eqdef\, \varL\vw \xto\cov \Sigma \xto{\embed} \Sigma^{\mu\phi}$ as our partition (partition morphisms are closed under composition).
 
-    That $\embed$ is connected is immediate, so we need to show that is non-overlapping and complete.
-    For non-overlappingness, it is enough to show that all diagrams of this form satisfy $\vk = \vl$.
+    That $\embed$ is R-surjective is immediate, so we need to show that is a separated cover.
+    For separatedness, it is enough to show that all diagrams of this form satisfy $\vk = \vl$.
     \begin{center}
     \begin{tikzcd}
-        & {\mwlA_\vi} \ar[dl, "{\con{\me^\vk_1 \comp \me_\vi}}"'] \ar[dr, "\mwlA_{\con{\me^\vl_1 \comp \me_1}}"] \ar[dd, "\hat\me"]
+        & {\mwlA_\vi} \ar[dl, "{\reach{\me^\vk_1 \comp \me_\vi}}"'] \ar[dr, "\mwlA_{\reach{\me^\vl_1 \comp \me_1}}"] \ar[dd, "\hat\me"]
     \\
-    {\mwlA_{\con{\me^\vk_1 \comp \me_1}}} \ar[dr, "\hat\me_\vk"']
-            && {\mwlA_{\con{\me^\vl_1 \comp \me_\vi}}} \ar[dl, "\hat\me_\vl"]
+    {\mwlA_{\reach{\me^\vk_1 \comp \me_1}}} \ar[dr, "\hat\me_\vk"']
+            && {\mwlA_{\reach{\me^\vl_1 \comp \me_\vi}}} \ar[dl, "\hat\me_\vl"]
     \\
         & {\hat\mwlA}
     \end{tikzcd}
@@ -324,10 +324,10 @@ That $\cov,\ev \Vdash \eta_\vw(\vx)$, consider $\varL\vw \xto\me \concL{\hat\vw}
     Notice that all the inner squares are L.I.G.U, and by \cref{lem:ligu-pasting,lem:ligu-uniq,lem:ligu-rmono-exist} we have the given isos
     \begin{center}
     \begin{tikzcd}
-            && {\mwlA_\vi} \ar[dl, twoheadrightarrow, "\con{\me^\vk_1 \comp \me_\vi}"'] \ar[ddll, bend right=40, "\hat\me"'] \ar[ddrr, bend left=40, "\hat\me"] \ar[dr, twoheadrightarrow, "\con{\me^\vl_1 \comp \me_\vi}"] \ar[dd, -alloctip, "\me_\vi"]
+            && {\mwlA_\vi} \ar[dl, twoheadrightarrow, "\reach{\me^\vk_1 \comp \me_\vi}"'] \ar[ddll, bend right=40, "\hat\me"'] \ar[ddrr, bend left=40, "\hat\me"] \ar[dr, twoheadrightarrow, "\reach{\me^\vl_1 \comp \me_\vi}"] \ar[dd, -alloctip, "\me_\vi"]
     \\
-        & {\mwlA_{\con{\me^\vk_1 \comp \me_\vi}}} \ar[dl, "\hat\me_\vk"'] \ar[dd, -alloctip, "\uncon{\me^\vk_1 \comp \me_\vi}"']
-                && {\mwlA_{\con{\me^\vl_1 \comp \me_\vi}}} \ar[dr, "\hat\me_\vl"] \ar[dd, -alloctip, "\uncon{\me^\vl_1 \comp \me_\vi}"]
+        & {\mwlA_{\reach{\me^\vk_1 \comp \me_\vi}}} \ar[dl, "\hat\me_\vk"'] \ar[dd, -alloctip, "\ureach{\me^\vk_1 \comp \me_\vi}"']
+                && {\mwlA_{\reach{\me^\vl_1 \comp \me_\vi}}} \ar[dr, "\hat\me_\vl"] \ar[dd, -alloctip, "\ureach{\me^\vl_1 \comp \me_\vi}"]
     \\
     {\hat\mwlA} \ar[dd, -alloctip] \ar[dddrr, -alloctip, "\ext^{\hat\me}\me_\vi" near start]
             && {\mwlA_\vi'} \ar[ddd, "\ext^{\me_\vi}\hat\me"] \ar[dl, twoheadrightarrow, "\me^\vk_1"'] \ar[dr, twoheadrightarrow, "\me^\vl_1"]
@@ -336,8 +336,8 @@ That $\cov,\ev \Vdash \eta_\vw(\vx)$, consider $\varL\vw \xto\me \concL{\hat\vw}
         & {\mwlA^\vk} \ar[dl, crossing over]
                 && {\mwlA^\vl} \ar[dr, crossing over]
     \\ 
-    {\hat\mwlA \liplus{\mwlA_{\con{\me^\vk_1 \comp \me_\vi}}} \mwlA^\vk} \ar[drr, crossing over, "\iso"]
-                    &&&& {\hat\mwlA \liplus{\mwlA_{\con{\me^\vl_1 \comp \me_\vi}}} \mwlA^\vl} \ar[dll, crossing over, "\iso"']
+    {\hat\mwlA \liplus{\mwlA_{\reach{\me^\vk_1 \comp \me_\vi}}} \mwlA^\vk} \ar[drr, crossing over, "\iso"]
+                    &&&& {\hat\mwlA \liplus{\mwlA_{\reach{\me^\vl_1 \comp \me_\vi}}} \mwlA^\vl} \ar[dll, crossing over, "\iso"']
     \\
             && {\hat\mwlA \liplus{\mwlA_\vi} \mwlA_\vi'}
     \end{tikzcd}
@@ -359,9 +359,9 @@ That $\cov,\ev \Vdash \eta_\vw(\vx)$, consider $\varL\vw \xto\me \concL{\hat\vw}
             && {\hat\mwlA \liplus{\mwlA_\vi} \mwlA_\vi'}
     \end{tikzcd}
     \end{center}
-and by $\cov_\vi$ being complete, we have that $\vj = \vj'$, and by \cref{lem:general-unifier-prop}, the general unifiers $\vk, \vl$ must be iso which means they are equal in our setting since $\mwlA_\vi' \liplus{\varL{\anyLF{\mwlA_\vi'}}} \Sigma_\vi$ picks representatives for each isomorphism class of general unifiers.
+and by $\cov_\vi$ being a partition, we have that $\vj = \vj'$, and by \cref{lem:general-unifier-prop}, the general unifiers $\vk, \vl$ must be iso which means they are equal in our setting since $\mwlA_\vi' \liplus{\varL{\anyLF{\mwlA_\vi'}}} \Sigma_\vi$ picks representatives for each isomorphism class of general unifiers.
 
-    For completeness of $\embed$, we need to show that $\tilde\me$ exists for any $\me$ 
+    That $\embed$ is a cover, we need to show that $\tilde\me$ exists for any $\me$ 
     \begin{tikzcd}
         {\Sigma} \ar[rr, "\me"] \ar[dr, "\embed"']
                 && {\concL{\hat\vw}}
@@ -380,7 +380,7 @@ and by $\cov_\vi$ being complete, we have that $\vj = \vj'$, and by \cref{lem:ge
     \end{tikzcd}
     and notice that $\concL{\hat\vw} \liplus{\mwlA_\vi} \mwlA_\vi'$ is a concrete worldlet since it has a variable preserving morphism into it with domain a concrete worldlet.
    
-    By completeness of $\cov_\vi$, and further by \cref{lem:general-unifier-prop} we have
+    By $\cov_\vi$ being a partition, and further by \cref{lem:general-unifier-prop} we have
     \begin{tikzcd} 
         & {\varL{\anyLF{\mwlA_\vi'}}} \ar[dl, "\mvarM_\vi"'] \ar[dr, "\proj_\vj \cov_\vi"] 
     \\
@@ -394,7 +394,7 @@ and by $\cov_\vi$ being complete, we have that $\vj = \vj'$, and by \cref{lem:ge
     where $\mwlA^\vk$ is its general unifier.
      
     To show that general unifier $\mwlA_\vk$ with $\me^\vk_1, \me^\vk_2$ is in $\Sigma^{\mu\phi}$ we only need to show that  
-    $\me^\vk_1$ preserves the disconnectivity of $\me_\vi$ which follows from \cref{lem:ligu-dcon,lem:dcon-pres-dclosed}
+    $\me^\vk_1$ preserves the unreachable locations of $\me_\vi$ which follows from \cref{lem:ligu-ul-pres,lem:ul-pres-dclosed}
     \begin{center}
     \begin{tikzcd}
         {\mwlA_\vi} \ar[r, -rmonotip, "\me_\vi"] 
@@ -405,13 +405,13 @@ and by $\cov_\vi$ being complete, we have that $\vj = \vj'$, and by \cref{lem:ge
     \end{center}
     As a result, let the morphism $\tilde\me$ be given by general unifier $\vk$ and the induced morphism by the factorisation system
     \begin{tikzcd}
-        {\mwlA_\vi} \ar[r, "\me"] \ar[dr, twoheadrightarrow, "\con{\me^\vk_1 \comp \me_\vi}"']
+        {\mwlA_\vi} \ar[r, "\me"] \ar[dr, twoheadrightarrow, "\reach{\me^\vk_1 \comp \me_\vi}"']
             & {\concL{\hat\vw}}
                 \ar[r, -alloctip, "\ext^\me\me_\vi"]
                 & {\concL{\hat\vw} \liplus{\mwlA_\vi} \mwlA_\vi'}
         \\
-            & {\mwlA_{\con{\me^\vk_1 \comp \me_\vi}}}
-                \ar[u, dashed, "\tilde\me"'] \ar[r, -rmonotip, "\uncon{\me^\vk_1 \comp \me_\vi}"']
+            & {\mwlA_{\reach{\me^\vk_1 \comp \me_\vi}}}
+                \ar[u, dashed, "\tilde\me"'] \ar[r, -rmonotip, "\ureach{\me^\vk_1 \comp \me_\vi}"']
                 & {\mwlA^\vk}
                     \ar[u, "\vh"']
     \end{tikzcd}
@@ -419,8 +419,8 @@ and by $\cov_\vi$ being complete, we have that $\vj = \vj'$, and by \cref{lem:ge
     \paragraph{Evaluation $\ev^{\mu\phi}$}
     
     We need an evaluation 
-    \[ \ev^{\mu\phi} : \Prod{\mwlA_{\con{\me^\vk_1 \comp \me_\vi}} \in \Sigma^{\mu\phi}} \typeRes(\vX\anyLF\dash \times \heapletF)(\mwlA_{\con{\me^\vk_1 \comp \me_\vi}}) \]
-    We define the resultlet at a $\mwlA_{\con{\me^\vk_1 \comp \me_\vi}}$. 
+    \[ \ev^{\mu\phi} : \Prod{\mwlA_{\reach{\me^\vk_1 \comp \me_\vi}} \in \Sigma^{\mu\phi}} \typeRes(\vX\anyLF\dash \times \heapletF)(\mwlA_{\reach{\me^\vk_1 \comp \me_\vi}}) \]
+    We define the resultlet at a $\mwlA_{\reach{\me^\vk_1 \comp \me_\vi}}$. 
     Let $\vj = \indF{\ext^{\cov_\vi}\mvarM_\vi}(\vk)$ be the index of its matching rooted heaplet, and from the diagram
     \begin{tikzcd}
         & {\varL{\anyLF{\mwlA_\vi'}}} \ar[dl, "\mvarM_\vi"'] \ar[dr, "\proj_\vj \cov_\vi"]
@@ -431,11 +431,11 @@ and by $\cov_\vi$ being complete, we have that $\vj = \vj'$, and by \cref{lem:ge
         & {\mwlA^\vk}
     \end{tikzcd}
     define the resultlet as
-    \[ \proj_{\mwlA_{\con{\me^\vk_1 \comp \me_\vi}}} \ev^{\mu\phi} \eqdef 
-            \hideRes\relax{\uncon{\me^\vk_1 \comp \me_\vi}} (\typeRes(\vX\anyLF\dash \times \heapletF)(\me^\vk_2)(\proj_\vj \ev_\vi)) \]
+    \[ \proj_{\mwlA_{\reach{\me^\vk_1 \comp \me_\vi}}} \ev^{\mu\phi} \eqdef 
+            \hideRes\relax{\ureach{\me^\vk_1 \comp \me_\vi}} (\typeRes(\vX\anyLF\dash \times \heapletF)(\me^\vk_2)(\proj_\vj \ev_\vi)) \]
 
     \paragraph{Realisation $\cov^{\mu\phi},\ev^{\mu\phi} \Vdash \mu_\vw(\phi)$}
-    For a $\me : \, \varL\vw \to \concL{\hat\vw}$, we have by completeness of $\cov^{\mu\phi}$
+    For a $\me : \, \varL\vw \to \concL{\hat\vw}$, we have by $\cov^{\mu\phi}$ being a partition:
     \begin{tikzcd}
         {\varL\vw} \ar[r, "\me"] \ar[d, "\cov"']
             & {\concL{\hat\vw}}
@@ -446,7 +446,7 @@ and by $\cov_\vi$ being complete, we have that $\vj = \vj'$, and by \cref{lem:ge
     which gives
     \begin{itemize}
         \item An $\vi \eqdef \indF{\tilde\me}(\star)$, and so a $\mwlA_\vi \in \Sigma$, and $\tilde\me : \mwlA_\vi \to \concL{\hat\vw} \in \wlinstC$
-        \item A $\vk \eqdef \indF{\me^{\mu\phi}}(\star)$, and a $\me^{\mu\phi} : \mwlA_{\con{\me^\vk_1 \comp \me_\vi}} \to \concL{\hat\vw}$ with $\tilde\me = \me^{\mu\phi} \comp \embed_\vk$ given by (let $\vj \eqdef \indF{\ext^{\cov_\vi}\mvarM_\vi}(\vk)$)
+        \item A $\vk \eqdef \indF{\me^{\mu\phi}}(\star)$, and a $\me^{\mu\phi} : \mwlA_{\reach{\me^\vk_1 \comp \me_\vi}} \to \concL{\hat\vw}$ with $\tilde\me = \me^{\mu\phi} \comp \embed_\vk$ given by (let $\vj \eqdef \indF{\ext^{\cov_\vi}\mvarM_\vi}(\vk)$)
 
             \begin{center}
                 \begin{tikzcd}
@@ -458,15 +458,15 @@ and by $\cov_\vi$ being complete, we have that $\vj = \vj'$, and by \cref{lem:ge
                     & {\mwlA_\vk}
                 \end{tikzcd}
                 \begin{tikzcd}
-                  {\mwlA_\vi} \ar[d, twoheadrightarrow, "\embed_\vk = \con{\me^\vk_1 \comp \me_\vi}"'] \ar[r, -alloctip, "\me_\vi"] \pbsquare{dr}
+                  {\mwlA_\vi} \ar[d, twoheadrightarrow, "\embed_\vk = \reach{\me^\vk_1 \comp \me_\vi}"'] \ar[r, -alloctip, "\me_\vi"] \pbsquare{dr}
                       & {\mwlA_\vi'} \ar[d, twoheadrightarrow, "\me^\vk_1"]
                   \\
-                  {\proj_\vk \Sigma^{\mu\phi} \eqdef \mwlA_{\con{\me^\vk_1 \comp \me_\vi}}}
-                    \ar[r, -alloctip, "\uncon{\me^\vk_1 \comp \me_\vi}"']
+                  {\proj_\vk \Sigma^{\mu\phi} \eqdef \mwlA_{\reach{\me^\vk_1 \comp \me_\vi}}}
+                    \ar[r, -alloctip, "\ureach{\me^\vk_1 \comp \me_\vi}"']
                       & {\mwlA^\vk_\vi}
                 \end{tikzcd}
             \end{center}
-            where the RHS square is a L.I.G.U. by \cref{lem:dcon-ligu}.
+            where the RHS square is a L.I.G.U. by \cref{lem:ul-pres-ligu}.
 
         \item Notice that the resultlet $\proj_\vi \ev = \inj_{\mwlA_\vi \xato{\rho_\vi} \mwlA_\vi'} \pair{\phi_\vi}{\mvarM_\vi}$ extends to
             \[ 
@@ -490,8 +490,8 @@ and by $\cov_\vi$ being complete, we have that $\vj = \vj'$, and by \cref{lem:ge
             which further factors as (the outer square is a L.I.S. by \cref{lem:pullback-factoring}, so $\vh$ is induced by \cref{lem:ligu-prop})
             \begin{center}
             \begin{tikzcd}
-                {\mwlA_\vi} \ar[r, twoheadrightarrow, "\con{\me^\vk_1 \comp \me_\vi}"'] \ar[rr, bend left=25, "\tilde\me"] \ar[d, -alloctip, "\me_\vi"']
-                    & {\mwlA_{\con{\me^\vk_1 \comp \me_\vi}}} \ar[d, -alloctip, "\uncon{\me^\vk_1 \comp \me_\vi}"] \ar[r, "\me^{\mu\phi}"]
+                {\mwlA_\vi} \ar[r, twoheadrightarrow, "\reach{\me^\vk_1 \comp \me_\vi}"'] \ar[rr, bend left=25, "\tilde\me"] \ar[d, -alloctip, "\me_\vi"']
+                    & {\mwlA_{\reach{\me^\vk_1 \comp \me_\vi}}} \ar[d, -alloctip, "\ureach{\me^\vk_1 \comp \me_\vi}"] \ar[r, "\me^{\mu\phi}"]
                         & {\concL{\hat\vw}} \ar[d, -alloctip, "\ext^{\tilde\me}\me_\vi"]
                 \\
                 {\mwlA_\vi'} \ar[r, "\me^\vk_1"] \ar[rr, bend right=15, "\ext^{\me_\vi}\tilde\me"']
@@ -501,7 +501,7 @@ and by $\cov_\vi$ being complete, we have that $\vj = \vj'$, and by \cref{lem:ge
             \end{center}
             and notice that the RHS square is itself a L.I.G.U. by \cref{lem:ligu-pasting}.
 
-            Completeness of $\cov_\vi$, gives us
+            Partition property of $\cov_\vi$, gives us
             \[ \phi_\vi\pair{\anyLF{\ext^{\me_\vi}{\tilde\me}}}{\heapletF(\ext^{\me_\vi}{\tilde\me})(\mvarM_\vi)} =
                 \quot_{\mwlA_\vi' \liplus{\mwlA_\vi} \concL{\hat\vw}}(\typeRes(\vX\anyLF\dash \times \heapletF)(\vh \comp \me^\vk_2)(\proj_\vj \ev_\vi)) \]
     \end{itemize}
@@ -527,7 +527,7 @@ and by $\cov_\vi$ being complete, we have that $\vj = \vj'$, and by \cref{lem:ge
                                                                                                                         & \tag{by \cref{lem:thidemon-hide-ext-com}}
 \\ 
             &= \quot_{\hat\vw}(\typeRes(\vX\anyLF\dash \times \heapletF)(\me^{\mu\phi})(
-                    \hideRes\relax{\uncon{\me^\vk_1 \comp \me_\vi}} (\typeRes(\vX\anyLF\dash \times \heapletF)(\me^\vk_2)(\proj_\vj \ev_\vi))))
+                    \hideRes\relax{\ureach{\me^\vk_1 \comp \me_\vi}} (\typeRes(\vX\anyLF\dash \times \heapletF)(\me^\vk_2)(\proj_\vj \ev_\vi))))
                                                                                                                         & \tag{def $\ev^{\mu\phi}$}
 \\ 
             &= \quot_{\hat\vw}(\typeRes(\vX\anyLF\dash \times \heapletF)(\me^{\mu\phi})(\proj_\vk \ev^{\mu\phi}))

@@ -199,7 +199,7 @@ we have a unique factoring \begin{tikzcd}{\mwlA} \ar[r, "\me"] \ar[rr, bend righ
     \ie every $\me_{\mwlA'}$ for $\mwlA' \in \Sigma$ satisfies $\All{\vl' : \vC' \in \varLF{\mwlA'}} \vl' \in \img{\varLF{\me_{\mwlA'}}} \LOr \vl' \isIn \proj_\vl \mvarM_{\me_{\mwlA'}}$
 \end{lemma}
 \begin{proof}
-    By \cref{lem:read-concL}, every $\me_{\mwlA'}$ instantiates only $\vl$ and since $\me$ is connected, every location variable introduced must be reachable from $\vl$, \ie it must be contained in its instantiation data.
+    By \cref{lem:read-concL}, every $\me_{\mwlA'}$ instantiates only $\vl$ and since $\me$ is R-surjective, every location variable introduced must be reachable from $\vl$, \ie it must be contained in its instantiation data.
 \end{proof}
 
 \begin{remark}
@@ -254,7 +254,7 @@ and
     \end{equation}
     Applying \labelcref{eq:fg-types-enumeration} to a sort $\vC \in \typeSort$ gives us an enumeration $\varL{\vl : \vC} \xto\phi \Sigma$ for signature $\dag^\typeSort,\dag^\ctypekw$.
     This implies that $\phi$ is an enumeration for $\typeSort,\ctypekw$ as well:
-    the locations in every $\sigma_\vi \in \Sigma$ are sorted in $\typeSort$ because $\phi$ is connected and $\dag^\ctypekw$ has domain $\typeFG(\typeSort)$.
+    the locations in every $\sigma_\vi \in \Sigma$ are sorted in $\typeSort$ because $\phi$ is R-surjective and $\dag^\ctypekw$ has domain $\typeFG(\typeSort)$.
 
     We now sketch the cases of the proof, so let $\dag^\vC \in \dag^\typeSort, \dag^\ctypekw(\dag^\vC) = \vD$.
     \begin{itemize}
@@ -425,7 +425,7 @@ There exist morphisms that cannot be serialised.
     If $\fiber_\rho\mwlA$ is a read along some location variable $\vl : \vC \in \varLF\mwlA$, 
     consider a fiber $\Sigma_{\fiber_\pi\mwlA} \ni \mwlA' \xto{\fiber_{\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA}\mwlA'} \Sigma_{\fiber_{\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA}\mwlA'}$.
     If it is iso we are done, otherwise since it is epi and not iso, 
-    every one of its component is not iso, and since every component is connected, 
+    every one of its component is not iso, and since every component is R-surjective, 
     all the components must instantiate at least one location variable from $\varLF{\mwlA'}$.
     Since it is a pushout square, and by \cref{lem:read-concL}, $\fiber_\rho\mwlA$ introduces only one concrete location (the instantiation), 
     then all the components of the fiber must instantiate the same location variable $\anyLF{{(\fiber_\pi\mwlA)}_{\mwlA'}}(\vl)$.
@@ -474,8 +474,8 @@ The idea being if $\vC \in \typeSort$ is serialisable and uninhabitable, we can 
     We have that either there exists a location variable in $\varLF\mwlA$ that gets instantiated in a stable way, or $\pi$ is serialisable.
 \end{lemma}
 \begin{proof}
-    If no location variables get instantiated, $\pi$ must contain only isomorphisms since every component is connected and variable preserving.  
-    Now if $\pi$ has more than one component, by non-overlappingness we would get a contradiction from being also iso.
+    If no location variables get instantiated, $\pi$ must contain only isomorphisms since every component is R-surjective and variable preserving.  
+    Now if $\pi$ has more than one component, by separatedness we would get a contradiction from being also iso.
     So $\pi$ has either one iso component and so serialisable, or is the empty partition.
     If it is the empty partition, $\mwlA$ is uninhabitable and by \cref{lem:uninh-worldlet-uninh-loc} there must exist a location variable in $\vl : \vC \in \varLF\mwlA$ with $\vC$ uninhabitable.
     Since every sort is serialisable, we can witness the contradiction as a series of reads.
@@ -625,3 +625,7 @@ Therefore, we pass to each leaf the corresponding variable $\vx_\vs[\vw_\vs]$ th
     Every term $\ptyped\vw\Gamma\vt$ over the theory of equality testing is isomorphic to morphisms $\alpha_\vt : \Gamma_\vw \to \Gamma \in \fsreprC\ctxC$ in the free coproduct completion of $\ctxC$.
     We show this by proving $\ptyped\vw\Gamma \vt \equiv \vt_\eqOpVerb[\vec{\abs{\vw_\vs} \alpha_\vt(\vx_\vs)/\vx_\vs}]$.
 \end{lemma}
+
+\subsubsection{Reification of Partitions}
+
+\subsubsection{Reification of Resultlets}

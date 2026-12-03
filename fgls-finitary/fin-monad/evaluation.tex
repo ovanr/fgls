@@ -80,8 +80,8 @@ We intent to capture the idea that allocations only introduce concrete locations
     Every $\mwlA_1 \xato{\me_1} \mwlA_2 \xsurjto{\me_2} \mwlA_3$ has the following diagram in $\worldletC$
     \begin{center}
     \begin{tikzcd}
-        {\mwlA_{\uncon{\me_2 \comp \me_1}}}
-            \ar[r, dashed, "\exists"] \ar[d, "\compl{\uncon{\me_2 \comp \me_1}}"']
+        {\mwlA_{\ureach{\me_2 \comp \me_1}}}
+            \ar[r, dashed, "\exists"] \ar[d, "\compl{\ureach{\me_2 \comp \me_1}}"']
             & {\mwlA_2 \ominus \me_1}
                 \ar[d, "\compl{\me_1}"]
         \\
@@ -105,28 +105,28 @@ We intent to capture the idea that allocations only introduce concrete locations
                 & {\anyLF{\mwlA_2}}
                     \ar[d, "\anyLF{\me_2}"'] 
         \\
-        {\concLF{\mwlA_3} \ominus \concLF{\uncon{\me_2 \comp \me_1}}}
-            \ar[r, "\concLF{\mwlA_3}\res|{\uncon{\me_2 \comp \me_1}}"' yshift=-5pt]
-            & {\anyLF{\mwlA_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}}}
+        {\concLF{\mwlA_3} \ominus \concLF{\ureach{\me_2 \comp \me_1}}}
+            \ar[r, "\concLF{\mwlA_3}\res|{\ureach{\me_2 \comp \me_1}}"' yshift=-5pt]
+            & {\anyLF{\mwlA_3} \ominus \anyLF{\ureach{\me_2 \comp \me_1}}}
                 \ar[u, dashed, "\exists \inv^{\anyLF{\me_2}}\res|{\me_1}"]
-                \ar[r, "\compl{\anyLF{\uncon{\me_2 \comp \me_1}}}"' yshift=-5pt] 
+                \ar[r, "\compl{\anyLF{\ureach{\me_2 \comp \me_1}}}"' yshift=-5pt] 
                 & {\anyLF{\mwlA_3}}
     \end{tikzcd}
     \end{center}
 
-    We construct $\anyLF{\mwlA_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}} \dashto \anyLF{\mwlA_2} \ominus \concLF{\me_1}$, 
+    We construct $\anyLF{\mwlA_3} \ominus \anyLF{\ureach{\me_2 \comp \me_1}} \dashto \anyLF{\mwlA_2} \ominus \concLF{\me_1}$, 
     using the canonical iso
-    \[ (\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}} \ominus \anyLF{\con{\me_2 \comp \me_1}}) \oplus 
-       (\anyLF{\mwlA_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}}) \iso (\anyLF{\mwlA_2} \ominus \anyLF{\me_1}) \oplus (\anyLF{\mwlA_3} \ominus \anyLF{\me_2}) \]
-    Observe that if there exists $\vl, \vl' : \vC$ s.t. $\anyLF{\compl{\uncon{\me_2 \comp \me_1}}}(\vl) = \compl{\anyLF{\me_2}}(\vl')$
-    then there exists $\vl''' : \vC$, s.t. $\anyLF{\uncon{\me_2}}\compl{\anyLF{\con{\me_2}}}(\vl''') = \vl'$ since $\me_2$ is connected. 
+    \[ (\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}} \ominus \anyLF{\reach{\me_2 \comp \me_1}}) \oplus 
+       (\anyLF{\mwlA_3} \ominus \anyLF{\ureach{\me_2 \comp \me_1}}) \iso (\anyLF{\mwlA_2} \ominus \anyLF{\me_1}) \oplus (\anyLF{\mwlA_3} \ominus \anyLF{\me_2}) \]
+    Observe that if there exists $\vl, \vl' : \vC$ s.t. $\anyLF{\compl{\ureach{\me_2 \comp \me_1}}}(\vl) = \compl{\anyLF{\me_2}}(\vl')$
+    then there exists $\vl''' : \vC$, s.t. $\anyLF{\ureach{\me_2}}\compl{\anyLF{\reach{\me_2}}}(\vl''') = \vl'$ since $\me_2$ is R-surjective. 
     As a result, we have a $\vl''' : \vC$ that is not in the image of $\anyLF{\mwlA_2}$ and is reachable in $\me_2$.
     By \cref{def:reach-loc-hwalks}, we have a heap walk that leads to $\vl'''$ with root location variable in $\varLF{\mwlA_2}$ and since $\me_1$ is an allocation morphism
     by \cref{lem:vrefl-prop}, this variable comes from $\varLF{\mwlA_1}$. 
-    As a result, $\vl'''$ must be reachable in $\me_2 \comp \me_1$ which is a contradiction as it maps to the unreachable segment by $\anyLF{\uncon{\me_2}}\compl{\anyLF{\con{\me_2}}}$.
+    As a result, $\vl'''$ must be reachable in $\me_2 \comp \me_1$ which is a contradiction as it maps to the unreachable segment by $\anyLF{\ureach{\me_2}}\compl{\anyLF{\reach{\me_2}}}$.
 \end{proof}
 
-\begin{lemma}[Disconnectedness Preservation and L.I.G.U.]\label{lem:dcon-ligu}
+\begin{lemma}[Unreachable Location Preservation and L.I.G.U.]\label{lem:ul-pres-ligu}
     A diagram of the form
     \begin{tikzcd}
         & {\mwlA_1} 
@@ -139,7 +139,7 @@ We intent to capture the idea that allocations only introduce concrete locations
     \\
         & {\mwlA_3}
     \end{tikzcd}
-    s.t. $\me_2$ preserves the disconnectivity of $\me_1$ implies that it is a L.I.G.U.
+    s.t. $\me_2$ preserves the unreachable locations of $\me_1$ implies that it is a L.I.G.U.
 \end{lemma}
 \begin{proof}
     We first show that $\me_2'$ is variable surjective.
@@ -161,7 +161,7 @@ We intent to capture the idea that allocations only introduce concrete locations
     for otherwise the square of $\me_2'$ would not commute.
 
     By \cref{lem:lic-vpres}, we need to show that both $\concLF\dash$ and $\anyLF\dash$ images are L.I.C. 
-    Notice that by \cref{lem:dcon-pres-prop-equiv}, its $\anyLF\dash$-image is a pullback, 
+    Notice that by \cref{lem:ul-pres-prop-equiv}, its $\anyLF\dash$-image is a pullback, 
     and by \cref{lem:pullback-vpres} we have that the $\wlinstU$-image is a pullback in $\worldletC$,
     and so the $\concLF\dash$-image is a pullback as well. 
 
@@ -169,7 +169,7 @@ We intent to capture the idea that allocations only introduce concrete locations
     We show that $\concLF\dash$-image of the cospan is jointly surjective which implies that the $\anyLF\dash$-image is jointly surjective
     by the variable surjective property of $\me_2'$ (\cref{lem:vrefl-prop}).
 
-    Joint surjectivity at $\concLF\dash$ is immediate from \cref{lem:alloc-epi}, every $\vl : \vC \in \concLF{\mwlA_3} \ominus \concLF{\uncon{\me_2 \comp \me_1}}$ 
+    Joint surjectivity at $\concLF\dash$ is immediate from \cref{lem:alloc-epi}, every $\vl : \vC \in \concLF{\mwlA_3} \ominus \concLF{\ureach{\me_2 \comp \me_1}}$ 
     factors through $\concLF{\mwlA_2} \ominus \concLF{\me_1}$ and so it is in the image of $\concLF{\me_2}$.
 \end{proof}
 
@@ -334,7 +334,7 @@ Equivalence of resultlets is a direct generalisation of the quotient employed by
 
 \begin{figure}[ht]
 \def\isFO{\text{ is FO}}
-\def\isCon{\text{ is connected}}
+\def\isRsurj{\text{ is R-surjective}}
 \begin{mathpar}
     \inferrule{}{\vr \iso \vr}
 
@@ -358,7 +358,7 @@ Equivalence of resultlets is a direct generalisation of the quotient employed by
 
     \inferrule{\vr \iso_\vA \vr'}{\typeRes(\vA)(\me)(\vr) \iso_\vA \typeRes(\vA)(\me)(\vr')}
 
-    \inferrule{\me\isCon \and \Gamma\isFO}{\typeRes(\Gamma\anyLF\dash \times \heapletF)(\me)(\repr\vr) \iso_\Gamma \repr{\typeRes(\Gamma\anyLF\dash \times \heapletF)(\me)(\vr)}}
+    \inferrule{\me\isRsurj \and \Gamma\isFO}{\typeRes(\Gamma\anyLF\dash \times \heapletF)(\me)(\repr\vr) \iso_\Gamma \repr{\typeRes(\Gamma\anyLF\dash \times \heapletF)(\me)(\vr)}}
 
     \inferrule{}{\typeRes(\vA)(\me' \comp \me)(\vr) \iso \typeRes(\vA)(\me')(\typeRes(\vA)(\me)(\vr)}
 
@@ -630,7 +630,7 @@ For $\phi \in \monFLS\vX\vw$, $\vX : \worldC \to \setC$, partition $\cov$ over $
 we say that $\cov$ and $\ev$ realise $\phi$, $\realise\cov\ev[\Sigma]\phi$, if
 for every rooted heap $\me :\, \varL\vw \to \concL{\hat\vw}$, we have
 \[ \phi\,\pair{\anyLF\me}{\mvarM_\me} = \quot_{\hat\vw}(\typeRes(\vX\anyLF\dash \times \heapletF)(\tilde\me)(\proj_{\indF{\tilde\me}(\star)} \ev)) \]  
-where the morphism $\tilde\me : \mwlA_{\indF{\tilde\me}(\star)} \to \concL{\hat\vw}$ is given by completeness.
+where the morphism $\tilde\me : \mwlA_{\indF{\tilde\me}(\star)} \to \concL{\hat\vw}$ is given the covering property.
 \end{definition}
 
 \begin{lemma}[Uniqueness of Realisation]\label{lem:uniq-realise}

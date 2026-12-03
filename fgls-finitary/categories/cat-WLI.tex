@@ -274,31 +274,31 @@ So thinking contrapositively, \cref{lem:uninh-loc-uninh-worldlet} says that if $
 
 \subsubsection{Reachability}
 
-A concept that becomes relevant when we introduce instantiation data with location variables is the notion of reachable and unreachable locations.
+A concept that becomes relevant when we introduce instantiation data with location variables is the notion of reachable and ureachable locations.
 We talk about (un)reachable concrete locations and (un)reachable location variables, where reachability refers to whether we can reach the location by traversing the heap starting from a given concrete location.
 
 \begin{definition}[Reachable Locations]\label{def:reach-loc}
     The reachable locations from $\vw \xto\tau \anyLF\mwlA$ w.r.t. a worldlet heap $\mvarM : \heapletF(\mwlA)$
-    is the least $\vw^\reach \xto{\tau^\ureach} \anyLF\mwlA$ such that
+    is the least $\vw_{\reach{\tau,\mvarM}} \xto{\ureach\tau} \anyLF\mwlA$ such that
     \begin{enumerate}[(i)]
-        \item World $\vw$ factors through $\vw^\reach$
+        \item World $\vw$ factors through $\vw_{\reach{\tau,\mvarM}}$
             \begin{center}
-                \begin{tikzcd} {\vw} \ar[dr, "\exists{\tau^\reach}"'] \ar[r, "\tau"] & {\anyLF\mwlA} \\ 
-                                    & {\vw^\reach} \ar[u, "\tau^\ureach"'] 
-             k   \end{tikzcd}
+                \begin{tikzcd} {\vw} \ar[dr, "\exists{\reach\tau}"'] \ar[r, "\tau"] & {\anyLF\mwlA} \\ 
+                                    & {\vw_{\reach{\tau,\mvarM}}} \ar[u, "\ureach\tau"'] 
+                 \end{tikzcd}
             \end{center}
-            \item For every $\vl : \vC \in \vw^\reach \pltimes{\anyLF\mwlA} \concLF\mwlA$ \ie every reachable concrete location, the locations in cell $\vd = \proj_{\res_{\concLF\mwlA}\tau^\ureach(\vl)} \mvarM$ are contained in $\vw^\reach$
+        \item For every $\vl : \vC \in \vw_{\reach{\tau,\mvarM}} \pltimes{\anyLF\mwlA} \concLF\mwlA$ \ie every reachable concrete location, the locations in cell $\vd = \proj_{\res_{\concLF\mwlA}\ureach\tau(\vl)} \mvarM$ are contained in $\vw_{\reach{\tau,\mvarM}}$
             \begin{center}
                 \begin{tikzcd}
-                    {1} \ar[r, "\vd"] \ar[dr, "\exists \vd^\reach"'] &  {\sem{\phi(\vC)}{\anyLF\mwlA}} \\
-                                                                  & {\sem{\phi(\vC)}\vw^\reach} \ar[u, "\sem{\phi(\vC)}{\tau^\ureach}"']
+                    {1} \ar[r, "\vd"] \ar[dr, "\exists \reach\vd"'] &  {\sem{\phi(\vC)}{\anyLF\mwlA}} \\
+                                                                    & {\sem{\phi(\vC)}\vw_{\reach{\tau,\mvarM}}} \ar[u, "\sem{\phi(\vC)}{\ureach\tau}"']
                 \end{tikzcd}
             \end{center}
     \end{enumerate}
     Least here means that for any other compatible $\tau' : \vw' \to \anyLF\mwlA$,
-    there exists a unique $\vh : \vw^\reach \to \vw'$ that satisfies $\tau' \comp \vh = \tau^\ureach$.
+    there exists a unique $\vh : \vw_{\reach{\tau,\mvarM}} \to \vw'$ that satisfies $\tau' \comp \vh = \ureach\tau$.
 
-    We refer to $\vw^\reach$ as the reachable locations and $\anyLF\mwlA \ominus \tau^\ureach$ as the unreachable ones.
+    We refer to $\vw_{\reach{\tau,\mvarM}}$ as the reachable locations and $\anyLF\mwlA \ominus \ureach\tau$ as the ureachable ones.
 \end{definition}
 
 \begin{example}\label{ex:reach-loc}
@@ -313,7 +313,7 @@ We talk about (un)reachable concrete locations and (un)reachable location variab
         \draw[ptr] ($ (a.center) + (0,-\gap pt) $) to ++\east to ++\south to ($ (b.east) + (0,-\gap pt) $);
     \end{tikzpicture}
     \end{center}
-    The least $\tau^\ureach$ is $\vl_1,\vl_2 \inclto \vl_1,\vl_2,\vl_3$ since $\vc$ is not reachable from $\vl_1$.
+    The least $\ureach\tau$ is $\vl_1,\vl_2 \inclto \vl_1,\vl_2,\vl_3$ since $\vl_3$ is not reachable from $\vl_1$.
     Notice that $\vl_1 \inclto \vl_1,\vl_2,\vl_3$ is not the least as it does not satisfy condition (ii) for $\vl_1$.
 \end{example}
 
@@ -326,7 +326,7 @@ We give an alternative, algorithmic description of reachability (\cref{def:reach
     is called a \emph{heaplet walk} if
     \[ \All{\vi < \vn} \concLF\mwlA(\vl_{\vi+1}) \isIn \proj_{\vl_\vi} \mvarM  \LAnd \vl \isIn \proj_{\vl_\vn} \mvarM \]
     and it contains \emph{no duplicate locations}
-    \[ \All{\vi, \vj \le \vn} \vi \neq \vj \implies \vl_\vi \neq \vl_\vj \LAnd \All{\vi \le \vn} \concLF\mwlA(\vl_\vi) \neq \vc \]
+    \[ \All{\vi, \vj \le \vn} \vi \neq \vj \implies \vl_\vi \neq \vl_\vj \LAnd \All{\vi \le \vn} \concLF\mwlA(\vl_\vi) \neq \vl \]
 
     The proposition $\vl \isIn \vd$ for some $\vl \in \vw$, and $\vd \in \sem{\ctype\vC}(\vw)$, 
     states that location $\vl$ is accessed inside cell $\vd$.
@@ -351,15 +351,15 @@ For brevity, we avoid defining this directly but the intuition should be clear.
 
 \begin{definition}[Reachable Locations via Heaplet Walks]\label{def:reach-loc-hwalks}
     The reachable locations from $\vw \xto\tau \anyLF\mwlA$ w.r.t. a worldlet heap $\mvarM : \heapletF(\mwlA)$
-    is a $\vw^\reach \xto{\tau^\ureach} \anyLF\mwlA$ that satisfies
+    is a $\vw_{\reach{\tau,\mvarM}} \xto{\ureach\tau} \anyLF\mwlA$ that satisfies
     \begin{enumerate}[(i)]
-        \item World $\vw$ factors through $\vw^\reach$
+        \item World $\vw$ factors through $\vw_{\reach{\tau,\mvarM}}$
             \begin{center}
-                \begin{tikzcd} {\vw} \ar[dr, "\exists{\tau^\reach}"'] \ar[r, "\tau"] & {\anyLF\mwlA} \\ 
-                                    & {\vw^\reach} \ar[u, "\tau^\ureach"'] 
+                \begin{tikzcd} {\vw} \ar[dr, "\exists{\reach\tau}"'] \ar[r, "\tau"] & {\anyLF\mwlA} \\ 
+                                    & {\vw_{\reach{\tau,\mvarM}}} \ar[u, "\ureach\tau"'] 
                 \end{tikzcd}
             \end{center}
-        \item For every $\vl' : \vC \in \anyLF\mwlA$, $\vl' \in \img{\tau^\ureach} \iff \vl' \text{ is reachable from a } \tau(\vl)$
+        \item For every $\vl' : \vC \in \anyLF\mwlA$, $\vl' \in \img{\ureach\tau} \iff \vl' \text{ is reachable from a } \tau(\vl)$
         \end{enumerate}
 \end{definition}
 
@@ -372,107 +372,106 @@ For brevity, we avoid defining this directly but the intuition should be clear.
     \cref{def:reach-loc} $\implies$ \cref{def:reach-loc-hwalks}) 
 
     Direction $\To$) 
-    Let $\vl' : \vC \in \vw^\reach$.
-    If $\tau^\ureach(\vl') \in \img\tau$ we are done as then $\vl'$ is reachable from itself. 
-    If $\tau^\ureach(\vl') \not\in \img\tau$, we enumerate all heaplet walks $\vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \tau^\ureach(\vl') : \vC$ of at most $\card{\vw^\reach}$ length, 
-    that further satisfy $\All\vi \mwlA(\vl_\vi) \in \img{\tau^\ureach}$.
-    There must exist at least one such heaplet walk as then $\vw^\reach \setDiff \{\vl'\}$ would be the least world.
+    Let $\vl' : \vC \in \vw_{\reach{\tau,\mvarM}}$.
+    If $\ureach\tau(\vl') \in \img\tau$ we are done as then $\vl'$ is reachable from itself. 
+    If $\ureach\tau(\vl') \not\in \img\tau$, we enumerate all heaplet walks $\vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \ureach\tau(\vl') : \vC$ of at most $\card{\vw_{\reach{\tau,\mvarM}}}$ length, 
+    that further satisfy $\All\vi \mwlA(\vl_\vi) \in \img{\ureach\tau}$.
+    There must exist at least one such heaplet walk as then $\vw_{\reach{\tau,\mvarM}} \setDiff \{\vl'\}$ would be the least world.
     If any of these heaplet walks has $\mwlA(\vl_0) \in \img\tau$ we are done.  
-    Otherwise collect all $\vl_\vi$ in all the enumerated heaplet walks and remove them from $\vw^\reach$, call this $\hat\vw^\reach$.
-    We show that $\hat\vw^\reach$ would be the least world which would be a contradiction.
-    Take a $\vl'' \in \hat\vw^\reach \pltimes{\anyLF\mwlA} \concLF\mwlA$, and consider the locations in $\vd_{\vl''}$.
-    If $\vd_{\vl''}$ contains a location $\vl'''$ which is not in $\hat\vw^\reach$ it would mean that $\vl'''$ is part of a heaplet walk generated above. 
-    Since the heaplet walks do not contain duplicates it must be less than $\card{\vw^\reach}$ and thus we can extend that heaplet walk with $\vl'$.
-    So that would be a contradiction that $\vl' \in \hat\vw^\reach$.
-    And so $\hat\vw^\reach$ is the least world which is itself a contradiction and so there must exist at least one heaplet walk with $\concLF\mwlA(\vl_0) \in \img\tau$.
+    Otherwise collect all $\vl_\vi$ in all the enumerated heaplet walks and remove them from $\vw_{\reach{\tau,\mvarM}}$, call this $\hat\vw$.
+    We show that $\hat{\vw}$ would be the least world which would be a contradiction.
+    Take a $\vl'' \in \hat{\vw} \pltimes{\anyLF\mwlA} \concLF\mwlA$, and consider the locations in $\vd_{\vl''}$.
+    If $\vd_{\vl''}$ contains a location $\vl'''$ which is not in $\hat{\vw}$ it would mean that $\vl'''$ is part of a heaplet walk generated above. 
+    Since the heaplet walks do not contain duplicates it must be less than $\card{\vw_{\reach{\tau,\mvarM}}}$ and thus we can extend that heaplet walk with $\vl'$.
+    So that would be a contradiction that $\vl' \in \hat{\vw}$.
+    And so $\hat{\vw}$ is the least world which is itself a contradiction and so there must exist at least one heaplet walk with $\concLF\mwlA(\vl_0) \in \img\tau$.
 
     Direction $\From$) We have that $\vl' : \vC$ is reachable from some $\tau(\vl)$. If $\vl = \vl'$ we are done.
     Otherwise we have a heaplet walk $\vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \vl' : \vC$ with $\concLF\mwlA(\vl_0) \in \img\tau$.
     Proceed by induction on $\vn$. If $\vn = 0$, then $\concLF\mwlA(\vl_0) \in \img\tau$, and so it is also in $\img{\tau^\ureach}$.
-    If $\vl_\vn \in \vw^\reach$ and $\vl_{\vn+1} \in \vd_{\vl_\vn}$, then $\vl_{\vn + 1}$ must also be in $\vw^\reach$ by the  
-    fact that $\vd_{\vl_\vn}$ factors through $\vw^\reach$.
-    So every $\vl_\vi$ is in $\vw^\reach$, and thus $\vl'$ must also be in $\vw^\reach$.
+    If $\vl_\vn \in \vw_{\reach{\tau,\mvarM}}$ and $\vl_{\vn+1} \in \vd_{\vl_\vn}$, then $\vl_{\vn + 1}$ must also be in $\vw_{\reach{\tau,\mvarM}}$ by the  
+    fact that $\vd_{\vl_\vn}$ factors through $\vw_{\reach{\tau,\mvarM}}$.
+    So every $\vl_\vi$ is in $\vw_{\reach{\tau,\mvarM}}$, and thus $\vl'$ must also be in $\vw_{\reach{\tau,\mvarM}}$.
     \nl
     \cref{def:reach-loc-hwalks} $\implies$ \cref{def:reach-loc}) 
-    Consider a $\vl : \vC \in \vw^\reach \pltimes{\anyLF\mwlA} \concLF\mwlA$, and $\vd_\vl \in \sem{\phi(\vC)}\anyLF\mwlA$.
-    Since $\vl$ is in $\vw^\reach$, $\vl$ is reachable from a $\tau(\vl''')$ by assumption, and any location in $\vd_\vl$ will also be reachable 
+    Consider a $\vl : \vC \in \vw_{\reach{\tau,\mvarM}}\pltimes{\anyLF\mwlA} \concLF\mwlA$, and $\vd_\vl \in \sem{\phi(\vC)}\anyLF\mwlA$.
+    Since $\vl$ is in $\vw_{\reach{\tau,\mvarM}}$, $\vl$ is reachable from a $\tau(\vl''')$ by assumption, and any location in $\vd_\vl$ will also be reachable 
     by extending the heaplet walk with that new location.
-    As a result, by the bi-implication, the new location will also be in $\vw^\reach$.
+    As a result, by the bi-implication, the new location will also be in $\vw_{\reach{\tau,\mvarM}}$.
 \end{proof}
 
 \begin{lemma}[Computability of Reachability]\label{lem:reach-loc-dec}
-    $\vw^\reach \xto{\tau^\ureach} \anyLF\mwlA$ exists for every $\vw \xto\tau \anyLF\mwlA$ and is computable.
+    $\vw_{\reach{\tau,\mvarM}}\xto{\ureach\tau} \anyLF\mwlA$ exists for every $\vw \xto\tau \anyLF\mwlA$ and $\mvarM \in \heapletF\mwlA$ and is computable.
 \end{lemma}
 \begin{proof} 
     Intuitively, the algorithm will traverse the heap from $\vw \pltimes{\anyLF\mwlA} \concLF\mwlA$ and return all the locations found including $\img\tau$. 
 \end{proof}
 
-\subsubsection{Connectivity}
+\subsubsection{Surjectivity up to Reachability}
 
-We extend the notion of reachability to morphisms in $\wlinstC$ to characterise morphisms that satisfy 
-(i) all cells in the instantiation data are reachable from locations in its domain, 
-or (ii) none of the cells in the instantiation data are reachable from locations in its domain. 
-We appropriately call morphisms that satisfy (i) as connected, and (ii) as disconnected.
+We extend the notion of reachability to morphisms in $\wlinstC$ to characterise morphisms where \emph{all} locations in the codomain that are not part of the image are
+(i) reachable from locations in the domain, and (ii) not reachable from locations in the domain.
+We appropriately call morphisms that satisfy (i) as reachability surjective (R-surjective) and (ii) as no-where reaching.
 
-We first give a factorisation of morphisms in $\wlinstC$, by factoring out the reachable and unreachable components of a morphism.
+We first give a factorisation of morphisms in $\wlinstC$, by factoring out the reachable and ureachable components of a morphism.
 
-\begin{definition}[Factorisation in $\wlinstC$]\label{def:con-fact}
+\begin{definition}[Factorisation in $\wlinstC$]\label{def:reach-fact}
     For a morphism $\me : \mwlA_1 \to \mwlA_2$, we consider the reachable locations from $\anyLF\me$ w.r.t. $\mvarM_\me : \heapletF(\concLF{\mwlA_2} \ominus \concLF\me \xto{\compl{\concLF\me}} \concLF{\mwlA_2} \xto{\concLF{\mwlA_2}} \anyLF{\mwlA_2})$.
     By \cref{lem:reach-loc-dec} we get 
-    \[ \anyLF{\mwlA_1} \xto{{\anyLF\me}^\reach} \vw^\reach \xto{{\anyLF\me}^\ureach} \anyLF{\mwlA_2} \]
+    \[ \anyLF{\mwlA_1} \xto{\reach{\anyLF\me}} \vw_{\reach{\anyLF\me,\mvarM_\me}} \xto{\ureach{\anyLF\me}} \anyLF{\mwlA_2} \]
 
-    We extend ${\anyLF\me}^\reach$ and ${\anyLF\me}^\ureach$ into morphisms in $\wlinstC$ by taking the \emph{largest possible choice} for the concrete locations,
+    We extend $\reach{\anyLF\me}$ and $\ureach{\anyLF\me}$ into morphisms in $\wlinstC$ by taking the \emph{largest possible choice} for the concrete locations,
     that is, we consider the pullback
     \begin{center}
     \begin{tikzcd}
         {\anyLF{\mwlA_1}} 
-            \ar[r, "{\anyLF\me}^\reach"] \ar[rrr, bend left=40, "\anyLF\me"] 
-            & {\vw^\reach} 
-                \ar[rr, "{\anyLF\me}^\ureach"] 
+            \ar[r, "\reach{\anyLF\me}"] \ar[rrr, bend left=40, "\anyLF\me"] 
+            & {\vw_{\reach{\anyLF\me,\mvarM_\me}}} 
+                \ar[rr, "\ureach{\anyLF\me}"] 
                 && {\anyLF{\mwlA_2}} 
         \\
         {\concLF{\mwlA_1}} 
             \ar[u, "\concLF{\mwlA_1}"] \ar[r, dashed, "\vh"] \ar[rrr, bend right=40, "\concLF\me"] 
-            & {\vw^\reach \pltimes{\anyLF{\mwlA_2}} \concLF{\mwlA_2}} 
+                & {\vw_{\reach{\anyLF\me,\mvarM_\me}} \pltimes{\anyLF{\mwlA_2}} \concLF{\mwlA_2}} 
                 \ar[u] \ar[rr] \pbsquare{urr} 
                 && {\concLF{\mwlA_2}} 
                     \ar[u, "\concLF{\mwlA_2}"']
     \end{tikzcd}
     \end{center}
     where the instantiation data are given by the canonical isomorphism
-    \[ \concLF{\mwlA_2} \ominus \concLF\me \iso (\concLF{\mwlA_2} \ominus \res_{\concLF{\mwlA_2}}{\anyLF\me}^\ureach) 
-                                          \mplus (\vw^\reach \pltimes{\anyLF{\mwlA_2}} \concLF{\mwlA_2} \ominus \vh) \]
+    \[ \concLF{\mwlA_2} \ominus \concLF\me \iso (\concLF{\mwlA_2} \ominus \res_{\concLF{\mwlA_2}}\ureach{\anyLF\me}) 
+    \mplus (\vw_{\reach{\anyLF\me,\mvarM_\me}} \pltimes{\anyLF{\mwlA_2}} \concLF{\mwlA_2} \ominus \vh) \]
     
-    We show that locations $(\vw^\reach \pltimes{\anyLF{\mwlA_2}} \concLF{\mwlA_2}) \ominus \vh$ have cells that access only $\vw^\reach$ from
-    \[ (\vw^\reach \pltimes{\anyLF{\mwlA_2}} \concLF{\mwlA_2}) \ominus \vh \iso \vw^\reach \pltimes{\anyLF{\mwlA_2}} (\concLF{\mwlA_2} \ominus \concLF\me) \]
+    We show that locations $(\vw_{\reach{\anyLF\me,\mvarM_\me}} \pltimes{\anyLF{\mwlA_2}} \concLF{\mwlA_2}) \ominus \vh$ have cells that access only $\vw_{\reach{\anyLF\me,\mvarM_\me}}$ from
+    \[ (\vw_{\reach{\anyLF\me,\mvarM_\me}} \pltimes{\anyLF{\mwlA_2}} \concLF{\mwlA_2}) \ominus \vh \iso \vw_{\reach{\anyLF\me,\mvarM_\me}} \pltimes{\anyLF{\mwlA_2}} (\concLF{\mwlA_2} \ominus \concLF\me) \]
     which follows from pullback pasting
     
     \begin{center}
     \begin{tikzcd}
-        {\vw^\reach} 
-            \ar[r, "{\anyLF\me}^\ureach"] 
+        {\vw_{\reach{\anyLF\me,\mvarM_\me}}} 
+            \ar[r, "\ureach{\anyLF\me}"] 
             & {\anyLF{\mwlA_2}} 
         \\
-        {\vw^\reach \pltimes{\anyLF{\mwlA_2}} \concLF{\mwlA_2}} \pbsquare{ur}
-            \ar[u, "\res_{{\anyLF\me}^\ureach}\concLF{\mwlA_2}"]
-            \ar[r, "\res_{\concLF{\mwlA_2}}{\anyLF\me}^\ureach"]
+        {\vw_{\reach{\anyLF\me,\mvarM_\me}} \pltimes{\anyLF{\mwlA_2}} \concLF{\mwlA_2}} \pbsquare{ur}
+            \ar[u, "\res_{\ureach{\anyLF\me}}\concLF{\mwlA_2}"]
+            \ar[r, "\res_{\concLF{\mwlA_2}}\ureach{\anyLF\me}"]
             & {\concLF{\mwlA_2}}
                 \ar[u, "\concLF{\mwlA_2}"']
         \\
-        {(\vw^\reach \pltimes{\anyLF{\mwlA_2}} \concLF{\mwlA_2}) \ominus \vh} \pbsquare{ur}
+        {(\vw_{\reach{\anyLF\me,\mvarM_\me}} \pltimes{\anyLF{\mwlA_2}} \concLF{\mwlA_2}) \ominus \vh} \pbsquare{ur}
             \ar[u, "\compl\vh"]
-            \ar[r, "\res_{\concLF{\mwlA_2}}{\anyLF\me}^\ureach"' yshift=-2pt]
+            \ar[r, "\res_{\concLF{\mwlA_2}}\ureach{\anyLF\me}"' yshift=-2pt]
             & {\concLF{\mwlA_2} \ominus \concLF\me}
                 \ar[u, "\compl{\concLF\me}"']
     \end{tikzcd}
     \end{center}
 
-    and so \cref{def:reach-loc} gives us the factoring of the cells through $\vw^\reach$.
+    and so \cref{def:reach-loc} gives us the factoring of the cells through $\vw_{\reach{\anyLF\me,\mvarM_\me}}$.
 \end{definition}
 
 \begin{notation}
-    For a morphism $\me : \mwlA_1 \to \mwlA_2$, we write $\con\me : \mwlA_1 \to \mwlA_{\con\me}$ and $\uncon\me : \mwlA_{\con\me} \to \mwlA_2$ for its factorisation given by \cref{def:con-fact}.
-    We also write $\mwlA_{\uncon\me} \eqdef \mwlA_2 \ominus \uncon\me$.
+    For a morphism $\me : \mwlA_1 \to \mwlA_2$, we write $\reach\me : \mwlA_1 \to \mwlA_{\reach\me}$ and $\ureach\me : \mwlA_{\reach\me} \to \mwlA_2$ for its factorisation given by \cref{def:reach-fact}.
+    We also write $\mwlA_{\ureach\me} \eqdef \mwlA_2 \ominus \ureach\me$.
 \end{notation}
 
 \begin{example}
@@ -487,7 +486,7 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
         \draw[ptr] ($ (a.center) + (0,-\gap pt) $) to ++\east to ++\south to ($ (b.east) + (0,-\gap pt) $);
     \end{tikzpicture}
 
-    Its reachable/unreachable factoring given by \cref{def:con-fact} is $\varL\vl \to \concL{\vl,\vl'} \to \anyL{\vl,\vl'}{\vl''}$
+    Its reachable/ureachable factoring given by \cref{def:reach-fact} is $\varL\vl \to \concL{\vl,\vl'} \to \anyL{\vl,\vl'}{\vl''}$
     with data
     \begin{tikzpicture}
         \node[ccell=$\vl$] (a) {};
@@ -496,148 +495,148 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
     \end{tikzpicture} for the reachable morphism.
 \end{example}
 
-\begin{definition}[Connected morphisms]\label{def:connected-morph}
-    A morphism $\me : \mwlA_1 \to \mwlA_2$ is said to be connected if $\uncon\me$ is an isomorphism.
+\begin{definition}[R-Surjective morphisms]\label{def:rsurj-morph}
+    A morphism $\me : \mwlA_1 \to \mwlA_2$ is said to be reachability surjective if $\ureach\me$ is an isomorphism.
 \end{definition}
-\begin{definition}[Disconnected morphisms]
-    A morphism $\me : \mwlA_1 \to \mwlA_2$ is said to be disconnected if $\con\me$ is an isomorphism.
+\begin{definition}[No-Where Reaching morphisms]
+    A morphism $\me : \mwlA_1 \to \mwlA_2$ is said to be no-where reaching if $\reach\me$ is an isomorphism.
 \end{definition}
 
-\begin{lemma}[Factoring Connectedness]\label{lem:con-fact-is-con}
-    For a morphism $\me : \mwlA_1 \to \mwlA_2$, its $\con\me$ part is connected.
+\begin{lemma}[Factoring R-surjectivity]\label{lem:reach-fact-is-rsurj}
+    For a morphism $\me : \mwlA_1 \to \mwlA_2$, its $\reach\me$ part is R-surjective.
 \end{lemma}
 \begin{proof}
     We have the diagram
     \begin{tikzcd}
-        {\mwlA_1} \ar[rr, "\con\me"] \ar[dr, "\con{\con\me}"'] 
-                && {\mwlA_{\con\me}} \ar[r, "\uncon\me"] 
+        {\mwlA_1} \ar[rr, "\reach\me"] \ar[dr, "\reach{\reach\me}"'] 
+                && {\mwlA_{\reach\me}} \ar[r, "\ureach\me"] 
                     & {\mwlA_2}
         \\
-                & {\mwlA_{\con{\con\me}}} \ar[ur, "\uncon{\con\me}"']
-    \end{tikzcd} and we want to show that $\uncon{\con\me}$ is iso.
+                & {\mwlA_{\reach{\reach\me}}} \ar[ur, "\ureach{\reach\me}"']
+    \end{tikzcd} and we want to show that $\ureach{\reach\me}$ is iso.
 
-    It is enough to show that $\anyLF{\uncon{\con\me}}$ is iso, as $\concLF{\uncon{\con\me}}$ is given by the pullback
+    It is enough to show that $\anyLF{\ureach{\reach\me}}$ is iso, as $\concLF{\ureach{\reach\me}}$ is given by the pullback
     \begin{center}
     \begin{tikzcd}
-        {\anyLF{\mwlA_{\con{\con\me}}}} 
-            \ar[r, "\anyLF{\uncon{\con\me}}"] 
-            & {\anyLF{\mwlA_{\con\me}}}
+        {\anyLF{\mwlA_{\reach{\reach\me}}}} 
+            \ar[r, "\anyLF{\ureach{\reach\me}}"] 
+            & {\anyLF{\mwlA_{\reach\me}}}
         \\
-        {\concLF{\mwlA_{\con{\con\me}}}} \pbsquare{ur}
-            \ar[u] \ar[r, "\concLF{\uncon{\con\me}}"']
-            & {\concLF{\mwlA_{\con\me}}} 
-                \ar[u, "\concLF{\mwlA_{\con\me}}"']
+        {\concLF{\mwlA_{\reach{\reach\me}}}} \pbsquare{ur}
+            \ar[u] \ar[r, "\concLF{\ureach{\reach\me}}"']
+            & {\concLF{\mwlA_{\reach\me}}} 
+                \ar[u, "\concLF{\mwlA_{\reach\me}}"']
     \end{tikzcd}
     \end{center}
-    and so if $\anyLF{\uncon{\con\me}}$ is iso, so is $\concLF{\uncon{\con\me}}$.
+    and so if $\anyLF{\ureach{\reach\me}}$ is iso, so is $\concLF{\ureach{\reach\me}}$.
 
     We proceed by showing that 
-    \[ \anyLF{\mwlA_1} \xto{\anyLF{\con{\con\me}}} \anyLF{\mwlA_{\con{\con\me}}} (\xto{\anyLF{\uncon{\con\me}}} \anyLF{\mwlA_{\con\me}} \xto{\anyLF{\uncon\me}} \anyLF{\mwlA_2}) \] 
+    \[ \anyLF{\mwlA_1} \xto{\anyLF{\reach{\reach\me}}} \anyLF{\mwlA_{\reach{\reach\me}}} (\xto{\anyLF{\ureach{\reach\me}}} \anyLF{\mwlA_{\reach\me}} \xto{\anyLF{\ureach\me}} \anyLF{\mwlA_2}) \] 
     satisfies \cref{def:reach-loc} for $\anyLF{\mwlA_1} \xto{\anyLF\me} \anyLF{\mwlA_2}$ and $\mvarM_\me$.
-    As a result, by the least property of \cref{def:reach-loc} for $\anyLF{\con\me}$, we get that $\anyLF{\uncon{\con\me}}$ must be iso.
+    As a result, by the least property of \cref{def:reach-loc} for $\anyLF{\reach\me}$, we get that $\anyLF{\ureach{\reach\me}}$ must be iso.
 
     Property (i) is immediate, and so consider property (ii).
-    Consider $\vl : \vC \in (\concLF{\mwlA_2} \ominus \concLF\me) \pltimes{\anyLF{\mwlA_2}} \anyLF{\mwlA_{\con{\con\me}}}$,
+    Consider $\vl : \vC \in (\concLF{\mwlA_2} \ominus \concLF\me) \pltimes{\anyLF{\mwlA_2}} \anyLF{\mwlA_{\reach{\reach\me}}}$,
     where the pullback is given by
     \begin{center}
         \begin{tikzcd}
-        {\anyLF{\mwlA_{\con{\con\me}}}}
-            \ar[r, "\anyLF{\uncon{\con\me}}"] 
-            & {\anyLF{\mwlA_{\con\me}}} 
-                \ar[r, "\anyLF{\uncon\me}"] 
+        {\anyLF{\mwlA_{\reach{\reach\me}}}}
+            \ar[r, "\anyLF{\ureach{\reach\me}}"] 
+            & {\anyLF{\mwlA_{\reach\me}}} 
+                \ar[r, "\anyLF{\ureach\me}"] 
                 & {\anyLF{\mwlA_2}}
         \\
-        {\concLF{\mwlA_{\con{\con\me}}}} \pbsquare{ur}
+        {\concLF{\mwlA_{\reach{\reach\me}}}} \pbsquare{ur}
             \ar[u]
-            \ar[r, "\concLF{\uncon{\con\me}}"'] 
-            & {\concLF{\mwlA_{\con\me}}} \pbsquare{ur}
+            \ar[r, "\concLF{\ureach{\reach\me}}"'] 
+            & {\concLF{\mwlA_{\reach\me}}} \pbsquare{ur}
                 \ar[u]
-                \ar[r, "\concLF{\uncon\me}"'] 
+                \ar[r, "\concLF{\ureach\me}"'] 
                 & {\concLF{\mwlA_2}}
                     \ar[u, "\concLF{\mwlA_2}"']
         \\
-        {\concLF{\mwlA_{\con{\con\me}}} \ominus \concLF{\con{\con\me}}} \pbsquare{ur}
-            \ar[u, "\compl{\concLF{\con{\con\me}}}"]
-            \ar[r, "\concLF{\uncon{\con\me}}"]
-                & {\concLF{\mwlA_{\con\me}} \ominus \concLF{\con\me}} \pbsquare{ur}
-                    \ar[u, "\compl{\concLF{\con\me}}"]
-                    \ar[r, "\concLF{\uncon\me}"]
+        {\concLF{\mwlA_{\reach{\reach\me}}} \ominus \concLF{\reach{\reach\me}}} \pbsquare{ur}
+            \ar[u, "\compl{\concLF{\reach{\reach\me}}}"]
+            \ar[r, "\concLF{\ureach{\reach\me}}"]
+                & {\concLF{\mwlA_{\reach\me}} \ominus \concLF{\reach\me}} \pbsquare{ur}
+                    \ar[u, "\compl{\concLF{\reach\me}}"]
+                    \ar[r, "\concLF{\ureach\me}"]
                 & {\concLF{\mwlA_2} \ominus \concLF\me}
                     \ar[u, "\compl{\concLF\me}"]
         \end{tikzcd}
     \end{center}
-    which we use to prove that cell $\vl$ has locations in $\anyLF{\mwlA_{\con\con\me}}$
+    which we use to prove that cell $\vl$ has locations in $\anyLF{\mwlA_{\reach\reach\me}}$
     \begin{align*}
-        \proj_{\concLF{\uncon\me}\concLF{\uncon{\con\me}}(\vl)} \mvarM_\me
-            & = \sem{\phi(\vC)}\anyLF{\uncon\me}(\proj_{\concLF{\uncon{\con\me}}(\vl)} \mvarM_{\con\me}) \\
-            & = \sem{\phi(\vC)}\anyLF{\uncon\me}(\sem{\phi(\vC)}\anyLF{\uncon{\con\me}}(\proj_{\vl} \mvarM_{\con{\con\me}}))
+        \proj_{\concLF{\ureach\me}\concLF{\ureach{\reach\me}}(\vl)} \mvarM_\me
+            & = \sem{\phi(\vC)}\anyLF{\ureach\me}(\proj_{\concLF{\ureach{\reach\me}}(\vl)} \mvarM_{\reach\me}) \\
+            & = \sem{\phi(\vC)}\anyLF{\ureach\me}(\sem{\phi(\vC)}\anyLF{\ureach{\reach\me}}(\proj_{\vl} \mvarM_{\reach{\reach\me}}))
     \end{align*}
 \end{proof}
 
-\begin{lemma}[Factoring and Variable Preservation]\label{lem:con-fact-is-vpres}
-    For a morphism $\me : \mwlA_1 \to \mwlA_2$, its $\uncon\me$ part is variable preserving.
+\begin{lemma}[Factoring and Variable Preservation]\label{lem:reach-fact-is-vpres}
+    For a morphism $\me : \mwlA_1 \to \mwlA_2$, its $\ureach\me$ part is variable preserving.
 \end{lemma}
 \begin{proof}
-    Morphism $\uncon\me$ is given by the following diagram
+    Morphism $\ureach\me$ is given by the following diagram
     \begin{center}
     \begin{tikzcd}
-        {\anyLF{\mwlA_1}} \ar[r, "\anyLF{\con\me}"] \ar[rr, bend left=40, "\anyLF\me"] & {\anyLF{\mwlA_\me}} \ar[r, "\anyLF{\uncon\me}"] & {\anyLF{\mwlA_2}} \\
-        {\concLF{\mwlA_1}} \ar[u, "\concLF{\mwlA_1}"] \ar[r, dashed, "\concLF{\con\me}"'] \ar[rr, bend right=40, "\concLF\me"] & {\concLF{\mwlA_\me}} \ar[u, "\concLF{\mwlA_\me}"] \ar[r, "\concLF{\uncon\me}"'] \pbsquare{ur} & {\concLF{\mwlA_2}} \ar[u, "\concLF{\mwlA_2}"']
+        {\anyLF{\mwlA_1}} \ar[r, "\anyLF{\reach\me}"] \ar[rr, bend left=40, "\anyLF\me"] & {\anyLF{\mwlA_\me}} \ar[r, "\anyLF{\ureach\me}"] & {\anyLF{\mwlA_2}} \\
+        {\concLF{\mwlA_1}} \ar[u, "\concLF{\mwlA_1}"] \ar[r, dashed, "\concLF{\reach\me}"'] \ar[rr, bend right=40, "\concLF\me"] & {\concLF{\mwlA_\me}} \ar[u, "\concLF{\mwlA_\me}"] \ar[r, "\concLF{\ureach\me}"'] \pbsquare{ur} & {\concLF{\mwlA_2}} \ar[u, "\concLF{\mwlA_2}"']
     \end{tikzcd}
     \end{center}
-    which by \cref{lem:vpres-prop} since $\uncon\me$ is a pullback it is also variable preserving.
+    which by \cref{lem:vpres-prop} since $\ureach\me$ is a pullback it is also variable preserving.
 \end{proof}
 
 \begin{lemma}[Epimorphisms in $\wlinstC$]\label{lem:epis-wlinstC}
-   A morphism $\me : \mwlA_1 \to \mwlA_2$ in $\wlinstC$ is epi iff $\me$ is connected.
+   A morphism $\me : \mwlA_1 \to \mwlA_2$ in $\wlinstC$ is epi iff $\me$ is R-surjective.
 \end{lemma}
 \begin{proof}\nl
     $\to$)  
-    From \cref{def:con-fact} we can factor $\me$ into $\mwlA_1 \xto{\con\me} \mwlA_\me \xto{\uncon\me} \mwlA_2$ and
-    to show that $\me$ is connected it is enough to show that $\anyLF{\uncon\me}$ is surjective.
+    From \cref{def:reach-fact} we can factor $\me$ into $\mwlA_1 \xto{\reach\me} \mwlA_\me \xto{\ureach\me} \mwlA_2$ and
+    to show that $\me$ is R-surjective it is enough to show that $\anyLF{\ureach\me}$ is surjective.
 
-    By \cref{lem:con-fact-is-vpres} we form morphisms $1 \mplus \incl_1$ and $1 \mplus \incl_2$ in $\wlinstC$
+    By \cref{lem:reach-fact-is-vpres} we form morphisms $1 \mplus \incl_1$ and $1 \mplus \incl_2$ in $\wlinstC$
     \begin{center}
     \begin{tikzcd}
-            & {\anyLF{\mwlA_\me} \mplus (\anyLF{\mwlA_2} \ominus \anyLF{\uncon\me})} 
+            & {\anyLF{\mwlA_\me} \mplus (\anyLF{\mwlA_2} \ominus \anyLF{\ureach\me})} 
                 \ar[rr, shift left=1, "1 \mplus \incl_1"] \ar[rr, shift right=1, "1 \mplus \incl_2"'] 
-                && {\anyLF{\mwlA_\me} \mplus \Exp{(\anyLF{\mwlA_2} \ominus \anyLF{\uncon\me})}2}
+                && {\anyLF{\mwlA_\me} \mplus \Exp{(\anyLF{\mwlA_2} \ominus \anyLF{\ureach\me})}2}
             \\
         {\mwlA_2} 
             \ar[r, phantom, "\iso_{\mathsf{r}}" xshift=-28pt] 
             & {}
             \\
-            & {\concLF{\mwlA_\me} \mplus (\concLF{\mwlA_2} \ominus \concLF{\uncon\me})} 
-                \ar[uu, "\concLF{\mwlA_\me} \mplus \concLF{\mwlA_2}\res|{\uncon\me}"] 
+            & {\concLF{\mwlA_\me} \mplus (\concLF{\mwlA_2} \ominus \concLF{\ureach\me})} 
+                \ar[uu, "\concLF{\mwlA_\me} \mplus \concLF{\mwlA_2}\res|{\ureach\me}"] 
                 \ar[rr, shift left=1, "1 \mplus \incl_1"] 
                 \ar[rr, shift right=1, "1 \mplus \incl_2"']    
-                && {\concLF{\mwlA_\me} \mplus \Exp{(\concLF{\mwlA_2} \ominus \concLF{\uncon\me})}2}
-                    \ar[uu, "\concLF{\mwlA_\me} \mplus \Exp{\concLF{\mwlA_2}\res|{\uncon\me}}2"']
+                && {\concLF{\mwlA_\me} \mplus \Exp{(\concLF{\mwlA_2} \ominus \concLF{\ureach\me})}2}
+                    \ar[uu, "\concLF{\mwlA_\me} \mplus \Exp{\concLF{\mwlA_2}\res|{\ureach\me}}2"']
     \end{tikzcd}
     \end{center}
-    with data $\mvarM_{1 \mplus \incl_\vi} = \dheapF(\iso, 1 \oplus \incl_{\vi \mod 2 + 1} \comp \anyLF{\iso_{\mathsf{r}}})(\mvarM_{\uncon\me})$.
-    The data $\mvarM_{(1 \oplus \incl_\vi) \comp \uncon\me}$ results in two copies of $\mvarM_{\uncon\me}$ and so
-    $\mvarM_{(1 \oplus \incl_1) \comp \uncon\me} = \mvarM_{(1 \oplus \incl_2) \comp \uncon\me}$. 
+    with data $\mvarM_{1 \mplus \incl_\vi} = \dheapF(\iso, 1 \oplus \incl_{\vi \mod 2 + 1} \comp \anyLF{\iso_{\mathsf{r}}})(\mvarM_{\ureach\me})$.
+    The data $\mvarM_{(1 \oplus \incl_\vi) \comp \ureach\me}$ results in two copies of $\mvarM_{\ureach\me}$ and so
+    $\mvarM_{(1 \oplus \incl_1) \comp \ureach\me} = \mvarM_{(1 \oplus \incl_2) \comp \ureach\me}$. 
     As a result 
     \begin{align*}
-        (1 \oplus \incl_1) \comp \uncon\me & = (1 \oplus \incl_2) \comp \uncon\me \implies \\
+        (1 \oplus \incl_1) \comp \ureach\me & = (1 \oplus \incl_2) \comp \ureach\me \implies \\
         (1 \oplus \incl_1) \comp \me        & = (1 \oplus \incl_2) \comp \me \implies \\
         1 \oplus \incl_1                    & = 1 \oplus \incl_2 \implies \\
-        \anyLF{\uncon\me}                   &\text{ is surjective} \implies \\
-        \uncon\me                          &\text{ is iso} \\
+        \anyLF{\ureach\me}                   &\text{ is surjective} \implies \\
+        \ureach\me                          &\text{ is iso} \\
     \end{align*}
 
     $\from$) Consider $\me_1 \comp \me = \me_2 \comp \me$.
              We show that $\anyLF{\me_1} = \anyLF{\me_2}$ which in turn implies $\me_1 = \me_2$.
 
-             Consider $\vl' : \vC \in \anyLF{\mwlA_2}$, which by connectedness gives us a $\vl : \vC \in \anyLF{\mwlA_\me}$ s.t. $\anyLF{\uncon\me}(\vl) = \vl'$.
-             If $\vl$ is in the image of $\anyLF{\con\me}$ we are done.
+             Consider $\vl' : \vC \in \anyLF{\mwlA_2}$, which by reachability gives us a $\vl : \vC \in \anyLF{\mwlA_\me}$ s.t. $\anyLF{\ureach\me}(\vl) = \vl'$.
+             If $\vl$ is in the image of $\anyLF{\reach\me}$ we are done.
              Otherwise by \cref{lem:reach-loc-prop-equiv} we have a heaplet walk $\vl_0 : \vC_0, \hdots, \vl_\vn : \vC_\vn, \vl : \vC$
-             along $\mvarM_{\mwlA_\me}$ where $\concLF{\mwlA_\me}(\vl_0) \in \img{\anyLF{\con\me}}$.
+             along $\mvarM_{\mwlA_\me}$ where $\concLF{\mwlA_\me}(\vl_0) \in \img{\anyLF{\reach\me}}$.
 
              We proceed by induction on the length of the sequence to show that 
              \[ \All{\vi \le \vn} \anyLF{\me_1}\concLF{\mwlA_\me}(\vl_\vi) = \anyLF{\me_2}\concLF{\mwlA_\me}(\vl_\vi) \]
-             $\vn = 0$) Then $\vl_0$ is in the image of $\anyLF{\con\me}$ and so $\anyLF{\me_1}\concLF{\mwlA_\me}(\vl_0) = \anyLF{\me_2}\concLF{\mwlA_\me}(\vl_0)$
+             $\vn = 0$) Then $\vl_0$ is in the image of $\anyLF{\reach\me}$ and so $\anyLF{\me_1}\concLF{\mwlA_\me}(\vl_0) = \anyLF{\me_2}\concLF{\mwlA_\me}(\vl_0)$
                         by $\me \comp \me_1 = \me \comp \me_2$.\nl
              $\vn = \vn' + 1$) 
                         We have
@@ -652,14 +651,14 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
              we have that $\anyLF{\me_1}(\vl) = \anyLF{\me_2}(\vl)$.
 \end{proof}
 
-\begin{lemma}[Composition of Connected Morphisms]
-    Connected morphisms are closed under composition.
+\begin{lemma}[Composition of R-Surjective Morphisms]
+    R-Surjective morphisms are closed under composition.
 \end{lemma}
 \begin{proof}
     Follows immediately from \cref{lem:epis-wlinstC} and epis being closed under composition.
 \end{proof}
 
-\begin{lemma}[Regular Monos in $\wlinstC$]\label{lem:rmono-dcon-wlinstC}
+\begin{lemma}[Regular Monos in $\wlinstC$]\label{lem:rmono-vpres-wlinstC}
     A morphism $\me : \mwlA_1 \to \mwlA_2$ in $\wlinstC$ is regular mono iff $\me$ is variable preserving.
 \end{lemma}
 \begin{proof}\nl
@@ -706,23 +705,23 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
     Regular monos in $\wlinstC$ are closed under composition.
 \end{lemma}
 \begin{proof}
-    Follows from \cref{lem:rmono-dcon-wlinstC} and \cref{lem:vpres-dcon-equiv}, $\vu$ preserving and reflecting variable preserving morphisms and \cref{lem:comp-vpres}.
+    Follows from \cref{lem:rmono-vpres-wlinstC} and \cref{lem:vpres-nowhere-reach-equiv}, $\vu$ preserving and reflecting variable preserving morphisms and \cref{lem:comp-vpres}.
 \end{proof}
 
-\begin{lemma}[Variable Preservation and Disconnectedness]\label{lem:vpres-dcon-equiv}
-    A morphism $\me : \mwlA_1 \to \mwlA_2$ is variable preserving iff it is disconnected.
+\begin{lemma}[Variable Preservation and No-Where Reaching]\label{lem:vpres-nowhere-reach-equiv}
+    A morphism $\me : \mwlA_1 \to \mwlA_2$ is variable preserving iff it is no-where reaching.
 \end{lemma}
 \begin{proof}
-    The $\from$ direction follows from \cref{lem:con-fact-is-vpres} and since $\con\me$ is iso it is also variable preserving, and variable preservation is closed under composition.
-    For the $\to$ direction, by \cref{lem:con-fact-is-vpres} and \cref{lem:vpres-cancl} we have that $\con\me$ is variable preserving.
-    Since $\con\me$ is epi and regular mono it is also iso.
+    The $\from$ direction follows from \cref{lem:reach-fact-is-vpres} and since $\reach\me$ is iso it is also variable preserving, and variable preservation is closed under composition.
+    For the $\to$ direction, by \cref{lem:reach-fact-is-vpres} and \cref{lem:vpres-cancl} we have that $\reach\me$ is variable preserving.
+    Since $\reach\me$ is epi and regular mono it is also iso.
 \end{proof}
 
-\begin{lemma}[Factoring Disconnectedness]\label{lem:con-fact-is-dcon}
-    For a morphism $\me : \mwlA_1 \to \mwlA_2$, its $\uncon\me$ part is disconnected.
+\begin{lemma}[Factoring and No-Where Reaching]\label{lem:reach-fact-is-nowhere-reach}
+    For a morphism $\me : \mwlA_1 \to \mwlA_2$, its $\ureach\me$ part is no-where reaching.
 \end{lemma}
 \begin{proof}
-    By \cref{lem:con-fact-is-vpres}, $\uncon\me$ is variable preserving which by \cref{lem:vpres-dcon-equiv} means it disconnected.
+    By \cref{lem:reach-fact-is-vpres}, $\ureach\me$ is variable preserving which by \cref{lem:vpres-nowhere-reach-equiv} means it is no-where reaching.
 \end{proof}
 
 \begin{definition}[Walks via Morphisms]\label{def:walks}
@@ -757,77 +756,77 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
 \subsubsection{Factorisation System}\label{sec:fact-wlinstC}
 
 \begin{lemma}[Factorisation is Unique]\label{lem:fact-uniq-wlinstC}
-    The connectivity (epi-regular mono) factorisation in $\wlinstC$ is unique up to unique isomorphism.
+    The reachability (epi-regular mono) factorisation in $\wlinstC$ is unique up to unique isomorphism.
 \end{lemma}
 \begin{proof}
-    We show that the $\mwlA_1 \xto{\con\me} \mwlA_{\con\me} \xto{\uncon\me} \mwlA_2$ factorisation is unique up to unique iso, 
+    We show that the $\mwlA_1 \xto{\reach\me} \mwlA_{\reach\me} \xto{\ureach\me} \mwlA_2$ factorisation is unique up to unique iso, 
     so consider 
     \begin{center}
         \begin{tikzcd}
             {\mwlA_1} 
-                \ar[r, twoheadrightarrow,  "\con\me"] \ar[rr, twoheadrightarrow, bend left=35, "\me"] \ar[drr, twoheadrightarrow, bend right=70,  "\me_1"'] \ar[dr, "\con{\me_1}"' yshift=2pt]
-                & {\mwlA_{\con\me}}
-                    \ar[-rmonotip, r, "\uncon\me"] \ar[d, dashed, "\vh"', "\iso"]
+                \ar[r, twoheadrightarrow,  "\reach\me"] \ar[rr, twoheadrightarrow, bend left=35, "\me"] \ar[drr, twoheadrightarrow, bend right=70,  "\me_1"'] \ar[dr, "\reach{\me_1}"' yshift=2pt]
+                & {\mwlA_{\reach\me}}
+                    \ar[-rmonotip, r, "\ureach\me"] \ar[d, dashed, "\vh"', "\iso"]
                     & {\mwlA_2}
             \\
-                & {\mwlA_{\con{\me_1}}}
-                    \ar[-rmonotip, r, "\uncon{\me_1}"', "\iso"]
+                & {\mwlA_{\reach{\me_1}}}
+                    \ar[-rmonotip, r, "\ureach{\me_1}"', "\iso"]
                     & {\mwlA'}
                         \ar[-rmonotip, u, "\me_2"']
         \end{tikzcd}
     \end{center}
-    and we show that there exists a unique iso $\vh : \mwlA_{\con\me} \to \mwlA_{\con{\me_1}}$ that commutes in the diagram above.
+    and we show that there exists a unique iso $\vh : \mwlA_{\reach\me} \to \mwlA_{\reach{\me_1}}$ that commutes in the diagram above.
 
     We first show that 
-    \[ \anyLF{\mwlA_1} \xto{\anyLF{\con{\me_1}}} \anyLF{\mwlA_{\con{\me_1}}} (\xto{\uncon{\me_1}} \mwlA' \xto{\anyLF{\me_2}} \mwlA_2) \]
+    \[ \anyLF{\mwlA_1} \xto{\anyLF{\reach{\me_1}}} \anyLF{\mwlA_{\reach{\me_1}}} (\xto{\ureach{\me_1}} \mwlA' \xto{\anyLF{\me_2}} \mwlA_2) \]
     satisfies \cref{def:reach-loc} for $\anyLF{\mwlA_1} \xto{\anyLF\me} \anyLF{\mwlA_2}$ and $\mvarM_\me$.
 
-    Property (i) is obvious, and for property (ii) consider $(\concLF{\mwlA_2} \ominus \concLF\me) \pltimes{\anyLF{\mwlA_2}} \anyLF{\mwlA_{\con{\me_1}}}$, given by
+    Property (i) is obvious, and for property (ii) consider $(\concLF{\mwlA_2} \ominus \concLF\me) \pltimes{\anyLF{\mwlA_2}} \anyLF{\mwlA_{\reach{\me_1}}}$, given by
     \begin{center}
         \begin{tikzcd}
-            {\anyLF{\mwlA_{\con{\me_1}}}}
-                \ar[r, "\anyLF{\uncon{\me_1}}"]
+            {\anyLF{\mwlA_{\reach{\me_1}}}}
+                \ar[r, "\anyLF{\ureach{\me_1}}"]
                 & {\anyLF{\mwlA'}}
                     \ar[r, "\anyLF{\me_2}"]
                     & {\anyLF{\mwlA_2}}
             \\
-            {\concLF{\mwlA_{\con{\me_1}}}}
-                \pbsquare{ur} \ar[u, "\concLF{\mwlA_{\con{\me_1}}}"] \ar[r, "\concLF{\uncon{\me_1}}"]
+            {\concLF{\mwlA_{\reach{\me_1}}}}
+                \pbsquare{ur} \ar[u, "\concLF{\mwlA_{\reach{\me_1}}}"] \ar[r, "\concLF{\ureach{\me_1}}"]
                 & {\concLF{\mwlA'}}
                     \pbsquare{ur} \ar[u, "\concLF{\mwlA'}"] \ar[r, "\concLF{\me_2}"]
                     & {\concLF{\mwlA_2}} 
                         \ar[u, "\concLF{\mwlA_2}"]
             \\
-            {\concLF{\mwlA_{\con{\me_1}}} \ominus \concLF{\con{\me_1}}}
-                \pbsquare{ur} \ar[u, "\compl{\concLF{\con{\me_1}}}"] \ar[r, "\concLF{\uncon{\me_1}}"]
+            {\concLF{\mwlA_{\reach{\me_1}}} \ominus \concLF{\reach{\me_1}}}
+                \pbsquare{ur} \ar[u, "\compl{\concLF{\reach{\me_1}}}"] \ar[r, "\concLF{\ureach{\me_1}}"]
                 & {\concLF{\mwlA'} \ominus \concLF{\me_1}}
                     \pbsquare{ur} \ar[u, "\compl{\concLF{\me_1}}"] \ar[r, "\concLF{\me_2}"]
                 & {\concLF{\mwlA_2} \ominus \concLF\me}
                     \ar[u, "\compl{\concLF{\me}}"]
         \end{tikzcd}
     \end{center}
-    and we show that locations in every $\proj_{\concLF{\me_2}\concLF{\uncon{\me_1}}(\vl)} \mvarM_\me$ factor through $\anyLF{\mwlA_{\con{\me_1}}}$ 
+    and we show that locations in every $\proj_{\concLF{\me_2}\concLF{\ureach{\me_1}}(\vl)} \mvarM_\me$ factor through $\anyLF{\mwlA_{\reach{\me_1}}}$ 
     \begin{align*}
-        \proj_{\concLF{\me_2}\concLF{\uncon{\me_1}}(\vl)} \mvarM_\me & = \proj_{\concLF{\me_2}\concLF{\uncon{\me_1}}(\vl)} \mvarM_{\me_2 \comp \me_1} \\
-                                                                    & = \sem{\phi(\vC)}\anyLF{\me_2}(\proj_{\concLF{\uncon{\me_1}}(\vl)} \mvarM_{\me_1}) \\
-                                                                    & = \sem{\phi(\vC)}\anyLF{\me_2 \comp \uncon{\me_1}}(\proj_\vl \mvarM_{\con{\me_1}})
+        \proj_{\concLF{\me_2}\concLF{\ureach{\me_1}}(\vl)} \mvarM_\me & = \proj_{\concLF{\me_2}\concLF{\ureach{\me_1}}(\vl)} \mvarM_{\me_2 \comp \me_1} \\
+                                                                    & = \sem{\phi(\vC)}\anyLF{\me_2}(\proj_{\concLF{\ureach{\me_1}}(\vl)} \mvarM_{\me_1}) \\
+                                                                    & = \sem{\phi(\vC)}\anyLF{\me_2 \comp \ureach{\me_1}}(\proj_\vl \mvarM_{\reach{\me_1}})
     \end{align*}
 
-    By the UP of reachable locations we have $\anyLF\vh : \anyLF{\mwlA_{\con\me}} \to \anyLF{\mwlA_{\con{\me_1}}}$, which we extend to $\wlinstC$ by
+    By the UP of reachable locations we have $\anyLF\vh : \anyLF{\mwlA_{\reach\me}} \to \anyLF{\mwlA_{\reach{\me_1}}}$, which we extend to $\wlinstC$ by
     \begin{center}
     \begin{tikzcd}
-        {\anyLF{\mwlA_{\con\me}}}
-            \ar[r, "\anyLF\vh"] \ar[rrr, bend left=30, "\anyLF{\uncon\me}"]
-            & {\anyLF{\mwlA_{\con{\me_1}}}}
-                \ar[r, "\anyLF{\uncon{\me_1}}"]
+        {\anyLF{\mwlA_{\reach\me}}}
+            \ar[r, "\anyLF\vh"] \ar[rrr, bend left=30, "\anyLF{\ureach\me}"]
+            & {\anyLF{\mwlA_{\reach{\me_1}}}}
+                \ar[r, "\anyLF{\ureach{\me_1}}"]
                 & {\anyLF{\mwlA'}}
                     \ar[r, "\anyLF{\me_2}"]
                     & {\anyLF{\mwlA_2}}
         \\
-        {\concLF{\mwlA_{\con\me}}}
-            \pbsquare{ur} \ar[r, dashed, "\concLF\vh"] \ar[u, "\concLF{\mwlA_{\con\me}}"] \ar[rrr, bend right=30, "\concLF{\uncon\me}"]
-            & {\concLF{\mwlA_{\con{\me_1}}}}
-                \pbsquare{ur} \ar[r, "\concLF{\uncon{\me_1}}"] \ar[u, "\concLF{\mwlA_{\con{\me_1}}}"]
+        {\concLF{\mwlA_{\reach\me}}}
+            \pbsquare{ur} \ar[r, dashed, "\concLF\vh"] \ar[u, "\concLF{\mwlA_{\reach\me}}"] \ar[rrr, bend right=30, "\concLF{\ureach\me}"]
+            & {\concLF{\mwlA_{\reach{\me_1}}}}
+                \pbsquare{ur} \ar[r, "\concLF{\ureach{\me_1}}"] \ar[u, "\concLF{\mwlA_{\reach{\me_1}}}"]
                 & {\concLF{\mwlA'}}
                     \pbsquare{ur} \ar[r, "\anyLF{\me_2}"] \ar[u, "\concLF{\mwlA'}"]
                     & {\concLF{\mwlA_2}}
@@ -835,64 +834,64 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
     \end{tikzcd}
     \end{center}
     Notice that since the outer square and the right (combined) square are pullbacks, so is the left square,
-    and $\con{\me_1} = \vh \comp \con\me$ and $\uncon\me = \me_2 \comp \uncon{\me_1} \comp \vh$.
+    and $\reach{\me_1} = \vh \comp \reach\me$ and $\ureach\me = \me_2 \comp \ureach{\me_1} \comp \vh$.
 
     We further show that
-    \[ \anyLF{\mwlA_1} \xto{\anyLF{\con\me}} \anyLF{\mwlA_{\con\me}} (\xto{\anyLF\vh} \anyLF{\mwlA_{\con{\me_1}}} \xto{\anyLF{\uncon{\me_2}}} \anyLF{\mwlA'}) \]
+    \[ \anyLF{\mwlA_1} \xto{\anyLF{\reach\me}} \anyLF{\mwlA_{\reach\me}} (\xto{\anyLF\vh} \anyLF{\mwlA_{\reach{\me_1}}} \xto{\anyLF{\ureach{\me_2}}} \anyLF{\mwlA'}) \]
     satisfies \cref{def:reach-loc} for $\anyLF{\mwlA_1} \xto{\anyLF{\me_1}} \anyLF{\mwlA'}$ and $\mvarM_{\me_1}$.
 
-    Property (i) is obvious, and for property (ii) consider $(\concLF{\mwlA'} \ominus \concLF{\me_1}) \pltimes{\anyLF{\mwlA'}} \anyLF{\mwlA_{\con\me}}$, given by 
+    Property (i) is obvious, and for property (ii) consider $(\concLF{\mwlA'} \ominus \concLF{\me_1}) \pltimes{\anyLF{\mwlA'}} \anyLF{\mwlA_{\reach\me}}$, given by 
     \begin{center}
         \begin{tikzcd}
-            {\anyLF{\mwlA_{\con\me}}} \ar[r, "\anyLF\vh"] 
-                & {\anyLF{\mwlA_{\con{\me_1}}}}
-                    \ar[r, "\anyLF{\uncon{\me_2}}"]
+            {\anyLF{\mwlA_{\reach\me}}} \ar[r, "\anyLF\vh"] 
+                & {\anyLF{\mwlA_{\reach{\me_1}}}}
+                    \ar[r, "\anyLF{\ureach{\me_2}}"]
                     & {\anyLF{\mwlA'}}
             \\
-            {\concLF{\mwlA_{\con\me}}}
-                \pbsquare{ur} \ar[u, "\concLF{\mwlA_{\con\me}}"] \ar[r, "\concLF\vh"]
-                & {\anyLF{\mwlA_{\con{\me_1}}}}
-                    \pbsquare{ur} \ar[u, "\concLF{\mwlA_{\con{\me_1}}}"] \ar[r, "\concLF{\uncon{\me_2}}"]
+            {\concLF{\mwlA_{\reach\me}}}
+                \pbsquare{ur} \ar[u, "\concLF{\mwlA_{\reach\me}}"] \ar[r, "\concLF\vh"]
+                & {\anyLF{\mwlA_{\reach{\me_1}}}}
+                    \pbsquare{ur} \ar[u, "\concLF{\mwlA_{\reach{\me_1}}}"] \ar[r, "\concLF{\ureach{\me_2}}"]
                     & {\concLF{\mwlA'}}
                         \ar[u, "\concLF{\mwlA'}"]
             \\
-            {\concLF{\mwlA_{\con\me}} \ominus \concLF{\con\me}}
-                \pbsquare{ur} \ar[u, "\compl{\concLF{\con\me}}"] \ar[r, "\concLF\vh"]
-                & {\concLF{\mwlA_{\con{\me_1}}} \ominus \concLF{\con{\me_1}}}
-                    \pbsquare{ur} \ar[u, "\compl{\concLF{\con{\me_1}}}"] \ar[r, "\concLF{\uncon{\me_2}}"]
+            {\concLF{\mwlA_{\reach\me}} \ominus \concLF{\reach\me}}
+                \pbsquare{ur} \ar[u, "\compl{\concLF{\reach\me}}"] \ar[r, "\concLF\vh"]
+                & {\concLF{\mwlA_{\reach{\me_1}}} \ominus \concLF{\reach{\me_1}}}
+                    \pbsquare{ur} \ar[u, "\compl{\concLF{\reach{\me_1}}}"] \ar[r, "\concLF{\ureach{\me_2}}"]
                     & {\concLF{\mwlA'} \ominus \concLF{\me_1}}
                         \ar[u, "\compl{\concLF{\me_1}}"]
         \end{tikzcd}
     \end{center}
-    and we show that locations in every $\proj_{\concLF{\uncon{\me_1}}\concLF\vh(\vl)} \mvarM_{\me_1}$ factor through $\anyLF{\mwlA_{\con\me}}$ 
+    and we show that locations in every $\proj_{\concLF{\ureach{\me_1}}\concLF\vh(\vl)} \mvarM_{\me_1}$ factor through $\anyLF{\mwlA_{\reach\me}}$ 
     \begin{align*}
-        \proj_{\concLF{\uncon{\me_1}}\concLF\vh(\vl)} \mvarM_{\me_1} & = \proj_{\concLF{\uncon{\me_1}}\concLF\vh(\vl)} \mvarM_{\uncon{\me_1} \comp \con{\me_1}} \\
-                                                                    & = \sem{\phi(\vC)}\anyLF{\uncon{\me_1}}(\proj_{\concLF\vh(\vl)} \mvarM_{\con{\me_1}}) & \tag{def of $\mvarM_{\uncon{\me_1} \comp \con{\me_1}}$}\\
-                                                                    & = \sem{\phi(\vC)}\anyLF{\uncon{\me_1} \comp \anyLF\vh}(\proj_\vl \mvarM_{\con\me}) & \tag{UP of $\anyLF{\mwlA_{\con\me}}$}
+        \proj_{\concLF{\ureach{\me_1}}\concLF\vh(\vl)} \mvarM_{\me_1} & = \proj_{\concLF{\ureach{\me_1}}\concLF\vh(\vl)} \mvarM_{\ureach{\me_1} \comp \reach{\me_1}} \\
+                                                                    & = \sem{\phi(\vC)}\anyLF{\ureach{\me_1}}(\proj_{\concLF\vh(\vl)} \mvarM_{\reach{\me_1}}) & \tag{def of $\mvarM_{\ureach{\me_1} \comp \reach{\me_1}}$}\\
+                                                                    & = \sem{\phi(\vC)}\anyLF{\ureach{\me_1} \comp \anyLF\vh}(\proj_\vl \mvarM_{\reach\me}) & \tag{UP of $\anyLF{\mwlA_{\reach\me}}$}
     \end{align*}
 
-    As a result, we get a $\anyLF{\inv^\vh} : \anyLF{\mwlA_{\con{\me_1}}} \to \anyLF{\mwlA_{\con\me}}$ which is the inverse of $\anyLF\vh$ by
+    As a result, we get a $\anyLF{\inv^\vh} : \anyLF{\mwlA_{\reach{\me_1}}} \to \anyLF{\mwlA_{\reach\me}}$ which is the inverse of $\anyLF\vh$ by
     \begin{align*}
         \anyLF\vh \comp \anyLF{\inv^\vh} & = 1 \iff \\
-        \anyLF{\uncon\me_1} \comp \anyLF\vh \comp \anyLF{\inv^\vh} & = \anyLF{\uncon{\me_1}} \iff \\
-        \anyLF{\me_2} \comp \anyLF{\uncon\me_1} \comp \anyLF\vh \comp \anyLF{\inv^\vh} & = \anyLF{\me_2} \comp \anyLF{\uncon{\me_1}} \iff \\
-        \anyLF{\uncon\me} \comp \anyLF{\inv^\vh} & = \anyLF{\me_2} \comp \anyLF{\uncon{\me_1}}
+        \anyLF{\ureach\me_1} \comp \anyLF\vh \comp \anyLF{\inv^\vh} & = \anyLF{\ureach{\me_1}} \iff \\
+        \anyLF{\me_2} \comp \anyLF{\ureach\me_1} \comp \anyLF\vh \comp \anyLF{\inv^\vh} & = \anyLF{\me_2} \comp \anyLF{\ureach{\me_1}} \iff \\
+        \anyLF{\ureach\me} \comp \anyLF{\inv^\vh} & = \anyLF{\me_2} \comp \anyLF{\ureach{\me_1}}
     \end{align*}
     and $\anyLF\vh \comp \anyLF{\inv^\vh} \comp \anyLF\vh = \anyLF\vh \iff \anyLF{\inv^\vh} \comp \anyLF\vh = 1$.
 
     We extend $\anyLF{\inv^\vh}$ into a morphism in $\worldletC$ by
     \begin{center}
     \begin{tikzcd}
-        {\anyLF{\mwlA_{\con{\me_1}}}} 
-            \ar[r, "\anyLF{\inv^\vh}"] \ar[rr, bend left=30, "\anyLF{\me_2} \comp \anyLF{\uncon{\me_1}}"]
-            & {\anyLF{\mwlA_{\con\me}}}
-                \ar[r, "\anyLF{\uncon\me}"]
+        {\anyLF{\mwlA_{\reach{\me_1}}}} 
+            \ar[r, "\anyLF{\inv^\vh}"] \ar[rr, bend left=30, "\anyLF{\me_2} \comp \anyLF{\ureach{\me_1}}"]
+            & {\anyLF{\mwlA_{\reach\me}}}
+                \ar[r, "\anyLF{\ureach\me}"]
                     & {\anyLF{\mwlA_2}}
         \\
-        {\concLF{\mwlA_{\con{\me_1}}}} 
-            \pbsquare{ur} \ar[u, "\concLF{\mwlA_{\con{\me_1}}}"] \ar[r, dashed, "\concLF{\inv^\vh}"] \ar[rr, bend right=30, "\concLF{\me_2} \comp \concLF{\uncon{\me_1}}"']
-            & {\concLF{\mwlA_{\con\me}}}
-                \pbsquare{ur} \ar[u, "\concLF{\mwlA_{\con\me}}"] \ar[r, "\concLF{\uncon\me}"]
+        {\concLF{\mwlA_{\reach{\me_1}}}} 
+            \pbsquare{ur} \ar[u, "\concLF{\mwlA_{\reach{\me_1}}}"] \ar[r, dashed, "\concLF{\inv^\vh}"] \ar[rr, bend right=30, "\concLF{\me_2} \comp \concLF{\ureach{\me_1}}"']
+            & {\concLF{\mwlA_{\reach\me}}}
+                \pbsquare{ur} \ar[u, "\concLF{\mwlA_{\reach\me}}"] \ar[r, "\concLF{\ureach\me}"]
                     & {\concLF{\mwlA_2}}
                         \ar[u, "\concLF{\mwlA_2}"]
     \end{tikzcd}
@@ -904,7 +903,7 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
 \end{proof}
 
 \begin{lemma}[Orthogonal Factorisation System in $\wlinstC$]\label{lem:ofs-wlinstC}
-    The classes of epis (connected) and regular monos (disconnected) morphisms gives rise to an orthogonal factorisation system in $\wlinstC$.
+    The classes of epis (R-surjective) and regular monos (variable preserving) morphisms gives rise to an orthogonal factorisation system in $\wlinstC$.
 \end{lemma}
 \begin{proof}
     Follows from \cref{lem:fact-uniq-wlinstC}, 
@@ -1217,7 +1216,7 @@ We call these special unifiers \emph{general unifiers}.
     The same reasoning applies to $\concLF\dash$.
 \end{proof}
 
-\begin{lemma}[General Unifiers Preserve Connectivity]\label{lem:general-unifier-con-prop}
+\begin{lemma}[R-Surjections are stable under General Unifiers]\label{lem:general-unifier-con-prop}
     If 
     \begin{tikzcd}[sep=small]
         & {\mwlA} 
@@ -1230,32 +1229,32 @@ We call these special unifiers \emph{general unifiers}.
     \\ 
         & {\hat\mwlA}
     \end{tikzcd}
-    is a general unifier and $\me_1$ is connected, then so is $\me_2'$.
+    is a general unifier and $\me_1$ is R-surjective, then so is $\me_2'$.
 \end{lemma}
 \begin{proof}
-    Consider a $\vl : \vC \in \anyLF{\hat\mwlA} \ominus \anyLF{\uncon{\me_2'}}$.
+    Consider a $\vl : \vC \in \anyLF{\hat\mwlA} \ominus \anyLF{\ureach{\me_2'}}$.
     This means that $\vl : \vC \in \anyLF{\hat\mwlA} \ominus \anyLF{\me_2'}$, and so there exists $\vl' : \vC \in \anyLF{\mwlA_1}$ s.t.
     $\anyLF{\me_1'}(\vl') = \vl$ by definition of general unifiers (\cref{def:general-unifiers}).
-    From the factorisation we have a diagram which leads to a contradiction that it commutes unless $\anyLF{\hat\mwlA} \ominus \anyLF{\uncon{\me_2'}} = \emptyset$.
+    From the factorisation we have a diagram which leads to a contradiction that it commutes unless $\anyLF{\hat\mwlA} \ominus \anyLF{\ureach{\me_2'}} = \emptyset$.
     \begin{center}
         \begin{tikzcd}
             & {\mwlA} 
-                \ar[dl, twoheadrightarrow, "\me_1"'] \ar[d, twoheadrightarrow, "\con{\me_2' \comp \me_2}" yshift=-3pt] \ar[dr, "\me_2"]
+                \ar[dl, twoheadrightarrow, "\me_1"'] \ar[d, twoheadrightarrow, "\reach{\me_2' \comp \me_2}" yshift=-3pt] \ar[dr, "\me_2"]
         \\
         {\mwlA_1}
             \ar[ddr, "\me_1'"'] \ar[r, twoheadrightarrow, dashed]
-            & {\mwlA_{\con{\me_2' \comp \me_2}}}
+            & {\mwlA_{\reach{\me_2' \comp \me_2}}}
                 \ar[dd, -rmonotip] \ar[rd, -rmonotip, dashed]
                 & {\mwlA_2}
-                    \ar[d, twoheadrightarrow, "\con{\me_2'}"]
+                    \ar[d, twoheadrightarrow, "\reach{\me_2'}"]
         \\
-                && {\mwlA_{\con{\me_2'}}} 
-                    \ar[dl, -rmonotip, "\uncon{\me_2'}"]
+                && {\mwlA_{\reach{\me_2'}}} 
+                    \ar[dl, -rmonotip, "\ureach{\me_2'}"]
         \\
             & {\hat\mwlA}
         \end{tikzcd}
     \end{center}
-    Since $\anyLF{\uncon{\me_2'}}$ is iso and $\uncon{\me_2'}$ is a regular mono, we have that $\concLF{\uncon{\me_2'}}$ is iso and thus connected.
+    Since $\anyLF{\ureach{\me_2'}}$ is iso and $\ureach{\me_2'}$ is a regular mono, we have that $\concLF{\ureach{\me_2'}}$ is iso and thus R-surjective.
 \end{proof}
 
 
@@ -1311,7 +1310,7 @@ locations $\vl_1 \in \anyLF{\mwlA_1}$ and $\vl_2 \in \anyLF{\mwlA_2}$ that satis
 \end{definition}
 
 \begin{corollary}
-    Forced locations are reachable (\cref{def:reach-loc}) \ie it is part of the connected component of the morphism.
+    Forced locations are reachable (\cref{def:reach-loc}) \ie it is part of the reachable component of the morphism.
 \end{corollary}
     
 \begin{example}\phantom\nl
@@ -1415,7 +1414,7 @@ If $\vl_1,\vl_2$ are \emph{not} forced, then there exists a location variable $\
 instantiated by $\me_2'$ and $\varLF{\me_2'}(\vl_2')$ is forced.
 \end{lemma}
 \begin{proof}
-    Since $\me_1$ is connected, we have that $\vl_1$ is a reachable location in $\me_1$.
+    Since $\me_1$ is R-surjective, we have that $\vl_1$ is a reachable location in $\me_1$.
     Therefore, either $\vl_1 \in \img{\anyLF{\me_1}}$ which means that $\varLF{\me_1'}(\vl_1)$ is forced from the square commuting which is a contradiction,
     or there exists a $(\me_1)\walk$ $\hat\vl_1 : \vC_1, \hdots, \hat\vl_\vn : \vC_\vn,\vl_1$ with $\vn \geq 1$.
     By \cref{lem:pres-walk}, $\concLF{\me_1'}(\hat\vl_1), \hdots, \concLF{\me_1'}(\hat\vl_\vn), \anyLF{\me_1'}(\vl_1)$ is a $\me\walk$.
@@ -1631,17 +1630,17 @@ we have that $\anyLF{\me_1''}(\vl_1) = \anyLF{\me_2''}(\vl_2)$ and $\vl_1,\vl_2$
     This gives that $\mvarM_{\ext^{\wlinstU\me_1}\me_2 \comp \me_1} = \mvarM_{\ext^{\wlinstU\me_2}\me_1 \comp \me_2}$.
 \end{proof}
 
-\subsubsection{Preservation of Connectivity}
+\subsubsection{Preservation of Reachability}
 
-Given $\mwlA_1 \xsurjto\me \mwlA_2 \xto{\me'} \mwlA_3$, we ask whether the connectivity of $\me$ is preserved,
+Given $\mwlA_1 \xsurjto\me \mwlA_2 \xto{\me'} \mwlA_3$, we ask whether the reachable locations of $\me$ are preserved,
 that is, whether every location introduced by $\me$ will remain reachable in the composite $\me' \comp \me$.
 
-\begin{definition}[Connectedness Preserving Morphisms]
-    A morphism $\me_2 : \mwlA_2 \to \mwlA_3$ preserves connectivity of a morphism $\me_1 : \mwlA_1 \surjto \mwlA_2$
-    if it satisfies $\anyLF{\mwlA_2} \pltimes{\anyLF{\mwlA_3}} (\anyLF{\mwlA_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}}) = \emptyset$.
+\begin{definition}[Reachability Preserving Morphisms]
+    A morphism $\me_2 : \mwlA_2 \to \mwlA_3$ preserves the reachable locations of a morphism $\me_1 : \mwlA_1 \surjto \mwlA_2$
+    if it satisfies $\anyLF{\mwlA_2} \pltimes{\anyLF{\mwlA_3}} (\anyLF{\mwlA_3} \ominus \anyLF{\ureach{\me_2 \comp \me_1}}) = \emptyset$.
 \end{definition}
 
-\begin{lemma}[Connectedness Preserving Morphisms Property Equivalence]\label{lem:con-pres-prop-equiv}
+\begin{lemma}[Reachability Preserving Morphisms Property Equivalence]\label{lem:con-pres-prop-equiv}
     Let $\mwlA_1 \xsurjto{\me_1} \mwlA_2 \xto{\me_2} \mwlA_3$.
     We have the following equivalence.
 
@@ -1649,8 +1648,8 @@ that is, whether every location introduced by $\me$ will remain reachable in the
     \begin{tikzcd}
         {\emptyset} 
             \ar[r] \ar[d] \pbsquare{dr} 
-                & {\anyLF{\mwlA_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}}}
-                    \ar[d, "\compl{\anyLF{\uncon{\me_2 \comp \me_1}}}"] 
+                & {\anyLF{\mwlA_3} \ominus \anyLF{\ureach{\me_2 \comp \me_1}}}
+                    \ar[d, "\compl{\anyLF{\ureach{\me_2 \comp \me_1}}}"] 
         \\
         {\anyLF{\mwlA_2}} 
             \ar[r, "\anyLF{\me_2}"']
@@ -1660,61 +1659,61 @@ that is, whether every location introduced by $\me$ will remain reachable in the
         {\anyLF{\mwlA_2}}
             \ar[d, dashed, "\exists \reach_{\me_1}^{\me_2 \comp \me_1}"'] \ar[rd, "\anyLF{\me_2}"]
         \\
-        {\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}}
-            \ar[r, "\anyLF{\uncon{\me_2 \comp \me_1}}"' yshift=-5pt] 
+        {\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}}
+            \ar[r, "\anyLF{\ureach{\me_2 \comp \me_1}}"' yshift=-5pt] 
             & {\anyLF{\mwlA_3}}
     \end{tikzcd}
     \end{center}
 \end{lemma}
 \begin{proof}\nl
     $\Rightarrow$) 
-        Consider the canonical iso $\anyLF{\mwlA_3} \iso \anyLF{\mwlA_{\con{\me_2 \comp \me_1}}} \oplus (\anyLF{\mwlA_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}})$.
-        Now if any $\vl : \vC \in \anyLF{\me_2}$ maps to $\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}$, we would get a contradiction $\vl : \vC \to \emptyset$ and so
-        it must factor through $\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}$.
+        Consider the canonical iso $\anyLF{\mwlA_3} \iso \anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}} \oplus (\anyLF{\mwlA_3} \ominus \anyLF{\ureach{\me_2 \comp \me_1}})$.
+        Now if any $\vl : \vC \in \anyLF{\me_2}$ maps to $\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}$, we would get a contradiction $\vl : \vC \to \emptyset$ and so
+        it must factor through $\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}$.
     \nl
     $\Leftarrow$)
-        We $\img{\anyLF{\me_2}} \setInt \img{\compl{\anyLF{\uncon{\me_2 \comp \me_1}}}}$ that must be empty as the image of $\anyLF{\me_2}$ factors through $\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}$. 
+        We $\img{\anyLF{\me_2}} \setInt \img{\compl{\anyLF{\ureach{\me_2 \comp \me_1}}}}$ that must be empty as the image of $\anyLF{\me_2}$ factors through $\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}$. 
 \end{proof}
 
-\Cref{lem:con-pres-prop-equiv} tells us that connectivity preservation is exactly uniqueness of factorisation (\cref{lem:fact-uniq-wlinstC}),
-and so every morphism preserves connectivity as the following lemma shows.
+\Cref{lem:con-pres-prop-equiv} tells us that reachability preservation is exactly uniqueness of factorisation (\cref{lem:fact-uniq-wlinstC}),
+and so every morphism preserves reachability as the following lemma shows.
 
-\begin{lemma}[All Morphisms are Connectedness Preserving]
-    Every $\me_2 : \mwlA_2 \to \mwlA_3$ preserves the connectivity of every $\me_1 : \mwlA_1 \surjto \mwlA_2$.
+\begin{lemma}[All Morphisms are Reachability Preserving]
+    Every $\me_2 : \mwlA_2 \to \mwlA_3$ preserves the reachability of every $\me_1 : \mwlA_1 \surjto \mwlA_2$.
 \end{lemma}
 \begin{proof}
     By \cref{lem:fact-uniq-wlinstC}, we have
     \begin{center}
         \begin{tikzcd}
             {\mwlA_1} 
-                \ar[r, twoheadrightarrow, "\me_1"] \ar[drr, twoheadrightarrow, "\con{\me_2 \comp \me_1}"'] \ar[rrr, bend left=30, "\me_2 \comp \me_1"]
+                \ar[r, twoheadrightarrow, "\me_1"] \ar[drr, twoheadrightarrow, "\reach{\me_2 \comp \me_1}"'] \ar[rrr, bend left=30, "\me_2 \comp \me_1"]
                 & {\mwlA_2}
-                    \ar[r, twoheadrightarrow, "\con{\me_2}"]
-                    & {\mwlA_{\con{\me_2}}}
-                        \ar[d, "\iso"] \ar[r, -rmonotip, "\uncon{\me_2}"]
+                    \ar[r, twoheadrightarrow, "\reach{\me_2}"]
+                    & {\mwlA_{\reach{\me_2}}}
+                        \ar[d, "\iso"] \ar[r, -rmonotip, "\ureach{\me_2}"]
                         & {\mwlA_3}
             \\
-                    && {\mwlA_{\con{\me_2 \comp \me_1}}}
-                        \ar[ur, -rmonotip, "\uncon{\me_2 \comp \me_1}"']
+                    && {\mwlA_{\reach{\me_2 \comp \me_1}}}
+                        \ar[ur, -rmonotip, "\ureach{\me_2 \comp \me_1}"']
         \end{tikzcd}
     \end{center}
-    which proves preservation of connectivity by \cref{lem:con-pres-prop-equiv}.
+    which proves preservation of reachability by \cref{lem:con-pres-prop-equiv}.
 \end{proof}
 
-\subsubsection{Preservation of Disconnectivity}
+\subsubsection{Preservation of ureachable Locations}
 
-Similarly, we ask if a morphism $\me' : \mwlA_2 \surjto \mwlA_3$ preserves a disconnected morphism $\me : \mwlA_1 \rto \mwlA_2$,
-that is, if every location in $\anyLF{\mwlA_2} \ominus \anyLF\me$ remains unreachable in $\me' \comp \me$. 
+Similarly, we ask if a morphism $\me' : \mwlA_2 \surjto \mwlA_3$ preserves the ureachable locations of a morphism $\me : \mwlA_1 \rto \mwlA_2$,
+that is, if every location in $\anyLF{\mwlA_2} \ominus \anyLF\me$ remains ureachable in $\me' \comp \me$. 
 
 Such morphisms can only instantiate variables coming from $\mwlA_1$ with data that do not point to locations $\anyLF{\mwlA_2} \ominus \anyLF\me$ in order to 
-preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the composite $\me_2 \comp \me_1$.
+preserve the ureachable locations of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the composite $\me_2 \comp \me_1$.
 
-\begin{definition}[Disconnectedness Preserving Morphisms]\label{def:dcon-pres-morph}
-    A morphism $\me_2 : \mwlA_2 \to \mwlA_3$ preserves the disconnectivity of a morphism $\me_1 : \mwlA_1 \rto \mwlA_2$
-    if it satisfies $(\anyLF{\mwlA_2} \ominus \anyLF{\me_1}) \pltimes{\anyLF{\mwlA_3}} \anyLF{\mwlA_{\con{\me_2 \comp \me_1}}} = \emptyset$.
+\begin{definition}[ureachable Location Preserving Morphisms]\label{def:ul-pres-morph}
+    A morphism $\me_2 : \mwlA_2 \to \mwlA_3$ preserves the ureachable locations of a morphism $\me_1 : \mwlA_1 \rto \mwlA_2$
+    if it satisfies $(\anyLF{\mwlA_2} \ominus \anyLF{\me_1}) \pltimes{\anyLF{\mwlA_3}} \anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}} = \emptyset$.
 \end{definition}
 
-\begin{lemma}[Disconnectedness Preserving Morphisms Property Equivalence]\label{lem:dcon-pres-prop-equiv}
+\begin{lemma}[ureachable Location Preserving Morphisms Property Equivalence]\label{lem:ul-pres-prop-equiv}
     Let $\mwlA_1 \xrto{\me_1} \mwlA_2 \xto{\me_2} \mwlA_3$.
     We have the following equivalence.\nl
     \begin{center}
@@ -1727,28 +1726,28 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
             & {\anyLF{\mwlA_2}}
                 \ar[d, "\anyLF{\me_2}"]
         \\
-        {\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}} 
-            \ar[r, -rmonotip, "\anyLF{\uncon{\me_2 \comp \me_1}}"' yshift=-3pt] 
+        {\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}} 
+            \ar[r, -rmonotip, "\anyLF{\ureach{\me_2 \comp \me_1}}"' yshift=-3pt] 
             & {\anyLF{\mwlA_3}}
     \end{tikzcd}$\xLeftrightarrow{(1)}$
     \begin{tikzcd}
         {\anyLF{\mwlA_1}}
-            \ar[d, "\anyLF{\con{\me_2 \comp \me_1}}"] \ar[r, -rmonotip, "\anyLF{\me_1}"] \pbsquare{dr}
+            \ar[d, "\anyLF{\reach{\me_2 \comp \me_1}}"] \ar[r, -rmonotip, "\anyLF{\me_1}"] \pbsquare{dr}
             & {\anyLF{\mwlA_2}}
                 \ar[d, "\anyLF{\me_2}"'] 
         \\
-        {\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}}
-            \ar[r, -rmonotip, "\anyLF{\uncon{\me_2 \comp \me_1}}"' yshift=-5pt] 
+        {\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}}
+            \ar[r, -rmonotip, "\anyLF{\ureach{\me_2 \comp \me_1}}"' yshift=-5pt] 
             & {\anyLF{\mwlA_3}}
     \end{tikzcd}$\xLeftrightarrow{(2)}$
     \begin{tikzcd}
         {\mwlA_1}
-            \ar[d, twoheadrightarrow, "\con{\me_2 \comp \me_1}"] \ar[r, -rmonotip, "\me_1"] \pbsquare{dr}
+            \ar[d, twoheadrightarrow, "\reach{\me_2 \comp \me_1}"] \ar[r, -rmonotip, "\me_1"] \pbsquare{dr}
             & {\mwlA_2}
                 \ar[d, "\me_2"'] 
         \\
-        {\mwlA_{\con{\me_2 \comp \me_1}}}
-            \ar[r, -rmonotip, "\uncon{\me_2 \comp \me_1}"' yshift=-5pt] 
+        {\mwlA_{\reach{\me_2 \comp \me_1}}}
+            \ar[r, -rmonotip, "\ureach{\me_2 \comp \me_1}"' yshift=-5pt] 
             & {\mwlA_3}
     \end{tikzcd}\\
     $\xLeftrightarrow{(3)}$
@@ -1758,8 +1757,8 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
             & {\anyLF{\mwlA_2}}
                 \ar[d, "\anyLF{\me_2}"'] 
         \\
-        {\anyLF{\mwlA_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}}}
-            \ar[r, "\compl{\anyLF{\uncon{\me_2 \comp \me_1}}}"' yshift=-5pt] 
+        {\anyLF{\mwlA_3} \ominus \anyLF{\ureach{\me_2 \comp \me_1}}}
+            \ar[r, "\compl{\anyLF{\ureach{\me_2 \comp \me_1}}}"' yshift=-5pt] 
             & {\anyLF{\mwlA_3}}
     \end{tikzcd}
     \end{center}
@@ -1767,8 +1766,8 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
 \begin{proof}
     For (1), we consider the canonical isomorphism $\anyLF{\mwlA_2} \iso \anyLF{\mwlA_1} \oplus (\anyLF{\mwlA_2} \ominus \anyLF{\me_1})$.
     For $\xRightarrow{(1)}$ we cannot have anything factoring through $(\anyLF{\mwlA_2} \ominus \anyLF{\me_1})$ as we get a contradiction 
-    and for $\xLeftarrow{(1)}$, if $\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}} \xfrom{\pi_1} \vw \xto{\pi_2} (\anyLF{\mwlA_2} \ominus \anyLF{\me_1})$ is the pullback
-    on the left, we can form a square in the right one to get a unique injection $\anyLF{\mwlA_{\con{\me_1}}} \oplus \vw \dashto \anyLF{\mwlA_{\con{\me_1}}}$
+    and for $\xLeftarrow{(1)}$, if $\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}} \xfrom{\pi_1} \vw \xto{\pi_2} (\anyLF{\mwlA_2} \ominus \anyLF{\me_1})$ is the pullback
+    on the left, we can form a square in the right one to get a unique injection $\anyLF{\mwlA_{\reach{\me_1}}} \oplus \vw \dashto \anyLF{\mwlA_{\reach{\me_1}}}$
     and so $\vw$ must be empty.
     For $\xRightarrow{(2)}$, by \cref{lem:pullback-vpres}, the diagram in $\worldletC$ is a pullback and by 
     \cref{lem:wlinstU-pls-refl} it is also a pullback in $\wlinstC$.
@@ -1780,46 +1779,46 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
             \ar[r] \ar[dd]
             & {\anyLF{\mwlA_2} \ominus \anyLF{\me_1}}
                 \ar[r, dashed, "\anyLF{\me_2}\res|{\me_1}" yshift=3pt] \ar[d, "\compl{\anyLF{\me_1}}"']
-                & {\anyLF{\mwlA_3} \ominus \anyLF{\uncon{\me_2 \comp \me_1}}}
-                    \ar[ddl, "\compl{\anyLF{\uncon{\me_2 \comp \me_1}}}"]
+                & {\anyLF{\mwlA_3} \ominus \anyLF{\ureach{\me_2 \comp \me_1}}}
+                    \ar[ddl, "\compl{\anyLF{\ureach{\me_2 \comp \me_1}}}"]
         \\
             & {\anyLF{\mwlA_2}}
                 \ar[d, "\anyLF{\me_2}"']
         \\
-        {\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}}
-            \ar[r, "\anyLF{\uncon{\me_2 \comp \me_1}}"' yshift=-3pt]
+        {\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}}
+            \ar[r, "\anyLF{\ureach{\me_2 \comp \me_1}}"' yshift=-3pt]
             & {\anyLF{\mwlA_3}}
     \end{tikzcd}
-    is a pullback as $\img{\anyLF{\uncon{\me_2 \comp \me_1}}} \setInt \img{\compl{\anyLF{\uncon{\me_2 \comp \me_1}}}} = \emptyset$ and so the inner square must be a pullback.
+    is a pullback as $\img{\anyLF{\ureach{\me_2 \comp \me_1}}} \setInt \img{\compl{\anyLF{\ureach{\me_2 \comp \me_1}}}} = \emptyset$ and so the inner square must be a pullback.
 
-    For $\xRightarrow{(3)}$, the second pullback gives that $\anyLF{\me_2}(\compl{\anyLF{\me_1}}(\vl)) \not\in \img{\anyLF{\uncon{\me_2 \comp \me_1}}}$.
+    For $\xRightarrow{(3)}$, the second pullback gives that $\anyLF{\me_2}(\compl{\anyLF{\me_1}}(\vl)) \not\in \img{\anyLF{\ureach{\me_2 \comp \me_1}}}$.
     
 \end{proof}
 
-\begin{lemma}[Regular Monos are Disconnectedness Preserving]\label{lem:dcon-pres-rmono}
-    For $\mwlA_1 \xrto{\me_1} \mwlA_2 \xrto{\me_2} \mwlA_3$, $\me_2$ preserves disconnectivity of $\me_1$.
+\begin{lemma}[Regular Monos are ureachable Location Preserving]\label{lem:ul-pres-rmono}
+    For $\mwlA_1 \xrto{\me_1} \mwlA_2 \xrto{\me_2} \mwlA_3$, $\me_2$ preserves the ureachable locations of $\me_1$.
 \end{lemma}
 \begin{proof}
-    Notice that $\con{\me_2 \comp \me_1}$ is epi and a regular mono and thus iso.
+    Notice that $\reach{\me_2 \comp \me_1}$ is epi and a regular mono and thus iso.
     As a result,
     \begin{center}
         \begin{tikzcd}
             {\anyLF{\mwlA_1}}
-            \ar[r, -rmonotip, "\anyLF{\me_1}"] \ar[d, "\anyLF{\con{\me_2 \comp \me_1}}"', "\iso"] \pbsquare{dr}
+            \ar[r, -rmonotip, "\anyLF{\me_1}"] \ar[d, "\anyLF{\reach{\me_2 \comp \me_1}}"', "\iso"] \pbsquare{dr}
                     & {\anyLF{\mwlA_2}}
                         \ar[d, -rmonotip, "\anyLF{\me_2}"]
             \\
-            {\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}}
-                \ar[r, -rmonotip, "\anyLF{\uncon{\me_2 \comp \me_1}}"' yshift=-3pt]
+            {\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}}
+                \ar[r, -rmonotip, "\anyLF{\ureach{\me_2 \comp \me_1}}"' yshift=-3pt]
                     & {\anyLF{\mwlA_3}}
         \end{tikzcd}
     \end{center}
     is a pullback by \cref{lem:pullback-iso-mono}.
 \end{proof}
 
-\begin{lemma}[Disconnectedness Preservation is Downwards Closed]\label{lem:dcon-pres-dclosed}
-    For $\mwlA_1 \xrto{\me_1} \mwlA_2 \xto{\me_2} \mwlA_3 \xto{\me_3} \mwlA_4$, if $\me_3 \comp \me_2$ preserves disconnectivity of $\me_1$ then
-    $\me_2$ preserves disconnectivity of $\me_1$.
+\begin{lemma}[ureachable Location Preservation is Downwards Closed]\label{lem:ul-pres-dclosed}
+    For $\mwlA_1 \xrto{\me_1} \mwlA_2 \xto{\me_2} \mwlA_3 \xto{\me_3} \mwlA_4$, if $\me_3 \comp \me_2$ preserves the ureachable locations of $\me_1$ then
+    $\me_2$ preserves the ureachable locations of $\me_1$.
 \end{lemma}
 \begin{proof}
     We have a diagram
@@ -1833,23 +1832,23 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
             & {\anyLF{\mwlA_2}}
                 \ar[d, "\anyLF{\me_2}"]
         \\
-        {\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}}
-            \ar[r, "\anyLF{\uncon{\me_2 \comp \me_1}}"] \ar[d, dashed, "\anyLF{\lt{\me_3 \comp \uncon{\me_2 \comp \me_1}}}"']
+        {\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}}
+            \ar[r, "\anyLF{\ureach{\me_2 \comp \me_1}}"] \ar[d, dashed, "\anyLF{\lt{\me_3 \comp \ureach{\me_2 \comp \me_1}}}"']
             & {\anyLF{\mwlA_3}}
                 \ar[d, "\anyLF{\me_3}"]
         \\
-        {\anyLF{\mwlA_{\con{\me_3 \comp \me_2 \comp \me_1}}}}
-            \ar[r, "\anyLF{\uncon{\me_3 \comp \me_2 \comp \me_1}}"' yshift=-10pt]
+        {\anyLF{\mwlA_{\reach{\me_3 \comp \me_2 \comp \me_1}}}}
+            \ar[r, "\anyLF{\ureach{\me_3 \comp \me_2 \comp \me_1}}"' yshift=-10pt]
             & {\anyLF{\mwlA_4}}
         \end{tikzcd}
     \end{center}
     Where the dashed morphism is given by \cref{lem:ofs-wlinstC}.
-    That $\me_3 \comp \me_2$ preserves disconnectivity of $\me_1$ gives us that the outer square is a pullback,
+    That $\me_3 \comp \me_2$ preserves the ureachable locations of $\me_1$ gives us that the outer square is a pullback,
     and by \cref{lem:pullback-initial-obj}, the inner square is also pullback which translates to 
-    $\me_2$ preserves disconnectivity of $\me_1$.
+    $\me_2$ preserves the ureachable locations of $\me_1$.
 \end{proof}
 
-\begin{lemma}[L.I.G.U. and Disconnectedness Preservation]\label{lem:ligu-dcon}
+\begin{lemma}[L.I.G.U. and ureachable Location Preservation]\label{lem:ligu-ul-pres}
     Every L.I.G.U. diagram of the form 
     \begin{tikzcd}
         & {\mwlA_1} 
@@ -1862,7 +1861,7 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
     \\
         & {\mwlA_3}
     \end{tikzcd}
-    satisfies $\me_2$ preserves the disconnectivity of $\me_1$.
+    satisfies $\me_2$ preserves the ureachable locations of $\me_1$.
 \end{lemma}
 \begin{proof}
     By \cref{lem:pullback-vpres} we have that the $\wlinstU$-image is a pullback in $\worldletC$,
@@ -1886,9 +1885,9 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
     \begin{center}
         \begin{tikzcd}
             {\mwlA_1}
-                \ar[r, twoheadrightarrow, "\con{\me_1'}"] \ar[dd, -rmonotip, "\me_1"'] \pbsquare{ddr}
-                    & {\mwlA_{\con{\me_2' \comp \me_1'}}}
-                        \ar[d, -rmonotip, "\uncon{\me_1'}"]
+                \ar[r, twoheadrightarrow, "\reach{\me_1'}"] \ar[dd, -rmonotip, "\me_1"'] \pbsquare{ddr}
+                    & {\mwlA_{\reach{\me_2' \comp \me_1'}}}
+                        \ar[d, -rmonotip, "\ureach{\me_1'}"]
             \\
                     & {\mwlA_2} 
                         \ar[d, -rmonotip, "\me_2'"]
@@ -1897,10 +1896,10 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
                     & {\mwlA_3}
         \end{tikzcd}
     \end{center}
-    which proves that $\me_2$ preserves disconnectivity of $\me_1$ by \cref{lem:dcon-pres-prop-equiv}. 
+    which proves that $\me_2$ preserves the ureachable locations of $\me_1$ by \cref{lem:ul-pres-prop-equiv}. 
 \end{proof}
 
-\begin{lemma}[Disconnectedness Preserving Morphisms are Data Agnostic]\label{lem:dcon-pres-data-agn}
+\begin{lemma}[ureachable Location Preserving Morphisms are Data Agnostic]\label{lem:ul-pres-data-agn}
     For 
     \begin{tikzcd}[sep=small]
         {\mwlA_1} 
@@ -1908,127 +1907,128 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
             & {\mwlA_2} \ar[r, "\me_2"]
                 & {\mwlA_3}
     \end{tikzcd}
-    if $\me_2$ preserves disconnectivity of $\me_1$, then for all $\mvarM' : \dheapF(\concLF{\mwlA_2} \ominus \concLF{\me_1}, \anyLF{\mwlA_2})$,  $\me_2$ preserves disconnectivity of $\me_1' = \pair{\instU\me_1}{\mvarM'}$.
+    if $\me_2$ preserves the ureachable locations of $\me_1$, 
+    then for all $\mvarM' : \dheapF(\concLF{\mwlA_2} \ominus \concLF{\me_1}, \anyLF{\mwlA_2})$,  $\me_2$ preserves the ureachable locations of $\me_1' = \pair{\instU\me_1}{\mvarM'}$.
 \end{lemma}
 \begin{proof}
-    We first show that $\anyLF{\mwlA_1} \xto{\anyLF{\con{\me_2 \comp \me_1}}} \anyLF{\mwlA_{\con{\me_2 \comp \me_1}}} \xto{\anyLF{\uncon{\me_2 \comp \me_1}}} \anyLF{\mwlA_3}$
+    We first show that $\anyLF{\mwlA_1} \xto{\anyLF{\reach{\me_2 \comp \me_1}}} \anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}} \xto{\anyLF{\ureach{\me_2 \comp \me_1}}} \anyLF{\mwlA_3}$
     satisfies \cref{def:reach-loc} for $\mvarM_{\me_2 \comp \me_1'}$.
     This would give us a $\vh$ that satisfies
     \begin{center}
         \begin{tikzcd}
             {\anyLF{\mwlA_1}} 
-                \ar[r, "\anyLF{\con{\me_2 \comp \me_1}}"] \ar[dr, "\anyLF{\con{\me_2 \comp \me_1'}}"']
-                & {\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}}
-                    \ar[r, "\uncon{\me_2 \comp \me_1}"]
+                \ar[r, "\anyLF{\reach{\me_2 \comp \me_1}}"] \ar[dr, "\anyLF{\reach{\me_2 \comp \me_1'}}"']
+                & {\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}}
+                    \ar[r, "\ureach{\me_2 \comp \me_1}"]
                         & {\anyLF{\mwlA_3}}
             \\
-                & {\anyLF{\mwlA_{\con{\me_2 \comp \me_1'}}}}
-                    \ar[ur, "\uncon{\me_2 \comp \me_1'}"'] \ar[u, dashed, "\vh"]
+                & {\anyLF{\mwlA_{\reach{\me_2 \comp \me_1'}}}}
+                    \ar[ur, "\ureach{\me_2 \comp \me_1'}"'] \ar[u, dashed, "\vh"]
         \end{tikzcd}
     \end{center}
     Property (i) follows immediately.
     For Property (ii), first by the lifting property we have
     \begin{tikzcd}
-        {\mwlA_{\con{\me_2 \comp \me_1}}} 
-            \ar[rr, -rmonotip, "\uncon{\me_2 \comp \me_1}"] \ar[dr, dashed, -rmonotip, "\lt{\uncon{\me_2 \comp \me_1}}"']
+        {\mwlA_{\reach{\me_2 \comp \me_1}}} 
+            \ar[rr, -rmonotip, "\ureach{\me_2 \comp \me_1}"] \ar[dr, dashed, -rmonotip, "\lt{\ureach{\me_2 \comp \me_1}}"']
                 && {\mwlA_3}
         \\
-            & {\mwlA_{\con{\me_2}}}
-                \ar[ur, -rmonotip, "\uncon{\me_2}"']
+            & {\mwlA_{\reach{\me_2}}}
+                \ar[ur, -rmonotip, "\ureach{\me_2}"']
     \end{tikzcd},
-    and the pullback $\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}} \pltimes{\anyLF{\mwlA_3}} (\concLF{\mwlA_3} \ominus \concLF{\me_2 \comp \me_1})$
+    and the pullback $\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}} \pltimes{\anyLF{\mwlA_3}} (\concLF{\mwlA_3} \ominus \concLF{\me_2 \comp \me_1})$
     is given by the pullback
-    ${\concLF{\mwlA_{\con{\me_2 \comp \me_1}}} \pltimes{\concLF{\mwlA_{\con{\me_2}}}} (\concLF{\mwlA_{\con{\me_2}}} \ominus \concLF{\con{\me_2} \comp \me_1})}$
+    ${\concLF{\mwlA_{\reach{\me_2 \comp \me_1}}} \pltimes{\concLF{\mwlA_{\reach{\me_2}}}} (\concLF{\mwlA_{\reach{\me_2}}} \ominus \concLF{\reach{\me_2} \comp \me_1})}$
     from
     \begin{center}
         \begin{tikzcd}
-            {\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}}
-                \ar[r, "\anyLF{\lt{\uncon{\me_2 \comp \me_1}}}"] \ar[rr, bend left=15, "\anyLF{\uncon{\me_2 \comp \me_1}}"] 
+            {\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}}
+                \ar[r, "\anyLF{\lt{\ureach{\me_2 \comp \me_1}}}"] \ar[rr, bend left=15, "\anyLF{\ureach{\me_2 \comp \me_1}}"] 
                     & {\anyLF{\mwlA_{\me_2}}}
-                        \ar[r, "\anyLF{\uncon{\me_2}}"]
+                        \ar[r, "\anyLF{\ureach{\me_2}}"]
                         & {\anyLF{\mwlA_3}}
             \\
-            {\concLF{\mwlA_{\con{\me_2 \comp \me_1}}}}
-                \ar[r, "\concLF{\lt{\uncon{\me_2 \comp \me_1}}}"] \ar[u, "\concLF{\mwlA_{\con{\me_2 \comp \me_1}}}"] \pbsquare{ur}
-                    & {\concLF{\mwlA_{\con{\me_2}}}}
-                        \ar[r, "\concLF{\uncon{\me_2}}"] \ar[u, "\concLF{\mwlA_{\con{\me_2}}}"] \pbsquare{ur}
+            {\concLF{\mwlA_{\reach{\me_2 \comp \me_1}}}}
+                \ar[r, "\concLF{\lt{\ureach{\me_2 \comp \me_1}}}"] \ar[u, "\concLF{\mwlA_{\reach{\me_2 \comp \me_1}}}"] \pbsquare{ur}
+                    & {\concLF{\mwlA_{\reach{\me_2}}}}
+                        \ar[r, "\concLF{\ureach{\me_2}}"] \ar[u, "\concLF{\mwlA_{\reach{\me_2}}}"] \pbsquare{ur}
                         & {\concLF{\mwlA_3}}
                             \ar[u, "\concLF{\mwlA_3}"']
             \\
-            {\mwlA_{\concLF{\con{\me_2 \comp \me_1}}}
+            {\mwlA_{\concLF{\reach{\me_2 \comp \me_1}}}
              \pltimes\relax
-             (\concLF{\mwlA_{\con{\me_2}}} \ominus \concLF{\con{\me_2} \comp \me_1})}
+             (\concLF{\mwlA_{\reach{\me_2}}} \ominus \concLF{\reach{\me_2} \comp \me_1})}
                 \ar[r] \ar[u] \pbsquare{ur}
-                & {\concLF{\mwlA_{\con{\me_2}}} \ominus \concLF{\con{\me_2} \comp \me_1}}
-                    \ar[r, "\concLF{\uncon{\me_2}}"' yshift=-4pt] \ar[u, "\compl{\concLF{\con{\me_2} \comp \me_1}}"] \pbsquare{ur}
+                & {\concLF{\mwlA_{\reach{\me_2}}} \ominus \concLF{\reach{\me_2} \comp \me_1}}
+                    \ar[r, "\concLF{\ureach{\me_2}}"' yshift=-4pt] \ar[u, "\compl{\concLF{\reach{\me_2} \comp \me_1}}"] \pbsquare{ur}
                     & {\concLF{\mwlA_3} \ominus \concLF{\me_2 \comp \me_1}}
                         \ar[u, "\compl{\concLF{\me_2 \comp \me_1}}"']
         \end{tikzcd}
     \end{center}
-    Now by \cref{lem:dcon-pres-dclosed}, we have that $\con{\me_2}$ preserves disconnectivity of $\me_1$ and so
+    Now by \cref{lem:ul-pres-dclosed}, we have that $\reach{\me_2}$ preserves the ureachable locations of $\me_1$ and so
     \begin{center}
     \begin{tikzcd}
         {\anyLF{\mwlA_1}}
-            \ar[r, "\anyLF{\me_1}"] \ar[d, "\anyLF{\con{\me_2 \comp \me_1}}"'] \pbsquare{dr}
+            \ar[r, "\anyLF{\me_1}"] \ar[d, "\anyLF{\reach{\me_2 \comp \me_1}}"'] \pbsquare{dr}
                 & {\anyLF{\mwlA_2}}
-                    \ar[d, "\anyLF{\con{\me_2}}"]
+                    \ar[d, "\anyLF{\reach{\me_2}}"]
         \\
-        {\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}}
-            \ar[r, "\anyLF{\lt{\uncon{\me_2 \comp \me_1}}}"']
-                & {\anyLF{\mwlA_{\con{\me_2}}}}
+        {\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}}
+            \ar[r, "\anyLF{\lt{\ureach{\me_2 \comp \me_1}}}"']
+                & {\anyLF{\mwlA_{\reach{\me_2}}}}
     \end{tikzcd} 
     \end{center}
-    which implies that $\res_{\compl{\concLF{\con{\me_2} \comp \me_1}}}\concLF{\lt{\uncon{\me_2 \comp \me_1}}}$ must factor as
+    which implies that $\res_{\compl{\concLF{\reach{\me_2} \comp \me_1}}}\concLF{\lt{\ureach{\me_2 \comp \me_1}}}$ must factor as
     \begin{center}
     \begin{tikzcd}
-            {\concLF{\mwlA_{\con{\me_2 \comp \me_1}}}
+            {\concLF{\mwlA_{\reach{\me_2 \comp \me_1}}}
              \pltimes\relax
-             (\concLF{\mwlA_{\con{\me_2}}} \ominus \concLF{\con{\me_2} \comp \me_1})}
-                \ar[rr, "\res_{\compl{\concLF{\con{\me_2} \comp \me_1}}}\concLF{\lt{\uncon{\me_2 \comp \me_1}}}"] \ar[dr, dashed]
-                    && {\concLF{\mwlA_{\con{\me_2}}} \ominus \concLF{\con{\me_2} \comp \me_1}}
+             (\concLF{\mwlA_{\reach{\me_2}}} \ominus \concLF{\reach{\me_2} \comp \me_1})}
+                \ar[rr, "\res_{\compl{\concLF{\reach{\me_2} \comp \me_1}}}\concLF{\lt{\ureach{\me_2 \comp \me_1}}}"] \ar[dr, dashed]
+                    && {\concLF{\mwlA_{\reach{\me_2}}} \ominus \concLF{\reach{\me_2} \comp \me_1}}
             \\
-                & {\concLF{\mwlA_{\con{\me_2}}} \ominus \concLF{\con{\me_2}}}
+                & {\concLF{\mwlA_{\reach{\me_2}}} \ominus \concLF{\reach{\me_2}}}
                     \ar[ur, hook]
     \end{tikzcd}
     \end{center}
-    As a result, all locations $\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}} \pltimes{\anyLF{\mwlA_3}} (\concLF{\mwlA_3} \ominus \concLF{\me_2 \comp \me_1})$
-    in $\mvarM_{\me_2 \comp \me_1'}$ point to cells in $\mvarM_{\con{\me_2}}$.
-    Since $\wlinstU\me_1 = \wlinstU\me_1'$, the locations in these cells factor through $\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}$ by \cref{def:reach-loc}
-    for $\anyLF{\con{\me_2 \comp \me_1}}$ at $\mvarM_{\me_2 \comp \me_1}$.
+    As a result, all locations $\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}} \pltimes{\anyLF{\mwlA_3}} (\concLF{\mwlA_3} \ominus \concLF{\me_2 \comp \me_1})$
+    in $\mvarM_{\me_2 \comp \me_1'}$ point to cells in $\mvarM_{\reach{\me_2}}$.
+    Since $\wlinstU\me_1 = \wlinstU\me_1'$, the locations in these cells factor through $\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}$ by \cref{def:reach-loc}
+    for $\anyLF{\reach{\me_2 \comp \me_1}}$ at $\mvarM_{\me_2 \comp \me_1}$.
 
     We now use $\vh$ to show
     \begin{center}
         \begin{tikzcd}
             {\anyLF{\mwlA_1}} 
-                \ar[r, Rightarrow] \ar[d, "\anyLF{\con{\me_2 \comp \me_1'}}"'] \pbsquare{dr}
+                \ar[r, Rightarrow] \ar[d, "\anyLF{\reach{\me_2 \comp \me_1'}}"'] \pbsquare{dr}
                 & {\anyLF{\mwlA_1}}
-                    \ar[d, "\anyLF{\con{\me_2 \comp \me_1}}"'] \ar[rr, "\anyLF{\me_1}"] \pbsquare{drr}
+                    \ar[d, "\anyLF{\reach{\me_2 \comp \me_1}}"'] \ar[rr, "\anyLF{\me_1}"] \pbsquare{drr}
                         && {\anyLF{\mwlA_2}} 
                             \ar[d, "\anyLF{\me_2}"]
             \\
-            {\anyLF{\mwlA_{\con{\me_2 \comp \me_1'}}}}
-                \ar[r, dashed, "\vh"] \ar[rrr, bend right=30, "\anyLF{\uncon{\me_2 \comp \me_1'}}"']
-                & {\anyLF{\mwlA_{\con{\me_2 \comp \me_1}}}}
-                    \ar[rr, "\anyLF{\uncon{\me_2 \comp \me_1}}"]
+            {\anyLF{\mwlA_{\reach{\me_2 \comp \me_1'}}}}
+                \ar[r, dashed, "\vh"] \ar[rrr, bend right=30, "\anyLF{\ureach{\me_2 \comp \me_1'}}"']
+                & {\anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}}}
+                    \ar[rr, "\anyLF{\ureach{\me_2 \comp \me_1}}"]
                         && {\anyLF{\mwlA_3}}
         \end{tikzcd}
     \end{center}
-    The right square is a pullback by \cref{lem:dcon-pres-prop-equiv}, and the left square is a pullback by \cref{lem:pullback-iso-mono}. 
-    As a result by pullback pasting the outer square is a pullback giving us that $\me_2$ preserves the disconnectivity of $\me_1'$.
+    The right square is a pullback by \cref{lem:ul-pres-prop-equiv}, and the left square is a pullback by \cref{lem:pullback-iso-mono}. 
+    As a result by pullback pasting the outer square is a pullback giving us that $\me_2$ preserves the ureachable locations of $\me_1'$.
 \end{proof}
 
-\Cref{lem:dcon-pres-data-agn} leads us to a definition of disconnectivity preservation w.r.t. morphisms in $\worldletC$.
+\Cref{lem:ul-pres-data-agn} leads us to a definition of ureachable location preservation w.r.t. morphisms in $\worldletC$.
 
-\begin{definition}[Disconnectedness Preserving Morphisms w.r.t. $\worldletC$]
-    We say that $\me_2 : \mwlA_2 \to \mwlA_3$ preserves the disconnectivity of $\mwlA_1 \xrto{\rho_1} \mwlA_2$ living in $\worldletC$, 
+\begin{definition}[ureachable Location Preserving Morphisms w.r.t. $\worldletC$]
+    We say that $\me_2 : \mwlA_2 \to \mwlA_3$ preserves the ureachable locations of $\mwlA_1 \xrto{\rho_1} \mwlA_2$ living in $\worldletC$, 
     if for all $\mvarM_{\rho_1} : \dheapF(\concLF{\mwlA_2} \ominus \concLF{\rho_1}, \anyLF{\mwlA_2})$,
-        $\me_2$ preserves the disconnectivity of $\pair{\rho_1}{\mvarM_{\rho_1}}$.
+        $\me_2$ preserves the ureachable locations of $\pair{\rho_1}{\mvarM_{\rho_1}}$.
 \end{definition}
 
-\begin{lemma}[Disconnectedness Preservation and L.I.C.]
+\begin{lemma}[ureachable Location Preservation and L.I.C.]
     For a span $\mwlA_1 \xfrom{\wlinstU\me_1} \mwlA \xrto{\rho_2} \mwlA_2$ in $\worldletC$,
     the induced morphism in $\wlinstC$, $\ext^{\rho_2}{\me_1}$, given by \cref{lem:lic-exist} and \cref{rem:lic-WL-data},
-    satisfies: $\ext^{\rho_2}{\me_1}$ preserves the disconnectivity of $\rho_2$.
+    satisfies: $\ext^{\rho_2}{\me_1}$ preserves the ureachable locations of $\rho_2$.
 \end{lemma}
 \begin{proof}
     For some $\mvarM_{\rho_2} : \dheapF(\concLF{\mwlA_2} \ominus \concLF{\rho_2}, \anyLF{\mwlA_2})$, and $\me_2 = \pair{\rho_2}{\mvarM_{\rho_2}}$,
@@ -2045,5 +2045,5 @@ preserve the unreachability of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the compos
         & {\mwlA_1 \liplus\mwlA \mwlA_2}
     \end{tikzcd}
     with data given by \cref{rem:lic-WL-data} commutes in $\wlinstC$. 
-    Since this is a L.I.G.U. we have by \cref{lem:ligu-dcon} that $\ext^{\wlinstU\me_2}\me_1$ preserves the disconnectivity of $\me_2$.
+    Since this is a L.I.G.U. we have by \cref{lem:ligu-ul-pres} that $\ext^{\wlinstU\me_2}\me_1$ preserves the ureachable locations of $\me_2$.
 \end{proof}

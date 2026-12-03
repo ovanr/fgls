@@ -97,12 +97,12 @@ We also use list notation $[ \mwlA, \mwlA, \mwlA' ]$ to write objects in $\famC\
     See \cref{lem:ryoneda-coeqz,lem:ryoneda-pushouts}.
 \end{proof}
 
-\begin{definition}[Connected Morphisms]
-    A morphism $\phi : \Sigma \to \Sigma'$ is said to be \emph{connected} if every $\phi_\vj$ is connected.
+\begin{definition}[R-Surjective Morphisms]
+    A morphism $\phi : \Sigma \to \Sigma'$ is said to be \emph{R-surjective} if every $\phi_\vj$ is R-surjective (\ie epi).
 \end{definition}
 
-\begin{definition}[Non-Overlapping Morphisms]
-    A morphism $\phi : \Sigma \to \Sigma'$ is said to be \emph{non-overlapping} if 
+\begin{definition}[Separated Morphisms]
+    A morphism $\phi : \Sigma \to \Sigma'$ is said to be \emph{separated} if 
     every distinct pair of morphisms with the same root, 
     $\mwlA_\vi \xfrom{\phi_\vi} \mwlA_\vk \xto{\phi_\vj} \mwlA_\vj$, 
     do not unify.
@@ -116,15 +116,15 @@ We also use list notation $[ \mwlA, \mwlA, \mwlA' ]$ to write objects in $\famC\
 \end{definition}
 
 \begin{lemma}\label{lem:fam-wlinstC-epi}
-     A morphism $\phi : \Sigma \to \Sigma'$ is epi iff it is connected and non-overlapping.
+     A morphism $\phi : \Sigma \to \Sigma'$ is epi iff it is R-surjective and separated.
 \end{lemma}
 \begin{proof}
     An epi $\phi : \Sigma \to \Sigma' \in \famC\wlinstC$ is a mono in $\funC\wlinstC\setC_\sqcup$.
-    Component-wise injectivity is exactly being connected and non-overlapping, and so it follows by \cref{lem:fsreprC-mono}.
+    Component-wise injectivity is exactly being R-surjective and separated, and so it follows by \cref{lem:fsreprC-mono}.
 \end{proof}
 
-\begin{definition}[Complete Morphisms]
-    We say that a morphism $\phi : \Sigma \to \Sigma'$ is \emph{complete} if for every morphism $\me : \Sigma \to \concL\vw$ 
+\begin{definition}[Covers]
+    We say that a morphism $\phi : \Sigma \to \Sigma'$ is a \emph{cover} if for every morphism $\me : \Sigma \to \concL\vw$ 
     there exists a $\tilde\me : \Sigma' \to \concL\vw$ such that
     \begin{center}
     \begin{tikzcd}
@@ -134,27 +134,19 @@ We also use list notation $[ \mwlA, \mwlA, \mwlA' ]$ to write objects in $\famC\
             & {\Sigma'} \ar[ur, "\exists \tilde\me"']
     \end{tikzcd}
     \end{center}
-    and further, this mapping is compatible w.r.t. connectivity
-    \begin{center}
-    \begin{tikzcd}
-        {\Sigma} \ar[r, twoheadrightarrow, "\me"] \ar[dr, "\phi"']
-                & {\concL\vw} \ar[r, -rmonotip, "\me'"]
-                    & {\concL{\vw'}}
-        \\
-            & {\Sigma'} 
-                \ar[u, "\exists \tilde\me"'] \ar[ur, "\exists \widetilde{\me' \comp \me}"']
-    \end{tikzcd}
-    \end{center}
-    The induced morphism $\widetilde{\me'\comp \me}$ for a connected morphism $\me$ and unconnected $\me'$ factors through the induced morphism $\tilde\me$.
 \end{definition}
 \begin{lemma}
-    Complete morphisms are closed under composition.
+    Covers are closed under composition.
 \end{lemma}
 \begin{proof}Easy exercise.\end{proof}
 
+\begin{definition}[Partition]
+    A \emph{partition} is a separated, R-surjective cover.
+\end{definition}
+
 \begin{lemma}\label{lem:compl-ucomplete-famC-wlinstC}
     When the set of sorts are inhabited (\cref{def:inhabited-sorts}),
-    a morphism $\phi : \Sigma \to \Sigma'$ is complete iff completeness is satisfied uniquely
+    a morphism $\phi : \Sigma \to \Sigma'$ is a partition iff the induced morphism exists for every $\me$ and is unique:
     \begin{center}
     \begin{tikzcd}
         {\Sigma} \ar[rr, "\forall\me"] \ar[dr, "\phi"']
@@ -165,10 +157,10 @@ We also use list notation $[ \mwlA, \mwlA, \mwlA' ]$ to write objects in $\famC\
     \end{center}
 \end{lemma}
 \begin{proof}
-    For $\to$, we only have to show that completeness is satisfied uniquely which is immediate from $\phi$ being epi.
+    For $\to$, the induced morphism is unique from $\phi$ being epi.
     \nl
-    For $\from$ direction, uniqueness of completeness implies that the mapping is compatible w.r.t. connectivity and so it is a complete morphism.  
-    To show that $\phi$ is also epi, consider $\psi_1, \psi_2 : \Sigma' \to \Sigma''$ s.t. $\psi_1 \comp \phi = \psi_2 \comp \phi$.
+    For $\from$ direction, we have to show that $\phi$ is epi. 
+    Consider $\psi_1, \psi_2 : \Sigma' \to \Sigma''$ s.t. $\psi_1 \comp \phi = \psi_2 \comp \phi$.
     Notice that for every $\vj \in \indF{\Sigma''}$ we have
     \begin{center}
         \begin{tikzcd}
@@ -186,7 +178,7 @@ We also use list notation $[ \mwlA, \mwlA, \mwlA' ]$ to write objects in $\famC\
     Thus $\psi_1 = \psi_2$.
 \end{proof}
 
-\begin{lemma}[Connectivity is stable under pushouts]\label{lem:con-pushout}
+\begin{lemma}[R-surjectivity is stable under pushouts]\label{lem:con-pushout}
     In a pushout diagram, 
     \begin{tikzcd}
         {\Sigma} \ar[r, "\phi_2"] \ar[d, "\phi_1"']
@@ -195,13 +187,13 @@ We also use list notation $[ \mwlA, \mwlA, \mwlA' ]$ to write objects in $\famC\
         {\Sigma_1} \ar[r, "\ext^{\phi_1}\phi_2"']
             & {\Sigma_1 \liplus\Sigma \Sigma_2} \posquare{ul}
     \end{tikzcd}
-    if $\phi_1$ is connected, so is $\ext^{\phi_2}\phi_1$.
+    if $\phi_1$ is R-surjective, so is $\ext^{\phi_2}\phi_1$.
 \end{lemma}
 \begin{proof}
     Directly by \cref{lem:general-unifier-con-prop}.
 \end{proof}
 
-\begin{lemma}[Connectivity and Non-Overlapping stable under pushousts]\label{lem:epi-pushout}
+\begin{lemma}[R-surjectivity and Separated stable under pushousts]\label{lem:epi-pushout}
     In a pushout diagram, 
     \begin{tikzcd}
         {\Sigma} \ar[r, "\phi_2"] \ar[d, "\phi_1"']
@@ -210,18 +202,18 @@ We also use list notation $[ \mwlA, \mwlA, \mwlA' ]$ to write objects in $\famC\
         {\Sigma_1} \ar[r, "\ext^{\phi_1}\phi_2"']
             & {\Sigma_1 \liplus\Sigma \Sigma_2} \posquare{ul}
     \end{tikzcd}
-    if $\phi_1$ is connected and non-overlapping, so is $\ext^{\phi_2}\phi_1$.
+    if $\phi_1$ is R-surjective and separated, so is $\ext^{\phi_2}\phi_1$.
 \end{lemma}
 \begin{proof}
-    Connected, non-overlapping morphisms are epis, and epis are stable under pushouts.
+    R-surjective, separated morphisms are epis, and epis are stable under pushouts.
 \end{proof}
-% it requires the stencils to be connected for non-overlapping to be preserved:
-% Consider a non-connected singleton morphism, <a, \concL{a,b}> where the cell b is unreachable
+% it requires the r.heaplets to be r-surjective for separatedness to be preserved:
+% Consider a non r-surjective singleton morphism, <a, \concL{a,b}> where the cell b is unreachable
 %  and rebase it over a -> a,b
-%  the resulting morphism has two stencils, <a,b, \concL{a,b}, i^{a, b', b}> where in the second stencil, the cell b is unreachable.
-%  we can come up with instantiations to \concL{a,b,b'} such that they yield the same stencil
+%  the resulting morphism has two r.heaplets, <a,b, \concL{a,b}, i^{a, b', b}> where in the second r.heaplet, the cell b is unreachable.
+%  we can come up with instantiations to \concL{a,b,b'} such that they yield the same r.heaplet
 
-\begin{lemma}[Completeness is stable under pushouts]\label{lem:complete-pushout}
+\begin{lemma}[Covers are stable under pushouts]\label{lem:complete-pushout}
     In a pushout diagram, 
     \begin{tikzcd}
         {\Sigma} \ar[r, "\phi_2"] \ar[d, "\phi_1"']
@@ -230,18 +222,16 @@ We also use list notation $[ \mwlA, \mwlA, \mwlA' ]$ to write objects in $\famC\
         {\Sigma_1} \ar[r, "\ext^{\phi_1}\phi_2"']
             & {\Sigma_1 \liplus\Sigma \Sigma_2} \posquare{ul}
     \end{tikzcd}
-    if $\phi_1$ is complete, so is $\ext^{\phi_2}\phi_1$.
+    if $\phi_1$ is a cover, so is $\ext^{\phi_2}\phi_1$.
 \end{lemma}
 \begin{proof}
-    To show completeness for $\ext^{\phi_2}\phi_1$, it is enough to give an induced morphism $\tilde\me : \Sigma_1 \liplus\Sigma \Sigma_2 \to \concL{\hat\vw}$
-    for every connected $\me : \Sigma_2 \to \concL{\hat\vw}$.
-    By construction, the mapping will be compatible with connectivity.
-
-    Completeness of $\phi_1$ at $\Sigma \xto{\phi_2} \Sigma_2 \xto\me \concL{\hat\vw}$ gives us a $\widetilde{\me \comp \phi_2}$ s.t.
+    To show that $\ext^{\phi_2}\phi_1$ is a cover, it is enough to give an induced morphism $\tilde\me : \Sigma_1 \liplus\Sigma \Sigma_2 \to \concL{\hat\vw}$
+    for every $\me : \Sigma_2 \to \concL{\hat\vw}$.
+    Since $\phi_1$ is a cover, we have a $\widetilde{\me \comp \phi_2}$ s.t.
     $\me \comp \phi_2 = \phi_1 \comp \widetilde{\me \comp \phi_2}$ and so by the UP of the pushout we get $\tilde\me$.
 \end{proof}
 
-\begin{corollary}[Completeness is stable under pushouts]\label{lem:compl-pushout}
+\begin{corollary}[Partitions are stable under pushouts]\label{lem:compl-pushout}
     In a pushout diagram, 
     \begin{tikzcd}
         {\Sigma} \ar[r, "\phi_2"] \ar[d, "\phi_1"']
@@ -250,7 +240,7 @@ We also use list notation $[ \mwlA, \mwlA, \mwlA' ]$ to write objects in $\famC\
         {\Sigma_1} \ar[r, "\ext^{\phi_1}\phi_2"']
             & {\Sigma_1 \liplus\Sigma \Sigma_2} \posquare{ul}
     \end{tikzcd}
-    if $\phi_1$ is complete, so is $\ext^{\phi_2}\phi_1$.
+    if $\phi_1$ is a partition, so is $\ext^{\phi_2}\phi_1$.
 \end{corollary}
 
 As a side, we prove some useful lemmas regarding partition morphisms that will come in handy.
@@ -265,7 +255,7 @@ It is easy to see that every morphism is isomorphic to the cartesian product of 
     A morphism $\Sigma \xto\pi \Sigma'$ is a partition iff all of its fibers are partitions.
 \end{lemma}
 \begin{proof}
-    $\to$) That every fiber is epi (connected and non-overlapping) follows directly by definition.
+    $\to$) That every fiber is epi (R-surjective and separated) follows directly by definition.
            Now consider the fiber $\mwlA \xto{\fiber_\pi\mwlA} \Sigma_{\fiber_\pi\mwlA}$ together with a $\mwlA \xto\me \concL\vw$. 
            \begin{center}
            \begin{tikzcd}[sep=small]

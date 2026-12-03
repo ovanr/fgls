@@ -122,10 +122,10 @@ We have two forgetful functors $\concLF\dash, \anyLF\dash : \worldletC \to \worl
     This is an equalizer diagram 
     \begin{center}
     \begin{tikzcd}
-        {\varL{\vb}} \ar[r, "\pair{\varL\va}{\incl_2}"] 
-            & {\incl_1^{\va \to \va \oplus \vb}}
-                \ar[rr, yshift=3pt, "\pair{\incl_1}{\incl_1 \oplus \concL\vb}"] \ar[rr, yshift=-3pt, "\pair{\incl_2}{\incl_2 \oplus \concL\vb}"'] 
-            && {\incl_1^{\va_1 \oplus \va_2 \to \va_1 \oplus \va_2 \oplus \vb}}
+        {\varL{\vl'}} \ar[r] 
+            & {\anyL{\vl}{\vl,\vl'}}
+                \ar[rr, yshift=3pt, "\vl \mapsto \vl_1"] \ar[rr, yshift=-3pt, "\vl \mapsto \vl_2"'] 
+            && {\anyL{\vl_1, \vl_2}{\vl'}}
     \end{tikzcd}
     \end{center}
 \end{example}
@@ -177,16 +177,11 @@ We have two forgetful functors $\concLF\dash, \anyLF\dash : \worldletC \to \worl
     This is a pullback square
     \begin{center}
     \begin{tikzcd} 
-        {\varL\vb} 
-            \ar[r, "\pair{\varL{\va_1}}{\incl_2}"] 
-            \ar[d, "\pair{\varL{\va_2}}{\incl_2}"']
-            \pbsquare{dr}
-            & {\incl_1^{\va_1 \to \va_1 \oplus \vb}}
-                \ar[d, "\pair{\incl_1}{\concL{\va_1} \oplus \incl_2}"]
+        {\varL{\vl'}} \ar[r] \ar[d] \pbsquare{dr}
+            & {\anyL{\vl_1}{\vl'}} \ar[d]
         \\
-        {\concL{\va_2 \oplus \vb}}
-            \ar[r, "\pair{\incl_2}{\incl_2}"']
-            & {\concL{\va_1 \oplus (\va_2 \oplus \vb)}}
+        {\concL{\vl_2, \vl'}} \ar[r]
+            & {\concL{\vl_1, \vl_2, \vl'}}
     \end{tikzcd}
     \end{center}
 \end{example}
@@ -294,18 +289,18 @@ We have two forgetful functors $\concLF\dash, \anyLF\dash : \worldletC \to \worl
     Define $\concLF\vh$ as 
     \begin{align*}
         \concLF\vh & : \concLF{\mwlA} \to \concLF{\mwlA'} \\
-        \concLF\vh(\va : \vC) & \eqdef \begin{cases} \concLF{\rho_1'}(\va_1)  & \;\mif\; \concLF{\rho_1}(\va_1) = \va \\
-                                                    \concLF{\rho_2'}(\va_2)  & \;\mif\; \concLF{\rho_2}(\va_2) = \va
+        \concLF\vh(\vl : \vC) & \eqdef \begin{cases} \concLF{\rho_1'}(\vl_1)  & \;\mif\; \concLF{\rho_1}(\vl_1) = \vl \\
+                                                    \concLF{\rho_2'}(\vl_2)  & \;\mif\; \concLF{\rho_2}(\vl_2) = \vl
                                       \end{cases}
     \end{align*}
-    It is well-defined for if $\concLF{\rho_1}(\va_1) = \va = \concLF{\rho_1}(\va_2)$, we have
+    It is well-defined for if $\concLF{\rho_1}(\vl_1) = \vl = \concLF{\rho_1}(\vl_2)$, we have
     \begin{align*}
-        \concLF{\mwlA}\concLF{\rho_1}(\va_1) &= \concLF{\mwlA}\concLF{\rho_2}(\va_2) \iff \\
-        \anyLF{\rho_1}\concLF{\mwlA_1}(\va_1) &= \anyLF{\rho_2}\concLF{\mwlA_2}(\va_2) \iff \\
-        \anyLF\vh\anyLF{\rho_1}\concLF{\mwlA_1}(\va_1) &= \anyLF\vh\anyLF{\rho_2}\concLF{\mwlA_2}(\va_2) \iff \\
-        \anyLF{\rho_1'}\concLF{\mwlA_1}(\va_1) &= \anyLF{\rho_2'}\concLF{\mwlA_2}(\va_2) \iff \\
-        \concLF{\mwlA'}\concLF{\rho_1'}(\va_1) &= \concLF{\mwlA'}\concLF{\rho_1'}(\va_2) \iff \\
-        \concLF{\rho_1'}(\va_1) &= \concLF{\rho_1'}(\va_2)
+        \concLF{\mwlA}\concLF{\rho_1}(\vl_1) &= \concLF{\mwlA}\concLF{\rho_2}(\vl_2) \iff \\
+        \anyLF{\rho_1}\concLF{\mwlA_1}(\vl_1) &= \anyLF{\rho_2}\concLF{\mwlA_2}(\vl_2) \iff \\
+        \anyLF\vh\anyLF{\rho_1}\concLF{\mwlA_1}(\vl_1) &= \anyLF\vh\anyLF{\rho_2}\concLF{\mwlA_2}(\vl_2) \iff \\
+        \anyLF{\rho_1'}\concLF{\mwlA_1}(\vl_1) &= \anyLF{\rho_2'}\concLF{\mwlA_2}(\vl_2) \iff \\
+        \concLF{\mwlA'}\concLF{\rho_1'}(\vl_1) &= \concLF{\mwlA'}\concLF{\rho_1'}(\vl_2) \iff \\
+        \concLF{\rho_1'}(\vl_1) &= \concLF{\rho_1'}(\vl_2)
     \end{align*}
     It is easy to show that $\vh$ is a morphism in $\worldletC$ and uniqueness of $\vh$ follows from the jointly epi property. 
 \end{proof}
@@ -365,7 +360,7 @@ We equip $\worldletC$ with a local independence structure that takes into consid
             {\anyLF{\mwlA_1}} \ar[r, "\anyLF{\rho'_1}"']                                  & {\anyLF{\hat\mwlA}}
         \end{tikzcd}
     \end{center}
-    Thus an independent square conflates two locations $\va \in \anyLF{\mwlA_1}$ and $\vb \in \anyLF{\mwlA_2}$ only if they come from $\anyLF\mwlA$.
+    Thus an independent square conflates two locations $\vl \in \anyLF{\mwlA_1}$ and $\vl' \in \anyLF{\mwlA_2}$ only if they come from $\anyLF\mwlA$.
 \end{definition}
 
 \begin{lemma}[Local Independent Coproducts in $\worldletC$]\label{lem:lic-exist}
@@ -808,7 +803,7 @@ A morphism $\rho : \mwlA_1 \to \mwlA_2$ is variable surjective if it satisfies $
 \end{lemma}
 \begin{proof}
     For $\xRightarrow{(1)}$, consider $\varLF\rho : \varLF{\mwlA_1} \to \anyLF{\mwlA_2} \iso \concLF{\mwlA_2} \mplus \varLF{\mwlA_2}$.
-    If there exists $\va : \vC \in \varLF{\mwlA_2}$ that $\varLF\rho$ does not map to, it must also be an element of $\anyLF{\mwlA_2} \ominus \varLF\rho$ by definition. 
+    If there exists $\vl : \vC \in \varLF{\mwlA_2}$ that $\varLF\rho$ does not map to, it must also be an element of $\anyLF{\mwlA_2} \ominus \varLF\rho$ by definition. 
     But then the pullback gives us a contradiction.
     For $\xLeftarrow{(1)}$, we have a diagram
     \begin{center}
@@ -830,8 +825,8 @@ A morphism $\rho : \mwlA_1 \to \mwlA_2$ is variable surjective if it satisfies $
     Now consider the morphism
     \[ \anyLF{\mwlA_2} \ominus \anyLF\rho \xto{\compl{\anyLF\rho}} \anyLF{\mwlA_2} \iso \concLF{\mwlA_1} \mplus (\concLF{\mwlA_2} \ominus \concLF\rho) \mplus \varLF{\mwlA_2} \]
     From $\rho$ being a commuting square it cannot map to $\concLF{\mwlA_1}$, and from the pullback it can also not map to $\varLF{\mwlA_2}$.
-    Lastly for $\xLeftarrow{(2)}$, consider $\varLF\rho : \varLF{\mwlA_1} \to \anyLF{\mwlA_2} \iso \concLF{\mwlA_2} \mplus \varLF{\mwlA_2}$, and a $\va : \vC \in \varLF{\mwlA_2}$ that is not mapped to from $\varLF\rho$.
-    This gives us that either $\va \in \anyLF{\mwlA_2} \ominus \anyLF\rho$ which is a contradiction from $\inv^{\concLF{\mwlA_2}}\res|\rho$
+    Lastly for $\xLeftarrow{(2)}$, consider $\varLF\rho : \varLF{\mwlA_1} \to \anyLF{\mwlA_2} \iso \concLF{\mwlA_2} \mplus \varLF{\mwlA_2}$, and a $\vl : \vC \in \varLF{\mwlA_2}$ that is not mapped to from $\varLF\rho$.
+    This gives us that either $\vl \in \anyLF{\mwlA_2} \ominus \anyLF\rho$ which is a contradiction from $\inv^{\concLF{\mwlA_2}}\res|\rho$
     or it comes from $\concLF{\mwlA_1}$ which is a contradiction from $\rho$ being a commutative square.
 
 \end{proof}

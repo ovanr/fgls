@@ -56,87 +56,86 @@ It represents heaps that have this segment as starting point from $\va$, such as
 \end{center}
 \end{example}
 
-\subsubsection{Covers}
+\subsubsection{Partitions}
 
 \begin{notation}
     Let metavariable $\Sigma$ to range over finite families of wordlets, that is, objects in $\Sigma \in \objC{\famC\wlinstC}$.
 \end{notation}
 
-\begin{definition}[Covers]
+\begin{definition}
     Let $\Sigma$ be a finite family of wordlets, and $\vw \in \objC\worldC$.
-    A \emph{cover} $\cov$ over $\pair\Sigma\vw$ is an indexed family of rooted heaplets $\Prod{\mwlA_\vi \in \Sigma} \rheapletF\vw{\mwlA_\vi}$,
-    that is, it is a morphism $\cov :\, \varL\vw \to \Sigma \in \famC\wlinstC$.
+    A collection $\phi$ over $\pair\Sigma\vw$ is an indexed family of rooted heaplets $\Prod{\mwlA_\vi \in \Sigma} \rheapletF\vw{\mwlA_\vi}$,
+    \ie a morphism $\varL\vw \xto\phi \Sigma \in \famC\wlinstC$. 
 \end{definition}
 
-We inherit the terminology from \cref{sec:famC-wlinstC}, and talk about connected, non-overlapping, and complete covers.
-We revisit these concepts here in their specialised form.
+We inherit the terminology from \cref{sec:famC-wlinstC} and revisit these concepts here in their specialised form.
 
-\begin{definition}[Connected Cover]
-    A cover $\cov$ over $\pair\vw\Sigma$ is said to be connected if every rooted heaplet $\proj_\vi \comp \cov$ for $\mwlA_\vi \in \Sigma$ is connected.
+\begin{definition}[R-Surjective Collections]
+    A collection $\phi$ over $\pair\Sigma\vw$ is said to be R-surjective if every rooted heaplet $\proj_\vi \comp \cov$ for $\mwlA_\vi \in \Sigma$ is R-surjective.
 \end{definition}
 
-\begin{definition}[Non-Overlapping Cover]
-    A cover $\cov$ over $\pair\Sigma\vw$ is said to be \emph{non-overlapping} if 
+\begin{definition}[Covers]
+    A collection $\phi$ over $\pair\Sigma\vw$ is said to be a \emph{cover} if for every rooted heap $\me :\, \varL\vw \to \concL{\vw'}$,
+    there exists a $\mwlA_\vi \in \Sigma$, $\tilde\me : \mwlA_\vi \to \concL{\vw'}$ such that $\tilde\me \comp \proj_\vi \comp \cov = \me$.
+\end{definition}
+
+\begin{definition}[Separated Collections]
+    A collection $\phi$ over $\pair\Sigma\vw$ is said to be \emph{separated} if 
     for every distinct $\mwlA_\vi, \mwlA_\vj \in \Sigma$, we have
     \[ \AllTwo{\mwlA_\vi \xto{\me_\vi} \hat\mwlA}{\mwlA_\vj \xto{\me_\vj} \hat\mwlA} 
         \me_\vi \comp \proj_\vi \comp \cov \neq \me_\vj \comp \proj_\vj \comp \cov \]
 \end{definition}
 
-\begin{definition}[Complete Covers]
-    A cover $\vS$ over $\pair\Sigma\vw$ is \emph{complete} if for every connected, rooted heap $\me :\, \varL\vw \to \concL{\vw'}$,
-    there exists a $\mwlA_\vi \in \Sigma$, $\tilde\me : \mwlA_\vi \to \concL{\vw'}$ such that $\tilde\me \comp \proj_\vi \comp \cov = \me$.
-\end{definition}
 
 \begin{definition}[Partition]
-    A \emph{partition} is a connected, non-overlapping and complete cover.
+    A \emph{partition} is a separated, R-surjective cover.
 \end{definition}
 
-\begin{definition}[Cover Intersection]
-Given a cover $\cov$ over $\pair\vw\Sigma$ and a cover $\cov'$ over $\pair\vw{\Sigma'}$ 
-we define their intersection $\cov \uwedge\vw \cov'$ as the biggest cover that is included in both of them.
+\begin{definition}[Intersecting Collections]
+Given a collection $\phi$ over $\pair\vw\Sigma$ and a collection $\phi'$ over $\pair\vw{\Sigma'}$ 
+we define their intersection $\phi \pltimes{\varL\vw} \phi'$ as the biggest collection that is included in them.
 
 It is given by pushouts in $\famC\wlinstC$ 
 \begin{center}
 \begin{tikzcd}
-    {\varL\vw}
-        \ar[dd, "\cov"'] \ar[rr, "\cov'"] \ar[ddrr, "\cov \uwedge\vw \cov'"]
+    {\varL\vw} \ar[dd, "\phi"'] \ar[rr, "\phi'"] \ar[ddrr, "\phi \pltimes{\varL\vw} \phi'"]
         && {\Sigma'}
-            \ar[dd, "\ext^{\cov'}\cov"] 
+            \ar[dd, "\ext^{\phi'}\phi"] 
     \\\\
     {\Sigma}
-        \ar[rr, "\ext^\cov\cov'"']
+        \ar[rr, "\ext^\phi\phi'"']
         && {\Sigma \pltimes{\varL\vw} \Sigma'}
 \end{tikzcd}
 \end{center}
 \end{definition}
 
-\paragraph{Hiding Locations in a Cover}
+\paragraph{Hiding Locations in a Collection}
 
-We extend the contravariant hiding action on rooted heaplets to covers.
-\begin{definition}[Hiding in Covers]
-For a renaming $\sigma : \vw \injto \vw'$, and a cover $\cov$ over $\pair{\vw'}\Sigma$, we have a cover over $\pair\vw\Sigma$
-by applying the hiding action on every rooted heaplet
-\[ \hideSt_\sigma(\cov) \eqdef \varL\vw \xto{\sigma} \varL{\vw'} \xto \cov \Sigma \]
+We extend the contravariant hiding action on rooted heaplets to collections of rooted heaplets.
+\begin{definition}[Hiding in Collections]
+For a renaming $\sigma : \vw \injto \vw'$, and a collection $\phi$ over $\pair{\vw'}\Sigma$, 
+we have a collection over $\pair\vw\Sigma$ by applying the hiding action on every rooted heaplet
+\[ \hideSt_\sigma(\phi) \eqdef \varL\vw \xto{\sigma} \varL{\vw'} \xto \phi \Sigma \]
 \end{definition}
-Hiding does not preserve connectivity, non-overlapping, or completeness in general.
+Hiding does not preserve R-surjectivity, separateness, or covering in general.
 % Counter-example: for two rooted heaplets with public locations a, b: { a |-> True, b |-> False } and { a |-> False, b |-> True },
 %                  if we hide along the empty world, non-overlapping proprety breaks. It is not hard to see that completeness breaks as well
 
-\paragraph{Rebasing a Cover}\label{sec:cov-rebase}
+\paragraph{Rebasing a Collection}\label{sec:cov-rebase}
 
 We define a covariant action on renamings.
 
 \begin{definition}
-For a $\sigma : \vw \injto \vw'$ and cover $\cov$ over $\pair\vw\Sigma$,
-we can rebase $\cov$ to a cover $\cov^\sigma$ over $\pair{\vw'}{\Sigma^\sigma}$ for some induced family of wordlets ${\Sigma^\sigma}$.
+For a $\sigma : \vw \injto \vw'$ and a collection $\phi$ over $\pair\vw\Sigma$,
+we can rebase $\phi$ to a collection $\phi^\sigma$ over $\pair{\vw'}{\Sigma^\sigma}$ for some induced family of wordlets ${\Sigma^\sigma}$.
 
 We define the construction using pushouts in $\famC\wlinstC$
 \begin{center}
 \begin{tikzcd}
     {\varL\vw}
-        \ar[d, "\cov"'] \ar[r, "\varL\sigma"]
+        \ar[d, "\phi"'] \ar[r, "\varL\sigma"]
         & {\varL{\vw'}}
-            \ar[d, "\cov^\sigma"]
+            \ar[d, "\phi^\sigma"]
     \\
     {\Sigma} \ar[r, "\rebase^\sigma"' yshift=-2pt]
         & {\Sigma^\sigma} \posquare{ul}
@@ -144,10 +143,11 @@ We define the construction using pushouts in $\famC\wlinstC$
 \end{center}
 \end{definition}
 
-Cover rebasing preserves connectivity, non-overlapping property (when cover is connected), and completeness (see \cref{lem:con-pushout,lem:epi-pushout,lem:complete-pushout,lem:compl-pushout}).
+Collection rebasing preserves R-surjectivity, separatedness (only when the collection is R-surjective), 
+and covering (see \cref{lem:con-pushout,lem:epi-pushout,lem:complete-pushout,lem:compl-pushout}).
 
 \begin{example}
-    Consider a singleton cover over $\pair{\vl_1 : \vC}{\concL{\vl_1,\vl_2,\vl_3}}$ given by
+    Consider a singleton collection over $\pair{\vl_1 : \vC}{\concL{\vl_1,\vl_2,\vl_3}}$ given by
     \begin{center}
     \renewcommand\ndsize{12}
     \begin{tikzpicture}[node distance=5mm]
@@ -160,7 +160,7 @@ Cover rebasing preserves connectivity, non-overlapping property (when cover is c
     \end{center}
         
     and we rebase it over renaming $\vl_1 : \vC \inclto \vl_1 : \vC, \vl_2 : \vC, \vl_3 : \vC$, where $\phi(\vC) = \tyUnit + \tyRef\vC \tyProd \tyRef\vC$. 
-    The resulting cover is over 
+    The resulting collection is over 
     \[  \pair{\{\vl_1 : \vC, \vl_2 : \vC, \vl_3 : \vC\}}
         {\concL{\vl_1,\vl_2,\vl_3}, \concL{\vl_1,\vl_2,\vl_3}, \anyL{\vl_1,\vl_2',\vl_3}{\vl_2}, \anyL{\vl_1,\vl_2,\vl_3'}{\vl_3'}, \anyL{\vl_1,\vl_2',\vl_3'}{\vl_2', \vl_3'}} \]
     with rooted heaplet
