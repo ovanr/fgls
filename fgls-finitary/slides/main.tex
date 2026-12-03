@@ -1,0 +1,1012 @@
+\documentclass[aspectratio=169]{beamer}
+\usefonttheme[onlymath]{serif}
+\usetheme{CambridgeUS}
+\usecolortheme{dolphin}
+
+% \setbeamercolor{palette primary}{bg=black!60}
+% \setbeamercolor{palette secondary}{bg=black!75}
+\setbeamercolor{palette tertiary}{bg=black!75}
+
+\setbeamercolor{title}{bg=black!5}
+
+\usepackage[OT1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{upgreek}
+% \usepackage{ulem} # side-effect: turns \emph from italic to underline
+\usepackage{graphicx}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage[natbib,backend=biber,maxbibnames=9,maxnames=9,sorting=ynt,style=alphabetic,url=false,doi=false]{biblatex}
+\usepackage{scalerel}
+\usepackage{mathpartir}
+\usepackage{mathtools}
+\usepackage{stmaryrd}
+\usepackage{tcolorbox}
+\usepackage{etoolbox}
+\usepackage{xstring}
+\usepackage{suffix}
+\usepackage{xspace}
+\usepackage{bbm}
+\usepackage{bbold}
+\usepackage{svg}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,tikzmark,shapes.multipart,cd,decorations.pathreplacing,decorations.pathmorphing,patterns}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{mathrsfs}
+% \setbeameroption{show notes on second screen}
+
+\newif\ifhidden
+\hiddenfalse
+% \hiddentrue
+
+\newif\ifcomments
+% uncomment to enable comments
+% \commentstrue
+% uncomment to disable comments
+\commentsfalse
+
+\input{../macros}
+
+\def\TirNameStyle #1{\small \textrm{\textsc{#1}}}
+
+\makeatother
+\setbeamertemplate{footline}
+{%
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.4\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+    \usebeamerfont{author in head/foot}\insertshortauthor
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.6\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\inserttitle\hspace*{3em}
+    \insertframenumber{} \hspace*{1ex}
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+\makeatletter
+
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\setbeamertemplate{navigation symbols}{}
+
+% mention only your name when it's a seminar talk, and collaborators in a second line. 
+\title[Finitary aspects of FGLS]{The finitary aspects of Full Ground Local State}
+\author[Kammar, Lindley, Matache, van Rooij]{Ohad Kammar, Sam Lindley, Cristina Matache, \emph{Orpheas van Rooij}}
+\institute{University of Edinburgh}
+\date[Nov 2026]{November 2026}
+
+\AtBeginBibliography{\small}
+\addbibresource{bibliography.bib}
+\begin{document}
+
+{
+\setbeamertemplate{footline}
+{%
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.4\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.6\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\phantom{\inserttitle}\hspace*{3em}
+    \insertframenumber{} \hspace*{1ex}
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+\begin{frame}
+\titlepage
+\end{frame}
+}
+
+% overview of talk
+% computational effects: full ground local state
+% picture of a heap, or of a program
+% say that we consider denotational semantics as morphisms in a particular category, specifically monads
+% Intuitive problem statement: there exists a model which contains junk: give pictorial presentation of count and say that this is not part of syntax
+% Solution: submonad that removes these extra stuff, and so we have a more fine-grained model that is more suitable for automated reasoning.
+
+\begin{frame}[fragile]
+\frametitle{Full Ground Local State Effect}
+
+Full Ground (FG) types are defined over a $\pair\typeSort{\ctypekw : \typeSort \to \typeFG(\typeSort)}$
+
+% $\typeSort$ is a set of sorts and $\ctypekw$ assigns meaning to each sort.
+
+\[\begin{array}{r@{\,}c@{\,}l}
+    \vD,\vD' \in \typeFG(\typeSort) & \inddef & \tyZero \mid \tyUnit \mid \tyRef{\vC \in \typeSort} \mid \vD \tySum \vD' \mid \vD \tyProd \vD'
+\end{array}\]
+
+% The sort/reference type stratification allows us to represent cyclic data structures:
+\begin{example}
+$\typeSort \eqdef \{\sortBool, \sortLBool, \sortNat \}$
+\[\begin{array}{lcl}
+    \ctype\sortBool \eqdef \tyUnit \tySum \tyUnit & \qquad & \ctype\sortLBool \eqdef \tyUnit \tySum \tyRef\sortBool \times \tyRef\sortLBool  
+\\
+    \ctype\sortNat \eqdef \tyUnit \tySum \tyRef\sortNat
+\end{array}\]
+\end{example}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Full Ground Local State Effect}
+
+$\lambdaref$ is a STLC with the following effects:
+
+\begin{mathpar}
+\inferrule[\RULEDEF\nameTRead]{\typed\Gamma[\vM]{\tyRef\vC}}{\typed\Gamma[\Read\vM]{\ctype\vC}}
+
+\inferrule[\RULEDEF\nameTWrite]{
+    \typed\Gamma[\vM]{\tyRef\vC}
+    \\\\
+    \typed\Gamma[\vN]{\ctype\vC}
+}{\typed\Gamma[\vM\Write\vN]\tyUnit}
+
+\\
+\inferrule[\RULEDEF\nameTEq]{
+    \typed\Gamma[\vM]{\tyRef\vC}
+    \\\\
+    \typed\Gamma[\vN]{\tyRef\vC}
+}{\typed\Gamma[\vM\EqRef\vN]\tyBool}
+
+\inferrule[\RULEDEF\nameTAlloc]{
+    (\typed{\Gamma, \vx_1 : \tyRef{\vC_1}, \hdots, \vx_\vn : \tyRef{\vC_\vn}}[\vV_\vi]{\ctype\vC_\vi})_{i=1}^\vn
+    \\\\
+    \typed{\Gamma, \vx_1 : \tyRef{\vC_1}, \hdots, \vx_\vn : \tyRef{\vC_\vn}}[\vM]\vA
+    }{\typed\Gamma[\Letref{\vx_1 \Write \vV_1, \hdots, \vx_\vn \Write \vV_\vn}\vM]\vA}
+\end{mathpar}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Full Ground Local State Effect}
+
+\begin{example}
+\renewcommand\ndsize{24}
+Creates a self-referencing boolean list:
+\[\begin{array}{l@{\;\qquad}r}
+    \LetrefTwoVert{(\vl_1 : \tyRef\sortBool) \Write \True}{(\vl_2 : \tyRef\sortLBool) \Write \InjR\Pair{\vl_1}{\vl_2}}{\vl_2}
+&
+\begin{tikzpicture}[baseline={(l1.base)},remember picture]
+    \node[ccell=$\vl_1$] (l1) {\tiny $\True$};
+    \node[ccell=$\vl_2$] (l2) [below=0pt of l1] {\tiny $\InjR\pair\npbullet\npbullet$};
+    \draw[cptr] ($ (l2.center) + (8pt,0pt) $) to ++\south to ++\east to ++\north to ++(-15pt,0pt);
+    \draw[cptr] ($ (l2.center) + (2.5pt,0pt) $) to ++\south to ++\wwest to ++\nnorth to ++\nnorth to ++\north to ++\east to ++(0,-10pt);
+\end{tikzpicture}
+\end{array}\]
+$\ctype\sortLBool \eqdef \tyUnit \tySum \tyRef\sortBool \times \tyRef\sortLBool$ and $\ctype\sortBool \eqdef \tyUnit \tySum \tyUnit$
+\end{example}
+\end{frame}
+
+\begin{frame}
+\begin{center}
+    \usebeamerfont{frametitle}{\usebeamercolor[fg]{frametitle}\huge Denotational Semantics}
+\end{center}
+\end{frame}
+
+% general moggi's style semantics, category C with a monad T, and interpretation of types.
+% next slide: describe the instantiation to [W,Set] 
+
+\begin{frame}
+\frametitle{Semantics: Full Ground Local State Monad}
+
+\textbf{Worlds.}\nl
+\begin{itemize}
+    \item Worlds $\vw$ represent heap layouts \ie the allocated locations and their respective sorts:
+        \[ \vw = \{\vl_1 : \vC_1, \hdots, \vl_\vn : \vC_\vn\} \in \typeLoc \finpto \typeSort \]
+          % Let $\supp\vw = \{ \vl_1, \hdots, \vl_\vn \}$ be its support.
+    \item Let category $\worldC$ have objects \emph{worlds}, and morphisms
+            $\sigma : \vw_1 \to \vw_2 \in \worldC$ are sort-preserving injective functions.
+            %     \[ \All{\vl \in \supp{\vw_1}} \vw_2(\supp\sigma(\vl)) = \vw_1(\vl) \]
+
+\let\thefootnote\relax\footnote{Injectivity models non-aliasing.}
+\end{itemize} 
+\end{frame}
+
+\begin{frame}
+\frametitle{Semantics: Full Ground Local State Monad}
+
+\textbf{Heaps.}\nl 
+    Heaps $\mvarM \in \heapF(\vw)$ are finite maps of values with layout given by world $\vw$:
+        \[ \heapF(\vw) = \Prod{\vl : \vC \in \vw} \typedv\vw{\ctype\vC} \]
+\begin{example}
+\renewcommand\ndsize{24}
+\vspace{-\baselineskip}
+\begin{center}
+\begin{tikzpicture}
+    \node[ccell=$\vl_2$] (l2) {\tiny $\InjR\pair{\npbullet}{\npbullet}$};
+    \node[ccell=$\vl_1$] (l1) [above=0pt of l2] {\tiny $\True$};
+    \draw[cptr] ($ (l2.center) + (8pt,0pt) $) to ++\south to ++\east to ++\north to ++(-15pt,0pt);
+    \draw[cptr] ($ (l2.center) + (2.5pt,0pt) $) to ++\south to ++\wwest to ++\nnorth to ++\nnorth to ++\north to ++\east to ++(0,-10pt);
+    \node[below=10pt of l2] () {$\stackrel{\rotatebox{-90}{$\in$\hspace{4pt}}}{\heapF(\vl_1 : \sortBool, \vl_2 : \sortLBool)}$};
+\end{tikzpicture}
+\hspace{5pt}
+\begin{tikzpicture}[]
+    \node[ccell=$\vl$] (l) {\tiny $\InjR\bullet$};
+    \node[ccell=$\vl'$] (l') [above=0pt of l] {\tiny $\InjL\Unit$};
+    \draw[cptr] ($ (l.center) + (5pt,0pt) $) to ++\south to ++\east to ++\north to ++\north to ++(-12pt,0pt);
+    \node[below=10pt of l] () {$\stackrel{\rotatebox{-90}{$\in$\hspace{4pt}}}{\heapF(\vl : \sortNat, \vl' : \sortNat)}$};
+\end{tikzpicture}
+\hspace{5pt}
+\begin{tikzpicture}
+    \node[ccell=$\vl$] (l) {\tiny $\InjR\bullet$};
+    \node[ccell=$\vl'$]  (l') [above=0pt of l] {\tiny $\InjL\Unit$};
+    \node[ccell=$\vl_2$] (l2) [above=0pt of l'] {\tiny $\InjR\pair{\npbullet}{\npbullet}$};
+    \node[ccell=$\vl_1$] (l1) [above=0pt of l2] {\tiny $\True$};
+    \draw[cptr] ($ (l2.center) + (8pt,0pt) $) to ++(0pt,-3pt) to ++\east to ++\north to ++(-15pt,0pt);
+    \draw[cptr] ($ (l2.center) + (2.5pt,0pt) $) to ++(0pt,-3pt) to ++\wwest to ++\nnorth to ++\north to ++\east to ++(0,-5pt);
+    \draw[cptr] ($ (l.center) + (5pt,0pt) $) to ++\south to ++\east to ++\north to ++\north to ++(-12pt,0pt);
+    \node[below=10pt of l] () {$\stackrel{\rotatebox{-90}{$\in$\hspace{4pt}}}{\heapF(\vl_1 : \sortBool, \vl_2 : \sortLBool, \vl,\vl' : \sortNat)}$};
+\end{tikzpicture}
+\end{center}
+\end{example}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Semantics: Full Ground Local State Monad\footnotemark[1]}
+\textbf{Monad }$\monFLS$
+\begin{align*}
+    \monFLS & : \funC\worldC\setC \to \funC\worldC\setC \\
+    \monFLS\vX\overbrace{\vw}^{\mathclap{\text{public world}}} & = 
+        \underbrace{\gray{\End{\vw \injto \vw' \in \commaC\vw\instU}}}_{\Prod{\vw \injto \vw'}}
+        \overbrace{\heapF\vw'}^{\vw'\text{-shaped heaps}} \to 
+        \overbrace{\gray{\Coend{\vw' \injto \vw'' \in \commaC{\vw'}\instU}\vX(\vw'') \times \heapF(\vw'')}}^{\sum_{\vw' \injto \vw''} \vX(\vw'') \times \heapF(\vw'')}
+\end{align*}
+It is a useful model:
+\begin{itemize}
+    \item Can only consider reachable components of the heap.
+    \item Supports garbage collection.
+\end{itemize}
+\footnotetext[1]{\fullcite{kammar2017monad}}
+\end{frame}
+
+\begin{frame}
+\frametitle{Semantics: Full Ground Local State Monad}
+
+\begin{example}
+Negate the boolean value in the public location $(\vl : \sortBool)$
+
+% consider a complete pictorial presentation in heaplet format
+% consider a pattern match description
+\renewcommand\ndsize{24}
+\def\not{\mathsf{not}}
+\begin{align*}
+    \not &: \monFLS\typeUnit(\vl : \sortBool) \\
+    \sigma^{(\vl : \sortBool) \to \vw}, \mvarM : \heapF\vw & \;\mapsto\;
+\begin{cases}
+    \pair\Unit{\mvarM[\sigma(\vl) \mapsto \hspace{-6pt}\begin{tikzpicture} \node[ccell] (sl) {\tiny $\False$}; \end{tikzpicture}]}_{\vw \Rightarrow \vw} 
+                   & \mif \proj_{\sigma(\vl)}\mvarM = \hspace{-6pt}\begin{tikzpicture} \node[ccell] (sl) {\tiny $\True$}; \end{tikzpicture}
+\\[2ex]
+    \triple{\vw \Rightarrow \vw}\Unit{\mvarM[\sigma(\vl) \mapsto \hspace{-6pt}\begin{tikzpicture} \node[ccell] (sl) {\tiny $\True$}; \end{tikzpicture}]} 
+                   & \mif \proj_{\sigma(\vl)}\mvarM = \hspace{-6pt}\begin{tikzpicture} \node[ccell] (sl) {\tiny $\False$}; \end{tikzpicture}
+\end{cases}
+\end{align*}
+\end{example}
+\end{frame}
+
+\begin{frame}
+\frametitle{Semantics: Full Ground Local State Monad}
+
+\begin{example}
+Allocate a cell that points to public location $(\vl : \sortNat)$
+\renewcommand\ndsize{24}
+\def\addOne{\mathsf{addOne}}
+\begin{align*}
+    \addOne &: \monFLS\sem{\tyRef\sortNat}(\vl : \sortNat) \\
+    \sigma^{(\vl : \sortNat) \to \vw}, \mvarM : \heapF\vw & \;\mapsto\;
+    \inj_{\vw \inclto \vw \oplus (\vl' : \sortNat)} \pair{\vl'}{\mvarM \setDunion\hspace{-5pt}
+\begin{tikzpicture}
+    \node[ccell=\tiny$\vl'$] (l') {\tiny $\InjR\bullet$};
+    \node[ecell={\tiny $\sigma(\vl)$}] (sl) [above=0pt of l'] {};
+    \draw[cptr] ($ (l'.center) + (5.75pt,0pt) $) to ++\south to ++\east to ++\north to ++\north to ++(-13pt,0pt);
+\end{tikzpicture}
+}
+\end{align*}
+\end{example}
+\end{frame}
+
+\begin{frame}
+\frametitle{Semantics: Full Ground Local State Monad}
+
+\begin{example}
+Return all the distinct locations reachable from public world $(\vl : \sortNat)$
+\renewcommand\ndsize{24}
+\def\count{\mathsf{count}}
+\begin{align*}
+    \count &: \monFLS{\Delta_\typeNat}(\vl : \sortNat) \\
+    \sigma^{(\vl : \sortNat) \to \vw}, \mvarM : \heapF\vw & \;\mapsto\;
+    \begin{cases}
+        \inj_{\vw \To \vw} \pair{1}\mvarM &
+        \mif \mvarM = \begin{tikzpicture}
+                            \node[ccell=\tiny$\sigma(\vl)$] (sl) {\tiny $\InjL\Unit$};
+                      \end{tikzpicture}
+\\
+        \inj_{\vw \To \vw} \pair{1}\mvarM &
+        \mif \mvarM = \begin{tikzpicture}
+                            \node[ccell=\tiny$\sigma(\vl)$] (sl) {\tiny $\InjR\bullet$};
+                            \draw[cptr] ($ (sl.center) + (5.75pt,0pt) $) to ++\north to ++\east to ++\south to ++(-13pt,0pt);
+                      \end{tikzpicture}
+\\[1ex]
+        \inj_{\vw \To \vw} \pair{2}\mvarM &
+        \mif \mvarM = \begin{tikzpicture}
+                            \node[ccell] [above=0pt of sl] {\tiny $\InjL\Unit$};
+                            \node[ccell=\tiny$\sigma(\vl)$] (sl) {\tiny $\InjR\bullet$};
+                            \draw[cptr] ($ (sl.center) + (5.75pt,0pt) $) to ++\east to ++\north to ++(-13pt,0pt);
+                      \end{tikzpicture}
+\\
+        \inj_{\vw \To \vw} \pair{2}\mvarM &
+        \mif \mvarM = \begin{tikzpicture}
+                            \node[ccell] (l') [above=0pt of sl] {\tiny $\InjR\bullet$};
+                            \node[ccell=\tiny$\sigma(\vl)$] (sl) {\tiny $\InjR\bullet$};
+                            \draw[cptr] ($ (sl.center) + (5.75pt,0pt) $) to ++\east to ++\nnorth to ++(-13pt,0pt);
+                            \draw[cptr] ($ (l'.center) + (5.75pt,0pt) $) to ++(12pt,0pt) to ++(0pt,-8pt) to ++(-5pt,0pt);
+                      \end{tikzpicture}
+\\
+                                          & \vdots
+    \end{cases}
+\end{align*}
+\end{example}
+\end{frame}
+
+\begin{frame}
+\begin{center}
+    \usebeamerfont{frametitle}{\usebeamercolor[fg]{frametitle}\huge Problem Statement}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{The FGLS Monad is not finitary\footnotemark[2]}
+
+\textbf{Counterexample.}
+
+Let $\omega$, be the posetal category with objects natural numbers and morphisms are $\vm \leq \vn$.\\
+
+Consider the filtered colimit $\Delta_{\dash\downarrow} \,: \omega \to \funC\worldC\setC$, which maps to its downset $\Delta_{\vn\downarrow}(\vw) = \vn\!\downarrow$
+
+Now 
+\[ \monFLS{\mathit{colim}_{\vn \in \omega}{(\Delta_{\vn\downarrow})}} \iso \monFLS{\Delta_\nat} \not\iso \mathit{colim}_{\vn \in \omega}{(\monFLS\Delta_{\vn\downarrow})} \]
+
+Since $\mathsf{count} \in \monFLS{\Delta_\nat}(\vl : \sortNat)$ but it is not in any $\monFLS{\Delta_\vn}(\vl : \sortNat)$.
+
+\footnotetext[2]{does not preserve filtered colimits}
+\end{frame}
+
+\begin{frame}
+\frametitle{Problem Statement}
+
+% countablary is not standard
+\textbf{Observation.} The FGLS $\monFLS$ monad is not finitary
+\nl\nl
+\textbf{Consequences.}
+\begin{itemize}
+    \item There can be no finitary algebraic description of it.\\
+        \begin{itemize}
+            \item[$\hookrightarrow$] syntactic presentations of countablary strong monads on presheaves?
+        \end{itemize}
+    \item The non-finitary computations:
+        \begin{itemize}
+            \item[$\hookrightarrow$] Are challenging/expensive to define in a terminating language.
+            \item[$\hookrightarrow$] Have semi-decidable properties due to their countable nature.
+        \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\begin{center}
+    \usebeamerfont{frametitle}{\usebeamercolor[fg]{frametitle}\huge Solution: A finitary submonad of the FGLS Monad}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Towards a finitary submonad of the FGLS Monad}
+
+\textbf{Observation.} The FGLS $\monFLS$ monad is not finitary.
+
+\textbf{Solution.} A \emph{specific} finitary submonad $\monFLSFin$ of the FGLS $\monFLS$ monad.
+
+\textbf{Consequences.}
+\begin{itemize}
+    \item \gray{There can be no finitary algebraic description of it.}\nl
+        There can be in terms of parameterised algebraic theories (establishes canonicity\footnotemark[3])
+        % argue what we mean by the canonical one.
+    \item \gray{The non-finitary computations:}
+        \begin{itemize}
+            \item[$\hookrightarrow$] \gray{Are challenging/expensive to define in a terminating language.}\nl
+                                     $\monFLSFin$ gives adequate semantics for $\lambdaref$ (a language with FG references)
+                                     % mention that it has less junk
+            \item[$\hookrightarrow$] \gray{Have semi-decidable properties due to their countable nature.}\nl
+                                     The computations in $\monFLSFin$ enjoy decidable equality\footnotemark[4]
+        \end{itemize}
+\end{itemize}
+\footnotetext[3]{Work in progress}
+\footnotetext[4]{In theory, implementations are future work}
+\end{frame}
+
+\begin{frame}
+\frametitle{Towards a finitary submonad of the FGLS Monad}
+
+\begin{example}
+\def\not{\mathsf{not}}
+\renewcommand\ndsize{25}
+Negate the boolean value in the public location $(\vl : \sortBool)$
+\[ \not : \monFLS\typeUnit(\vl : \sortBool) \]
+
+\begin{align*}
+    \sigma^{(\vl : \sortBool) \to \vw}, \mvarM : \heapF\vw & \;\mapsto\;
+\begin{cases}
+    \inj_{\vw \Rightarrow \vw} \pair\Unit{\mvarM[\sigma(\vl) \mapsto \hspace{-6pt}\begin{tikzpicture} \node[ccell] (sl) {\tiny $\False$}; \end{tikzpicture}]} 
+                   \quad \mif \proj_{\sigma(\vl)}\mvarM = \hspace{-6pt}\begin{tikzpicture} \node[ccell] (sl) {\tiny $\True$}; \end{tikzpicture}
+\\[2ex]
+    \inj_{\vw \Rightarrow \vw} \pair\Unit{\mvarM[\sigma(\vl) \mapsto \hspace{-6pt}\begin{tikzpicture} \node[ccell] (sl) {\tiny $\True$}; \end{tikzpicture}]} 
+                   \quad \mif \proj_{\sigma(\vl)}\mvarM = \hspace{-6pt}\begin{tikzpicture} \node[ccell] (sl) {\tiny $\False$}; \end{tikzpicture}
+\end{cases}
+\\
+&
+\phantom{oooooo}
+\underbrace{\hspace{125pt}}_{\text{differ only in $\mvarM \setDiff \sigma(\vl)$}}
+\phantom{o}
+\underbrace{\hspace{85pt}}_{\text{partition of $\sum\limits_{\vl : \sortBool \to \vw} \heapF(\vw)$}} 
+\end{align*}
+
+\hfill\vspace{-5pt}
+\fbox{Finitary \textcolor{green}{$\checkmark$}}
+\end{example}
+\end{frame}
+
+\begin{frame}
+\frametitle{Towards a finitary submonad of the FGLS Monad}
+
+\begin{example}
+\renewcommand\ndsize{24}
+\def\addOne{\mathsf{addOne}}
+Allocate a cell that points to public location $(\vl : \sortNat)$
+\[ \addOne : \monFLS\sem{\tyRef\sortNat}(\vl : \sortNat)\]
+
+\begin{align*}
+    \sigma^{(\vl : \sortNat) \to \vw}, \mvarM : \heapF\vw & \;\mapsto\;
+    \begin{cases}
+    \inj_{\vw \inclto \vw \oplus (\vl' : \sortNat)} \pair{\vl'}{\mvarM \setDunion\hspace{-5pt}
+\begin{tikzpicture}[baseline=(l')]
+    \node[ccell=\tiny$\vl'$] (l') {\tiny $\InjR\bullet$};
+    \node[ecell={\tiny $\sigma(\vl)$}] (sl) [above=0pt of l'] {};
+    \draw[cptr] ($ (l'.center) + (5.75pt,0pt) $) to ++\south to ++\east to ++\north to ++\north to ++(-13pt,0pt);
+\end{tikzpicture}\,}
+    & \mif \mathit{true}
+    \end{cases}
+\\
+&
+\phantom{oooooo}
+\underbrace{\hspace{155pt}}_{\text{differ only in $\mvarM$}}
+\underbrace{\hspace{35pt}}_{\text{single partition}} 
+\end{align*}
+
+\hfill\hspace{-30pt}
+\fbox{Finitary \textcolor{green}{$\checkmark$}}
+\end{example}
+\end{frame}
+
+\begin{frame}
+\frametitle{Towards a finitary submonad of the FGLS Monad}
+
+\begin{example}
+\renewcommand\ndsize{24}
+\def\count{\mathsf{count}}
+Return all the distinct locations reachable from public world $(\vl : \sortNat)$
+\begin{align*}
+    \count &: \monFLS{\Delta_\typeNat}(\vl : \sortNat) \\
+    \sigma^{(\vl : \sortNat) \to \vw}, \mvarM : \heapF\vw & \;\mapsto\;
+    \begin{cases}
+        \inj_{\vw \To \vw} \pair{1}\mvarM &
+        \mif \mvarM = \begin{tikzpicture}
+                            \node[ccell=\tiny$\sigma(\vl)$] (sl) {\tiny $\InjL\Unit$};
+                      \end{tikzpicture}
+\\
+        \inj_{\vw \To \vw} \pair{1}\mvarM &
+        \mif \mvarM = \begin{tikzpicture}
+                            \node[ccell=\tiny$\sigma(\vl)$] (sl) {\tiny $\InjR\bullet$};
+                            \draw[cptr] ($ (sl.center) + (5.75pt,0pt) $) to ++\north to ++\east to ++\south to ++(-13pt,0pt);
+                      \end{tikzpicture}
+\\[1ex]
+        \inj_{\vw \To \vw} \pair{2}\mvarM &
+        \mif \mvarM = \begin{tikzpicture}
+                            \node[ccell] [above=0pt of sl] {\tiny $\InjL\Unit$};
+                            \node[ccell=\tiny$\sigma(\vl)$] (sl) {\tiny $\InjR\bullet$};
+                            \draw[cptr] ($ (sl.center) + (5.75pt,0pt) $) to ++\east to ++\north to ++(-13pt,0pt);
+                      \end{tikzpicture}
+\\[1ex]
+                                          & \vdots
+    \end{cases}
+\\
+&
+\phantom{oooooo}
+\underbrace{\hspace{60pt}}_{\text{differ only in $\mvarM$}}
+\phantom{o}
+\underbrace{\hspace{75pt}}_{\text{countably inf. partitions}} 
+\end{align*}
+
+% Consider partition with countably infinite eq.classes:
+% \[ \Prod{\vn \in \typeNat} \{ \pair\sigma\mvarM \in \sum\limits_{\vw \injto \vw'} \heapF(\vw') \mid \vn = \card{\vw'\setDiff\mathsf{unreachable}\pair\sigma\mvarM} \} \]
+% And assign $\vn$ to the result to each eq.class in the partition.
+
+\vspace{-2\baselineskip}\hfill\hspace{-30pt}
+\fbox{Not in $\monFLSFin$ \textcolor{red}{$\times$}}
+\end{example}
+\end{frame}
+
+\begin{frame}
+\frametitle{Towards a finitary submonad of the FGLS Monad}
+
+% explain each term by going back into the slide
+A computation $\phi \in \monFLS\vX\vw$ is finitary if it can be expressed using:
+\begin{itemize}
+    \item A finite partition $\pi$ of the rooted heap space $\sum\limits_{\vw \injto \vw'} \heapF(\vw')$
+    \item For every $\me \in \pi$, $\pair{\sigma^{\vw \injto \vw'}}\mvarM \in \me$, a stateful value $\vr \in \sum_{\vw' \injto \vw''} \vX(\vw'') \times \heapF(\vw'')$\nl
+          \vspace{5pt}
+          s.t. all stateful values in the same partition class satisfy:
+          \begin{itemize} 
+              \item Perform the same allocation and return the same value.
+              \item Modify \emph{in the same way} the part of the heap $\mvarM$ that is shared by all $\pair\sigma\mvarM \in \me$
+              \item Leave the other part of the heap intact.
+          \end{itemize} 
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\begin{center}
+    \usebeamerfont{frametitle}{\usebeamercolor[fg]{frametitle}\huge More formally.}
+\end{center}
+\end{frame}
+
+% motivation why worldlets and instantiations is introduced, map it to partition classes
+
+\begin{frame}
+\frametitle{Worldlets \& Instantiations via $\tinstC$}
+
+A \emph{worldlet} $\upomega$ is a two-kinded world (\ie a morphism $\vw \injto \vw' \in \worldC$) \\
+$\hookrightarrow$ locations in $\upomega$ can either be \emph{concrete} or \emph{variable}.\\
+Every $\upomega$ induces worlds $\concLF\upomega$, $\varLF\upomega$ and $\anyLF\upomega$
+\begin{example}
+    Worldlet $\anyL{\vl_1 : \sortLBool}{\vl_2 : \sortLBool,\vl_3 : \sortBool}$ has $\vl_1$ as concrete and $\vl_2,\vl_3$ as variable.
+\end{example}
+
+\nl
+A morphism of worldlets $\rho : \upomega \to \upomega'$ is a world morphism $\anyLF\rho : \anyLF\upomega \to \anyLF{\upomega'} \in \worldC$ that\\
+preserves the concrete locations \emph{and} provides data for the new concrete locations.
+% draw the square of the morphisms
+
+% \let\thefootnote\relax\footnote{formally, a worldlet is a sort-preserving injection of the form $\concLF\upomega \injto \anyLF\upomega$}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Worldlets \& Instantiations via $\tinstC$}
+% \vspace{-2\baselineskip}
+\begin{example}
+\renewcommand\ndsize{24}
+\begin{center}
+\begin{tikzcd}[remember picture]
+    |[alias=nd1]|{\anyL{\vl_1 : \sortBool}{\vl_2 : \sortNat}} \ar[rr] \ar[rrrr, bend right=15] && 
+    |[alias=nd2]|{\anyL{\vl_1 : \sortBool,\vl_2 : \sortNat}{\vl_3 : \sortNat}} \ar[rr] &&
+                 {\anyL{\vl_1 : \sortBool,\vl_2 : \sortNat, \vl_4 : \sortLBool}{\vl_3 : \sortNat}}
+    \\
+    |[alias=tx1]|{\gray{\text{connected (epi)}}} &&&& |[alias=tx2]|{\gray{\text{variable preserving (regular mono)}}}
+        
+\end{tikzcd}
+\begin{tikzpicture}[overlay, remember picture] 
+    \node[ccell=$\vl_2$] (l2) [above=-4pt of nd1, xshift=52pt] {\tiny $\InjR\bullet$};
+    \node[vcell=$\vl_3$] (l3) [above=0pt of l2] {};
+    \draw[cptr] ($ (l2.center) + (5pt,-0.5pt) $) to ++\east to ++\north to ++(-10pt,0pt);
+    \draw[->, opacity=.3] ($ (nd1.center) + (50pt,10pt) $) to ($ (tx1.center) + (15pt,10pt) $);
+\end{tikzpicture}
+\begin{tikzpicture}[overlay, remember picture] 
+    \node[ccell=$\vl_4$] (l4) [above=-4pt of nd2, xshift=70pt] {\tiny $\InjR\pair\npbullet\npbullet$};
+    \node[ecell=$\vl_1$] (l1) [above=0pt of l4] {};
+    \draw[cptr] ($ (l4.center) + (8pt,0pt) $) to ++\south to ++\east to ++\north to ++(-15pt,0pt);
+    \draw[cptr] ($ (l4.center) + (2.5pt,0pt) $) to ++(0pt,-3pt) to ++\wwest to ++\nnorth to ++\north to ++\east to ++(0,-5pt);
+    \draw[->, opacity=.3] ($ (nd2.center) + (70pt,10pt) $) to ($ (tx2.center) + (-75pt,15pt) $);
+\end{tikzpicture}
+\begin{tikzpicture}[overlay, remember picture] 
+    \node[ecell=$\vl_1$] (l1) [below=21pt of nd2, xshift=0pt] {};
+    \node[ccell=$\vl_4$] (l4) [below=0pt of l1] {\tiny $\InjR\pair\npbullet\npbullet$};
+    \node[vcell=$\vl_3$] (l3) [below=0pt of l4] {};
+    \node[ccell=$\vl_2$] (l2) [below=0pt of l3] {\tiny $\InjR\bullet$};
+    \draw[cptr] ($ (l2.center) + (5pt,-0.5pt) $) to ++\east to ++\north to ++(-10pt,0pt);
+    \draw[cptr] ($ (l4.center) + (8pt,0pt) $) to ++(0pt, -10pt) to ++\east to ++\north to ++(-15pt,0pt);
+    \draw[cptr] ($ (l4.center) + (2.5pt,0pt) $) to ++(0pt,-3pt) to ++\wwest to ++\nnorth to ++\north to ++\east to ++(0,-5pt);
+\end{tikzpicture}
+\end{center}
+\vspace{2\baselineskip}
+\end{example}
+\begin{lemma}
+    Every morphism $\upomega \to \upomega'$ can be factored as a connected and variable preserving morphism in a unique up to iso way.
+\end{lemma}
+\end{frame}
+
+\begin{frame}
+\frametitle{Worldlets \& Instantiations via $\tinstC$}
+
+A connected morphism $\me : \varL\vw \surjto \upomega$ represents one eq.class in a partition which generates the rooted heaps:
+    \[ \mathsf{gen}(\me) \eqdef \sum\limits_{\me' : \upomega \to \concL{\vw'}} (\me' \comp \me) \]
+Since the data of $\pair{\sigma : \vw \to \vw'}\mvarM$ is exactly the data of $\varL\vw \to \concL{\vw'}$
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Partitions via $\famC\tinstC$}
+
+% We talk about collections of components and their pairwise properties.
+We group worldlets into lists $\Sigma = \upomega_1, \hdots, \upomega_\vn$\nl
+A morphism $\phi : \Sigma' \to \Sigma$ chooses for every $\upomega \in \Sigma$ a worldlet $\indF\phi(\upomega) \in \Sigma'$ and \\
+a morphism $\phi_\upomega : \indF\phi(\upomega) \to \upomega \in \tinstC$.
+\vspace\baselineskip
+\begin{example}
+\renewcommand\ndsize{24}
+\begin{center}
+\begin{tikzcd}[remember picture]
+    |[alias=nd]|{\varL{\vl : \sortNat}} \ar[rrrrr] &&&&& {\concL{\vl : \sortNat};\spac \concL{\vl : \sortNat};\spac \anyL{\vl : \sortNat}{\vl' : \sortNat}}
+\end{tikzcd}
+\end{center}
+\begin{tikzpicture}[overlay, remember picture]
+    \node[ccell=$\vl$] (l1) [above=0pt of nd, xshift=30pt]  {\tiny $\InjL\Unit$};
+    \node[] (l1m) [right=0pt of l1]  {$;$};
+    \node[ccell=$\vl$] (l2) [right=8pt of l1m] {\tiny $\InjR\bullet$};
+    \node[] (l2m) [right=15pt of l2]  {$;$};
+    \draw[cptr] ($ (l2.center) + (5.75pt,0pt) $) to ++\north to ++\east to ++\south to ++(-13pt,0pt);
+    \node[ccell=$\vl$] (l3) [right=8pt of l2m] {\tiny $\InjR\bullet$};
+    \node[vcell=$\vl'$] (l3') [above=0pt of l3] {};
+    \draw[cptr] ($ (l3.center) + (5.75pt,0pt) $) to ++\east to ++\north to ++(-13pt,0pt);
+\end{tikzpicture}
+Notice that every eq.class is connected and eq.classes are pairwise non-overlapping.
+\end{example}
+
+\let\thefootnote\relax\footnote{$\famC\tinstC$ is the free finite product completion of $\tinstC$}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Partitions via $\famC\tinstC$}
+
+\begin{definition}
+A morphism $\pi : \varL\vw \to \Sigma \in \famC\tinstC$ is called a \emph{partition} if
+\begin{itemize}
+    \item \ntikzmark{U}{Every $\pi_\upomega$ for $\upomega \in \Sigma$ is connected}
+    \item \ntikzmark{D}{Morphisms are pairwise non-overlapping}
+    \item It is complete:
+        \begin{center}
+        \begin{tikzcd}
+            {\varL\vw} \ar[d, "\pi"'] \ar[r, "\forall\me"] & {\concL{\vw'}}
+        \\
+            {\Sigma} \ar[ur, dashed, "\exists \tilde\me"']
+        \end{tikzcd}
+        \end{center}
+\end{itemize}
+\end{definition}
+\makebrace{U}{D}{epi}
+% examples of non-partitions
+\end{frame}
+
+\begin{frame}
+\frametitle{Towards a finitary submonad of the FGLS Monad}
+
+A computation $\phi \in \monFLS\vX\vw$ is finitary if it can be expressed using:
+\begin{itemize}
+    \item A finite partition $\pi$ of the rooted heap space $\sum\limits_{\vw \injto \vw'} \heapF(\vw')$
+    \item For every $\me \in \pi$, $\pair{\sigma^{\vw \injto \vw'}}\mvarM \in \me$, a stateful value $\vr \in \sum_{\vw' \injto \vw''} \vX(\vw'') \times \heapF(\vw'')$\nl
+          \vspace{5pt}
+          s.t. all stateful values in $\me$ satisfy:
+          \begin{itemize} 
+              \item Perform the same allocation and return the same value.
+              \item Modify \emph{in the same way} the part of the heap $\mvarM$ that is shared by all $\pair\sigma\mvarM \in \me$
+              \item Leave the other part of the heap intact.
+          \end{itemize} 
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Resultlets}
+
+We assign results to each eq.class in a partition using \emph{resultlets}.\\
+% $\hookrightarrow$ resultlet extends stateful values to worldlets.
+\nl
+\begin{definition}
+An $\vX$-valued resultlet over worldlet $\upomega$, $\typeRes\vX\upomega$, consists of
+\begin{itemize}
+    \item \ntikzmark{U}{A worldlet $\upomega'$ and a world injection $\concL\upomega \injto \concL{\upomega'}$}
+    \item \ntikzmark{D}{A variable preserving morphism $\varL{\varLF\omega} \to \upomega' \in \tinstC$}
+    \item A value $\vx \in \vX\anyLF{\upomega'}$
+\end{itemize}
+\end{definition}
+\makebrace{U}{D}{Allocation and modified heap}
+
+\begin{lemma}
+$\typeRes\vX$ is functorial over $\tinstC$ when considering resultlets up to iso.
+\end{lemma}
+\end{frame}
+
+\begin{frame}
+\frametitle{Finitary Submonad}
+
+The finitary submonad $\monFLSFin \injto \monFLS$ selects the finitary computations:
+\begin{definition}
+    \[\begin{array}{r@{\,}c@{\,}@{}l@{}l}
+        \monFLSFin & : & \multicolumn{2}{l}{\funC\worldC\setC \to \funC\worldC\setC} \\
+        \monFLSFin\vX\vw & \eqdef & \{ \phi \in \monFLS\vX\vw \mid\, &\exists\,\Sigma = \upomega_1, \hdots, \upomega_\vn, \\
+                                                                     &&&\exists\,\text{partition }\pi : \varL\vw \to \Sigma, \\
+                                                                     &&&\exists\,\text{evaluation }\ev : \Prod{\upomega \in \Sigma}\typeRes(\vX)(\upomega), \\
+                                                                     &&&\triple\Sigma\pi\ev \Vdash \phi \}
+     \end{array}\]
+\end{definition}
+\begin{theorem}
+    $\monFLSFin$ defines a finitary monad.
+\end{theorem}
+% \let\thefootnote\relax\footnote{We are considering mere existence.}
+\end{frame}
+
+\begin{frame}
+\frametitle{Towards a finitary submonad of the FGLS Monad}
+
+% explain each term by going back into the slide
+A computation $\phi \in \monFLS\vX\vw$ is finitary if it can be expressed using:
+\begin{itemize}
+    \item A finite partition $\pi$ of the rooted heap space $\sum\limits_{\vw \injto \vw'} \heapF(\vw')$
+    \item For every $\me \in \pi$, $\pair{\sigma^{\vw \injto \vw'}}\mvarM \in \me$, a stateful value $\vr \in \sum_{\vw' \injto \vw''} \vX(\vw'') \times \heapF(\vw'')$\nl
+          s.t. all stateful values in the same partition class are related.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\begin{center}
+    \usebeamerfont{frametitle}{\usebeamercolor[fg]{frametitle}\huge Motivating $\monFLSFin$}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{\#1 Canonicity}
+
+\emph{Parameterised algebraic theories\footnotemark[5](PAT)} can model certain finitary monads over indexed sets:\nl
+$\hookrightarrow$ the indexing category represents the resource \ie the parameters.
+\nl\nl
+
+\begin{lemma}[Canonicity] 
+    $\monFLSFin$ is induced by an equational theory with operations 
+\[ 
+    \readFGTerm[\vC] \qquad 
+        \writeFGTerm[\vC]\vV \qquad 
+            \newFGTerm\mvarM \qquad 
+                \eqFGTerm[\vC] \]
+and computationally natural equations on how these operations interact.\\
+$\hookrightarrow$ generalisation of the PAT for ground local state to full ground\spac\footnotemark[5]
+\end{lemma}
+
+\footnotetext[5]{\fullcite{staton2013instances}}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{\#1 Canonicity}
+
+We consider a candidate PAT that represents induced monad $\monFLSFinAlias$
+\[\begin{array}{r@{\,}c@{\,}l}
+    \monFLSFinAlias & : & \funC\ctxC\setC \to \funC\ctxC\setC \\
+    \monFLSFinAlias\vX\underbrace\vw_{\mathclap{\text{aliased}}} & = & \Ran\vJ(\monFLSFin(\vX\vJ)\vw
+                                = \End{\vw \xto\sigma \vw' \in \commaC\vw\vJ} \monFLSFin(\vX\vJ)(\overbrace{\vw'}^{\mathclap{\text{non-aliased}}})
+\end{array}\]
+
+where $\ctxC$ is $\worldC$ without the injectivity constraint, and $\vJ : \worldC \inclto \ctxC$ is the inclusion functor.
+\begin{center}
+\begin{tikzcd}
+    {\funC\ctxC\setC} \arrow[rr, "\dash\vJ", shift left=2.5] & \perp & {\funC\worldC\setC} \arrow[ll, "\Ran\vJ\dash", shift left=2.5] \arrow[loop right, r, "\monFLSFin"]
+\end{tikzcd}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Commutativity in allocation}
+
+\begin{columns}
+\begin{column}{0.4\textwidth}
+\textbf{Ground Case}
+\begin{mathpar}
+\inferrule{
+    \\\\
+    \vb \in \{ \False,\True \}
+}{
+\begin{array}{l@{\,}l}
+    \vn \mid \vx : 2 \vdash &
+        \newFGTerm\vb(\vl.\spac \newFGTerm\vb(\vl'.\spac \vx[\vl,\vl']))
+\arcr & \equiv 
+        \newFGTerm\vb(\vl.\spac \newFGTerm\vb(\vl'.\spac \vx[\vl',\vl]))
+\end{array}
+}
+\end{mathpar}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Full Ground Case}
+\begin{mathpar}
+\inferrule{
+    \sigma : \vw_2 \xto\iso \vw_2' \\\\
+    \text{$\sigma$ is a graph iso of $\mvarM$ and $\mvarM'$}
+}{
+\begin{array}{l@{\,}l}
+    \vw_1 \mid \vx : \vw_2 \vdash &
+    \newFGTerm\mvarM(\vw_1; \abs{\vw_2}\vx[\vw_2])
+\arcr & \equiv 
+    \newFGTerm{\mvarM'}(\vw_1; \abs{\vw_2'}\vx[\sigma])
+\end{array}
+}
+\end{mathpar}
+\end{column}
+\end{columns}
+
+\begin{example}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}[
+    node distance=5mm,
+    arr/.style = {draw, semithick, {Circle[]}-{Triangle[scale=0.8]}, shorten <=-1mm},
+    N/.style = {draw,minimum size=1.6em, outer sep=0pt}
+]
+    \node[N, label=above left:$\vl_1$] (na1) {$\True$};
+    \node[N] (na2) [right=0pt of na1.east] {};
+    \node[N] (nb1) [below right=30pt of na2.east] {$\True$};
+    \node[N, label=above right:$\vl_2$] (nb2) [right=0pt of nb1.east] {};
+    \node[N] (nc2) [below left=30pt of na1.west] {};
+    \node[N, label=above left:$\vl_3$] (nc1) [left=0pt of nc2.west] {$\True$};
+    \draw[arr] (na2.center) -- (nb1.north);
+    \draw[arr] (nb2.center) -- ++(0, -0.5) -- ($ (nc1.center) + (0,-0.5) $) -- (nc1.south);
+    \draw[arr] (nc2.center) -- (na1.west);
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.4\textwidth}
+    \begin{itemize}
+        \item
+\(\begin{array}{l}
+        \newFGTerm\mvarM(\abs{\vl_1\spac \vl_2\spac \vl_3}\vx[\vl_1,\vl_2,\vl_3]) \\
+        \equiv \newFGTerm\mvarM(\abs{\vl_1\spac \vl_2\spac \vl_3}\vx[\vl_3,\vl_1,\vl_2])
+\end{array}\)
+        \item
+\(\begin{array}{l}
+        \newFGTerm\mvarM(\abs{\vl_1\spac \vl_2\spac \vl_3}\vx[\vl_1,\vl_2,\vl_3]) \\
+        \not\equiv \newFGTerm\mvarM(\abs{\vl_1\spac \vl_2\spac \vl_3}\vx[\vl_2,\vl_1,\vl_3])
+\end{array}\)
+    \end{itemize}
+\end{column}
+\end{columns}
+\end{example}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{\#1 Canonicity}
+
+\begin{lemma}[Eq. Classes of Normal Forms]
+    Every term $\ptyped\vw\Gamma\vt$ is equivalent to a term of the form
+\[\begin{array}{llll}
+    \ptyped\vw\Gamma &
+        \overbrace{\eqFGTerm(\vl_1,\vl_2;\spac\hdots}^{\text{resolve alias in }\vw} &
+\\[1ex] &\qquad
+        \overbrace{\readFGTerm[\sortNat](\vl_\vi;\InjL\Unit.\spac\spac \hdots;\InjR{\vl'}.\spac 
+                   \eqFGTerm(\vl', \vl_\vj;\spac \hdots}^{\text{read from non-aliased $\vw' \subseteq \vw$ or read loc}} &
+\\[1ex] &\qquad\qquad
+        \underbrace{\newFGTerm\mvarM(\vw''; \hat\vw.\spac\spac}_{\text{allocate heaplet }\mvarM} \quad
+            \underbrace{\writeFGTerm\vV(\vl,\vw'' \oplus \hat\vw;\spac\spac\hdots\spac\spac}_{\text{write(s) only to read loc}} \quad 
+                \underbrace{\vx[\vw''']}_{\text{return $\vx \in \Gamma$ and $\vw''' \subseteq (\vw'' \oplus \hat\vw)$}} 
+\end{array}\] 
+\end{lemma}
+\let\thefootnote\relax\footnote{Note that the proof is still work in progress.}
+\end{frame}
+
+\begin{frame}
+\frametitle{\#2 Adequate Semantics}
+
+Let $\lambdaref$ be a STLC with full-ground references.\\ 
+Let $\semM\dash\monFLS,\semM\dash\monFLSFin$ be its Moggi's style interpretation via monads $\monFLS,\monFLSFin$ respectively.
+\nl\nl
+
+By virtue of $\monFLSFin \xinjto{\iota} \monFLS$ being a submonad we have\footnotemark:
+\begin{theorem}
+    For every first-order term $\vx_1: \vD_1, \hdots, \vx_\vn : \vD_\vn \vdash \vM : \vD$
+    we have $\iota_{\sem\vD} \comp \semM\vM\monFLSFin = \semM\vM\monFLS$.
+\end{theorem}
+
+\begin{theorem}[Adequacy]
+    For every $\Gamma \vdash \vM,\vN : \vA$, $(\semM\vM\monFLSFin = \semM\vN\monFLSFin) \implies \vM \obsEq \vN$
+\end{theorem}
+
+% At full-ground types $\vD \in \typeFG$, the denotations are identical $\semM\vD\monFLS = \semM\vD\monFLSFin$, 
+% whereas at higher types they differ since $\semM{\vA \to \vB}\monFLS \neq \semM{\vA \to \vB}\monFLSFin$.
+
+% Let $\iota$ be the strong monad morphism $\monFLSFin \injto \monFLS$. 
+% Since $\monFLSFin$ is a submonad of $\monFLS$ using a strong monad morphism $\iota$. 
+% We can therefor establish a relationship between denotations of first-order terms given by the two monads~\cite{katsumata2013relating}.
+
+\footnotetext{\fullcite{katsumata2013relating}}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{\#3 Decidable Equality over Finitary Computations}
+
+\begin{lemma}
+    For every $\phi_1,\phi_2 \in \monFLSFin\Gamma\vw$ where $\Gamma$ is a sum of representables, 
+    we can decide if $\phi_1 = \phi_2$.
+\end{lemma}
+
+\begin{proofsketch}\\
+Let $\phi_1,\phi_2$ be realised by triples $\triple{\Sigma_1}{\pi_1}{\ev_1},\triple{\Sigma_2}{\pi_2}{\ev_2}$.\\
+The category $\famC\tinstC$ has (chosen) pushouts\footnotemark\hspace{5pt}
+\begin{tikzcd}
+        {\varL\vw} \ar[r, "\pi_1"] \ar[d, "\pi_2"']
+            & {\Sigma_1} \ar[d, "\me_1"]
+        \\
+        {\Sigma_2} \ar[r, "\me_2"] 
+            & {\Sigma_1 \liplus\Sigma \Sigma_2} \posquare{ul}
+\end{tikzcd}
+
+We can show:
+    \[ \phi_1 = \phi_2 \iff \All{\upomega \in \Sigma_1 \liplus\Sigma \Sigma_2} 
+                        \typeRes(\Gamma)(\me_{1,\upomega})(\proj_{\indF{\me_1}(\upomega)}\ev_1) \approx
+                        \typeRes(\Gamma)(\me_{2,\upomega})(\proj_{\indF{\me_2}(\upomega)}\ev_2) \]
+Resultlets over first order types have decidable (observational) equality.\\
+\end{proofsketch}
+
+\footnotetext{Considers all the ways two eq.classes can unify \ie their intersection}
+\end{frame}
+
+\begin{frame}
+\frametitle{Thank you for your attention!}
+
+\emph{Recap.}
+
+\textbf{Observation.} The FGLS $\monFLS$ monad is not finitary.
+
+\textbf{Solution.} A finitary submonad $\monFLSFin$ of the FGLS $\monFLS$ monad.
+
+\textbf{Consequences.}
+\begin{itemize}
+    \item \gray{There can be no finitary algebraic description of it.}\nl
+          There can be in terms of parameterised algebraic theories (establishes canonicity\footnotemark[6])
+    \item \gray{The non-finitary computations:}
+        \begin{itemize}
+            \item[$\hookrightarrow$] \gray{Are challenging/expensive to define in a terminating language.}\nl
+                                     $\monFLSFin$ gives adequate semantics for $\lambdaref$ (a language with FG references)
+            \item[$\hookrightarrow$] \gray{Have semi-decidable properties due to their countable nature.}\nl
+                                     The computations in $\monFLSFin$ enjoy decidable equality\footnotemark[7]
+        \end{itemize}
+\end{itemize}
+\footnotetext[6]{Work in progress}
+\footnotetext[7]{In theory, implementations are future work}
+\end{frame}
+
+\begin{frame}
+\begin{center}
+    \usebeamerfont{frametitle}{\usebeamercolor[fg]{frametitle}\huge Supporting slides}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Semantics: Full Ground Local State Monad}
+
+The $\monFLS$ monad is given as:
+\[\begin{array}{r@{\;}c@{\;}l}
+\monFLS & : & \funC\worldC\setC  \to \funC\worldC\setC \\
+\monFLS\vX & = & \heapF \multimap \hideMon(\vX \odot \heapF)
+\end{array}\]
+
+\begin{center}
+\begin{tikzcd}
+    {\funC\worldC\setC} \ar[rrrr, bend left=25pt, "\dash \odot \heapF", shift left=2] \ar[rr, "\dash\vU", shift left=2.5]
+        & \perp & {\funC\instC\setC} \ar[rr, "\dash \times \heapF", shift left=2.5] \ar[ll, "\Ran\vU\dash", shift left=2.5]
+        & \perp & {\funC\instC\setC} \ar[ll, "\Exp{(\dash)}\heapF", shift left=2.5] \ar[loop right, r, "\hideMon"] \ar[llll, bend left=25pt, "\heapF \multimap \dash", shift left=2] 
+\end{tikzcd}
+\end{center}
+where $\vU : \instC \to \worldC$ is the forgetful functor.
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Generic Effects}
+\begin{itemize}
+    \item $\readOp_\vC : \homF\worldC\vC\dash \to \monFLSFin\sem{\ctype\vC}$
+    \item $\writeOp_\vC : \homF\worldC\vC\dash \times \sem{\ctype\vC} \to \monFLSFin\typeUnit$
+    \item $\newFGOp_{\vw_0} : \Prod{\vl : \vC \in \vw_0}\sem{\ctype\vC}(\dash \oplus \vw_0) \to \monFLSFin\homF\worldC{\vw_0}\dash$
+\end{itemize}
+\end{frame}
+
+\end{document}

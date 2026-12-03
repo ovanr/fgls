@@ -1,0 +1,28 @@
+\subsection{Todo}
+
+\begin{itemize}
+    \item[{$[\checkmark]$}] 
+            Consider a modification of $\lambdaref$ (with equality testing) where instead of locations we use parameters (\ie interpreted in $\funC\ctxC\setC$). 
+            What would be their differences in terms of typing rules and operation semantics?
+            Does the equational theory we give above fit more \emph{naturally} to this new language?
+            \\
+            \qquad \emph{Answer:} In terms of typing rules, we have two choices: either keep the location values $\ell$ so that we track both aliased and non-aliased locations,
+                           or we don't distinguish between the two.
+                           Operational semantics have to account for non-aliased locations, so configurations are of the form 
+                           $\langle \Delta, \rho : \Delta \to \vw, \vt, \sigma \rangle$, 
+                           where the heap $\sigma$ is only defined for the world $\vw$. 
+                           So it allows us to execute a program with aliased locations.
+                           Notice that such a language is not that different from $\lambdaref$ as terms in the new language are also terms in $\lambdaref$. 
+                           For a correspondence between the two semantics simply close the term in $\lambdaref$ with locations according to $\rho$.
+                           Regarding the equational theory, an equation $\parCtx \mid \cvarCtx \mid \vt \equiv \vs$ regards $\parCtx$ as possibly aliased locations.
+                           We can directly use the equations in $\lambdaref$, as terms in $\lambdaref$ are $\cvarCtx \mid_\vw \vt \tau$
+                           where $\cvarCtx$ may mention possible aliased locations and $\vw$ are pairwise non-aliased.
+                           So we would use them by treating $\parCtx = \cvarCtx, \vw$, and further simplify terms that use equality testing on two locations from $\vw$.
+    \item [{$[\checkmark]$}] Find an alternative presentation of \RULE{eq:new-nat}{nat-$\newOp$}.
+    \item [{$[\checkmark]$}] Convince yourself that \RULE{eq:new-nat}{nat-$\newOp$-$\vw_2$} and \RULE{eq:write-nat}{nat-$\writeOp$} is useful to have as it simplifies the equations.
+    \item[{$[\phantom\checkmark]$}] Prove that $\monFLSFinAlias$ is the free model. 
+    \item[{$[\phantom\checkmark]$}] How can we lift the equations presented here to a programming language like $\lambdaref$?
+                                    Do these equations hold in the level of observational equivalence and if so are proofs of observational equivalence compositional as these equations are?
+                                    Or can we have a more direct equational reasoning approach that also takes into consideration $\beta, \eta$-equivalence?
+    \item [{$[\phantom\checkmark]$}] Prove some form of completeness of the equational theory, such as Hilbert-Post completeness.
+\end{itemize}

@@ -1,0 +1,96 @@
+
+\subsection{Syntax}
+
+\paragraph{Reading}
+
+We proceed by describing the normal forms of the theory of equality testing with reading.
+Since $\readOp$ commutes or is absorbed by any preceding $\newFGOp, \writeOp$ terms, 
+we will use the normal form of reading and equality testing as the second component of the overall normal form for FGLS.
+
+We introduce \emph{unaliased bulk reads}, $\readAFGTerm{\vw' \leq \vw}$, derived terms from $\readOp$ and $\eqOpVerb$ which perform multiple reads at once from a non-empty world $\vw'$ that is included in $\vw$.
+In addition, they precede every continuation by equality tests between every location introduced in the pattern and every location in the world in context $\vw$.
+We type them as follows:
+\begin{mathpar}
+\inferrule{
+    \cvarCtx = \listCompr{\vx_\vp : \hat\vw}{\eqclass{\pattypedS{\hat\vw}\vp} \in \patSemP\vw{\Prod{\vl : \vC \in \vw'}\ctype\vC}}
+}{
+    \ptyped\vw\cvarCtx
+        \readAFGTerm{\vw' \leq \vw}(\vw'; \listCompr{\abs{\hat\vw} \vx_\vp[\hat\vw]}
+                                             {\eqclass{\pattypedS{\hat\vw}\vp} \in \patSemP\vw{\Prod{\vl : \vC \in \vw'}\ctype\vC}})
+}
+\end{mathpar}
+which reads from every location $\vl : \vC \in \vw'$ at once and its continuations range over
+\[ \patSemP\vw\vD \eqdef \{ \pattypedS{\vw' \oplus (\hat\vw \ominus \sigma)}{\vp[\inv^\sigma \oplus 1]} \mid 
+                                       \vw' \leq \vw, \eqclass{\pattypedS{\hat\vw}\vp} \in \patSem\vD, \sigma : \vw' \injto \hat\vw \in \worldC \} \]
+which represent patterns that in addition have access to the $\vw$ locations in a non-linear way.     
+The idea being that in a term $\ptyped{\vl : \vC}\Gamma \readAFGTerm{(\vl : \vC) \leq (\vl : \vC)}(\vl; \hdots, \InjL\Pair\vl{\vl'}. \vx[\vl'], \hdots)$, 
+the pattern $\InjL\Pair\vl{\vl'}$ captures the case where the location in the first component is aliased to $\vl$ and in the second it is distinct from $\vl$.
+
+\begin{example}[Example encoding]
+    For world $(\vl : \vC)$ and sort $\ctype\vC = 1 \tySum \tyRef\vC$, the term 
+    \[
+        \vl : \vC \mid \vx_1 : [], \vx_2 : [], \vx_3 : [\vC] \vdash 
+        \readAFGTerm{\vl : \vC}(\vl; \MatchContThree{\InjL\Unit}{\vx_1}{\InjR\vl}{\vx_2}{\InjR{\vl'}}{\vx_3[\vl'])}
+    \]
+    is sugar for
+    \[
+    \vl : \vC \mid \vx_1 : [], \vx_2 : [], \vx_3 : [\vC] \vdash 
+        \readFGTerm{\vl : \vC}(\vl; \MatchCont{\InjL\Unit}{\vx_1}{\InjR{\vl'}}{\eqFGTerm\relax(\vl, \vl'; \vx_2[]; \vx_3[\vl'])}
+    \]
+\end{example}
+
+% It could also be that it does not read from any location from $\vw_\vs$ or even $\vw_\vs = \mapempty$ which in this case
+% the normal from would simply a variable $\vx[\sigma : \hat\vw \to \vw_\vs \in \ctxC]$.
+% If the computation variable context $\Gamma$ is itself empty then no term exists.
+
+The structure of the normal forms of reading with equality testing is shown in \cref{fig:norm-form-read-eq}. 
+It proceeds by first resolving aliasing using the normal forms for equality testing as described above.
+Therefore, the normal form of a term $\ptyped\vw\Gamma\vt$, consists of terms $\ptyped{\vw_\vs}\Gamma{\vt_\vs}$ one for every for every sort respecting partitioning $\vw_\vs$ of $\vw$. 
+
+\begin{figure}[h]
+\begin{center}
+\begin{tikzcd}[column sep=scriptsize]
+    && {} \arrow[dd, xshift=-15pt, start anchor=north, end anchor=north, no head, decorate, decoration={brace,mirror}, "\text{resolving aliasing}" left=3pt] 
+        & {\eqFGTerm\vC(\vl_1, \vl_2 \in \vw)} \ar[dl] \ar[d] \ar[dr]
+    \\
+        && {\vdots} & {\vdots} \ar[d, "\vw \surjto \vw_\vs"] & {\vdots}
+    \\
+    && {}
+        & {\readAFGTerm{\vw' \leq \vw_\vs}} 
+            \ar[dll, "\pattypedS{\vw_1}{\vp_1}"'] \ar[d, end anchor=north west] \ar[d, end anchor=north] \ar[d, end anchor=north east] \ar[drr, "\pattypedS{\vw_\vn}{\vp_\vn}"]
+    \\
+        & {\readAFGTerm{\vw_1' \leq \vw_\vs \oplus \vw_1}} 
+            \ar[dl, end anchor=north east, "\pattypedS{\hat{\vw_1}}{\hat\vp_1}"'] \ar[d, end anchor=north west] \ar[d, end anchor=north] \ar[d, end anchor=north east] \ar[dr, end anchor=north west, "\pattypedS{\hat{\vw_\vm}}{\hat\vp_\vm}"]
+        && {\hdots}
+        && {\readAFGTerm{\vw_\vn' \leq \vw_\vs \oplus \vw_\vn}} 
+            \ar[dl, end anchor=north east] \ar[d, end anchor=north west] \ar[d, end anchor=north] \ar[d, end anchor=north east] \ar[dr, end anchor=north west]
+    \\ 
+    {\vdots} & {\hdots} & {\vdots} && {\vdots} & {\hdots} & {\vdots}
+    \\[-15pt]
+    {\vy_1[\sigma_1]} && {} && {} && {\vy_\vk[\sigma_\vk]}
+\end{tikzcd}
+\end{center}
+\caption{Sketch of normal forms for the theory for reading with equality testing.
+         We have a term for every world $\vw_\vs$ assumed to contained distinct locations.}
+\label{fig:norm-form-read-eq}
+\end{figure}
+
+The root node $\readAFGTerm{\vw' \leq \vw_\vs}$ reads from a non-empty set of locations from the context $\vw' \leq \vw_\vs$.
+Every node has access to all locations $\vw_\vs$ and the locations introduced by its ancestors, 
+\eg for leaf $\vy_1[\sigma_1]$ it would be of the form $(\vw_\vs \oplus \vw_1 \oplus \hat\vw_1 \oplus \hdots)$.
+Every inner node reads from a non-empty set of locations introduced from its ancestor or the public world $\vw_\vs$ provided they have not been read already by an ancestor node,
+\eg in the $\pattypedS{\vw_1}{\vp_1}$ branch we can read $\vw_1'$ locations satisfying $\emptyset < \vw_1' \leq \vw_\vs \oplus \vw_1$.
+Every leaf is a computation variable \eg $\vy_1[\sigma_1 : \hat\vw \to (\vw_\vs \oplus \vw_1 \oplus \hat\vw_1 \oplus \hdots) \in \ctxC]$.
+In addition, we require the following coherence condition:
+\begin{itemize}
+    \item[$\Rightarrow$] \emph{Every node that has a variable at every pattern (no further reads), 
+                               returns different variables or passes different locations to each variable in at least two distinct patterns.}
+\end{itemize}
+Notice that a single variable $\vy[\vec\vl]$ is in normal form.
+
+\paragraph{Allocation}
+
+\paragraph{Writing}
+
+\subsection{Semantics}
+
