@@ -553,6 +553,7 @@
 \newcommand{\ptyped}[2]{#1 \mid #2 \vdash}
 \newcommand{\peqtyped}[4]{#1 \mid #2 \vdash & #3 \equiv #4}
 \newcommand{\pneqtyped}[4]{#1 \mid #2 \vdash & #3 \not\equiv #4}
+\newcommand\pterms[2]{\mathsf{Terms}(#1 \mid #2)}
 
 \def\valvdash{\vdash_{\hspace{-3pt}\mathsf{v}}}
 \NewDocumentCommand{\typedv}{m O{} m}{#1 \valvdash \IfBlankTF{#2}{#3}{#2 \, : #3}}
@@ -731,6 +732,8 @@
 \def\inh{\mathsf{inh}}
 \newcommand\consistent[1]{\mathsf{consistent}(#1)}
 \newcommand\serialisable[1]{\mathsf{serialisable}(#1)}
+\def\reify{\mathsf{reify}}
+\def\reifyRes{\mathsf{reifyRes}}
 
 \def\unit{\eta}
 \def\counit{\varepsilon}

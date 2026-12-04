@@ -160,9 +160,10 @@ They are both least since they cannot be factored any further and also mutually 
 \end{remark}
 \end{paragraph}
 
-\subsection{Serialisation}
+\subsection{Trees of Reads}
 
-We seek to show that partitions can be decomposed to smaller partitions that each represent a read from a location variable.
+We seek to show that partitions can be restructured into a tree where each node represents a read from some location variable. 
+
 \begin{definition}[Read Morphisms]\label{def:read-morphisms}
     For a location variable $\vl : \vC \in \varLF\mwlA$, a morphism $\mwlA \xto\me \Sigma$ is called a \emph{read} from $(\vl : \vC)$ 
     if it is the least such morphism that satisfies: 
@@ -322,41 +323,87 @@ Every component of $\ext^{\pair{\varL\vl}\mvarM}\ve_\vC$ instantiates $\vl$ sinc
 Uniqueness follows from $\ext^{\pair{\varL\vl}\mvarM}\ve_\vC$ being epi.
 \end{proof}
 
-\begin{definition}[Selective Reads]
-    A morphism $\Sigma \xto\pi \Sigma'$ is called a \emph{selective read}
-    if every one of its fibers $\mwlA \xto{\fiber_\pi\mwlA} \Sigma_{\fiber_\pi\mwlA}$ for $\mwlA \in \Sigma$ is one of the following:
+\begin{definition}[Read Layer Morphism]
+    A morphism $\Sigma \xto\phi \Sigma'$ is a \emph{layer of reads}
+    if every one of its fibers $\mwlA \xto{\fiber_\phi\mwlA} \Sigma_{\fiber_\phi\mwlA}$ for $\mwlA \in \Sigma$ is one of the following:
         \begin{itemize}
-            \item $\fiber_\pi\mwlA$ is an iso, \emph{or}
-            \item $\fiber_\pi\mwlA$ is a read morphism along some location variable $\vl : \vC \in \varLF\mwlA$.
+            \item $\fiber_\phi\mwlA$ is an iso, \emph{or}
+            \item $\fiber_\phi\mwlA$ is a read morphism along some location variable $\vl : \vC \in \varLF\mwlA$.
         \end{itemize}
+    Note that being a layer of reads is a proof relevant statement: namely we know the location variable that is read at each fiber.
+    Therefore, being a read layer morphism carries extra data for a morphism and is not just a property that it satisfies.
 \end{definition}
 
 \begin{lemma}
-    Selective reads are partitions.
+    Read layer morphisms are partitions.
 \end{lemma}
 \begin{proof}
-    Let $\Sigma \xto\pi \Sigma'$ be the morphism in question.
-    By \cref{lem:partition-fibers}, it is enough to show that every fiber of $\pi$ is a partition,
-    so consider a fiber $\mwlA \xto{\fiber_\pi\mwlA} \Sigma_{\fiber_\pi\mwlA}$.
-    If $\fiber_\pi\mwlA$ is iso then it is a partition or it is a read which is also a partition by \cref{lem:read-partition}.
+    Let $\Sigma \xto\phi \Sigma'$ be the morphism in question.
+    By \cref{lem:partition-fibers}, it is enough to show that every fiber of $\phi$ is a partition,
+    so consider a fiber $\mwlA \xto{\fiber_\phi\mwlA} \Sigma_{\fiber_\phi\mwlA}$.
+    If $\fiber_\phi\mwlA$ is iso then it is a partition or it is a read which is also a partition by \cref{lem:read-partition}.
+\end{proof}
+
+\begin{lemma}[Read Layer Morphisms are stable under pushouts]\label{lem:read-layers-stable-pushout}
+    In a pushout diagram 
+    \begin{tikzcd}
+        {\Sigma} \ar[r, "\rho"] \ar[d, "\phi"] 
+            & {\Sigma'} \ar[d, "\ext^\rho\phi"]
+        \\
+        {\Sigma''} \ar[r, "\ext^\phi\rho"']
+            & {\Sigma' \liplus\Sigma \Sigma''} \posquare{ul}
+    \end{tikzcd} where $\rho$ is a layer of reads, then $\ext^\phi\rho$ is also a layer of reads.
+\end{lemma}
+\begin{proof}
+    Since $\famC\wlinstC$ is a coextensive category (from being the finite product completion of $\wlinstC$),
+    pushouts are stable under products.
+    Therefore, for every $\mwlA \in \Sigma$, we have a pushout
+    \begin{tikzcd}
+        {\mwlA} \ar[r, "\fiber_\rho\mwlA"] \ar[d, "\fiber_\phi\mwlA"'] 
+            & {\Sigma_{\fiber_\rho\mwlA}} \ar[d, "\ext^{\fiber_\rho\mwlA}{\fiber_\phi\mwlA}"' yshift=2pt]
+        \\
+        {\Sigma_{\fiber_\phi\mwlA}} \ar[r, "\ext^{\fiber_\phi\mwlA}\fiber_\rho\mwlA"']
+            & {} \posquare{ul}
+    \end{tikzcd}
+
+    If $\fiber_\rho\mwlA$ is an iso, then $\ext^{\fiber_\phi\mwlA}\fiber_\rho\mwlA$ is componentwise iso, therefore a layer of reads.
+    If $\fiber_\rho\mwlA$ is a read along some location variable $\vl : \vC \in \varLF\mwlA$, 
+    consider a fiber $\Sigma_{\fiber_\phi\mwlA} \ni \mwlA' \xto{\fiber_{\ext^{\fiber_\phi\mwlA}\fiber_\rho\mwlA}\mwlA'} \Sigma_{\fiber_{\ext^{\fiber_\phi\mwlA}\fiber_\rho\mwlA}\mwlA'}$.
+    If it is iso we are done, otherwise since it is epi and not iso, 
+    every one of its component is not iso, and since every component is R-surjective, 
+    all the components must instantiate at least one location variable from $\varLF{\mwlA'}$.
+    Since it is a pushout square, and by \cref{lem:read-concL}, $\fiber_\rho\mwlA$ introduces only one concrete location (the instantiation), 
+    then all the components of the fiber must instantiate the same location variable $\anyLF{{(\fiber_\phi\mwlA)}_{\mwlA'}}(\vl)$.
+    It remains to show the UP of read morphisms, which follows directly by the UP of $\fiber_\rho\mwlA$ and by noticing that this is a pushout square:
+    \begin{tikzcd}
+        {\mwlA} \ar[rr, "\fiber_\rho\mwlA"] \ar[d, "{(\fiber_\phi\mwlA)}_{\mwlA'}"'] 
+            && {\Sigma_{\fiber_\rho\mwlA}} \ar[d, "\ext^{\fiber_\rho\mwlA}{\fiber_\phi\mwlA}"]
+        \\
+        {\mwlA'} \ar[rr, "\fiber_{\ext^{\fiber_\phi\mwlA}\fiber_\rho\mwlA}\mwlA'"']
+            && {\Sigma_{\fiber_{\ext^{\fiber_\phi\mwlA}\fiber_\rho\mwlA}\mwlA'}} \posquare{ull}
+    \end{tikzcd}
 \end{proof}
 
 \noindent
-We consider the class of selective read morphisms closed under composition, and call these \emph{serialisable} morphisms. 
-\begin{definition}[Serialisable Morphisms]
-    A morphism $\Sigma \xto\pi \Sigma'$ is called \emph{serialisable} if it can be factored as a composition of selective reads,
-    \ie exists a finite sequence of selective reads $\me_{0 \leq \vi < \vn}$ s.t.
+We consider the class of read layer morphisms closed under composition, and call these \emph{read forest} morphisms.
+\begin{definition}[Read Forest Morphisms]
+    A morphism $\Sigma \xto\phi \Sigma'$ is a \emph{read forest} if it can be factored as a composition of read layer morphisms,
+    \ie exists a finite sequence of read layers $\me_{0 \leq \vi < \vn}$
     \begin{center}
     \begin{tikzcd}
-        {\Sigma} \ar[r, "\exists \me_0"] \ar[rr, end anchor=south, bend right=25, "\pi"'] & {\Sigma_1} \ar[r, phantom, "\hdots"] & {\Sigma_\vn = \Sigma'}
+        {\Sigma} \ar[r, "\exists \me_0"] \ar[rr, end anchor=south, bend right=25, "\phi"'] & {\Sigma_1} \ar[r, phantom, "\hdots"] & {\Sigma_\vn = \Sigma'}
     \end{tikzcd}
     \end{center}
+    For the same reason that read layer morphisms are proof relevant, so are read forest morphisms:
+    we have a sequence of locations that are read for every fiber of the morphism.
+
+    A read forest morphism over a singleton domain $\mwlA \to \Sigma$ is called a \emph{read tree}.
 \end{definition}
 
 \noindent
-There exist morphisms that cannot be serialised.  
-\begin{remark}[Non-Serialisable Morphisms]
-    Consider $\varL{\vl_1, \vl_2, \vl_3 : \sortBool} \to\concL{\vl_1,\vl_2,\vl_3}; \anyL{\vl_1,\vl_3}{\vl_2}; \anyL{\vl_1,\vl_2}{\vl_3}; \anyL{\vl_2,\vl_3}{\vl_1}; \concL{\vl_1,\vl_2,\vl_3}$ with data given in \cref{fig:non-serialisable-morph}.
+There exist partitions that are not read trees.
+\begin{remark}[Partitions that are not Read Trees]
+    Consider $\varL{\vl_1, \vl_2, \vl_3 : \sortBool} \to \concL{\vl_1,\vl_2,\vl_3}; \anyL{\vl_1,\vl_3}{\vl_2}; \anyL{\vl_1,\vl_2}{\vl_3}; \anyL{\vl_2,\vl_3}{\vl_1}; \concL{\vl_1,\vl_2,\vl_3}$ with data given in \cref{fig:non-read-tree-morph}.
     For every location variable in $\varL{\vl_1, \vl_2, \vl_3 : \sortBool}$ there exists a rooted heaplet in the partition that does not instantiate it.
     As a result, there exist no read morphism to begin factoring.
     \begin{center}
@@ -393,170 +440,132 @@ There exist morphisms that cannot be serialised.
     \node[ccell=$\vl_3$] (l3) [below=0pt of l2] {\tiny $\False$}; 
 \end{tikzpicture}
 \end{mdframed}
-\captionof{figure}{Non-Serialisable Partition (the public world is $\varL{\vl_1, \vl_2, \vl_3 : \sortBool}$)}
-\label[figure]{fig:non-serialisable-morph}
+\captionof{figure}{Partition that is not a Read Tree (the public world is $\varL{\vl_1, \vl_2, \vl_3 : \sortBool}$)}
+\label[figure]{fig:non-read-tree-morph}
 \hspace{5pt}
 \end{center}
 \end{remark}
 
-\begin{lemma}[Selective Reads are stable under pushouts]\label{lem:selective-reads-stable-pushout}
-    In a pushout diagram 
-    \begin{tikzcd}
-        {\Sigma} \ar[r, "\rho"] \ar[d, "\pi"] 
-            & {\Sigma'} \ar[d, "\ext^\rho\pi"]
-        \\
-        {\Sigma''} \ar[r, "\ext^\pi\rho"']
-            & {\Sigma' \liplus\Sigma \Sigma''} \posquare{ul}
-    \end{tikzcd} where $\rho$ is a selective read morphism, then $\ext^\pi\rho$ is also a selective read.
-\end{lemma}
-\begin{proof}
-    Since $\famC\wlinstC$ is a coextensive category (from being the finite product completion of $\wlinstC$),
-    pushouts are stable under products.
-    Therefore, for every $\mwlA \in \Sigma$, we have a pushout
-    \begin{tikzcd}
-        {\mwlA} \ar[r, "\fiber_\rho\mwlA"] \ar[d, "\fiber_\pi\mwlA"'] 
-            & {\Sigma_{\fiber_\rho\mwlA}} \ar[d, "\ext^{\fiber_\rho\mwlA}{\fiber_\pi\mwlA}"' yshift=2pt]
-        \\
-        {\Sigma_{\fiber_\pi\mwlA}} \ar[r, "\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA"']
-            & {} \posquare{ul}
-    \end{tikzcd}
 
-    If $\fiber_\rho\mwlA$ is an iso, then $\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA$ is componentwise iso, therefore a selective read.
-    If $\fiber_\rho\mwlA$ is a read along some location variable $\vl : \vC \in \varLF\mwlA$, 
-    consider a fiber $\Sigma_{\fiber_\pi\mwlA} \ni \mwlA' \xto{\fiber_{\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA}\mwlA'} \Sigma_{\fiber_{\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA}\mwlA'}$.
-    If it is iso we are done, otherwise since it is epi and not iso, 
-    every one of its component is not iso, and since every component is R-surjective, 
-    all the components must instantiate at least one location variable from $\varLF{\mwlA'}$.
-    Since it is a pushout square, and by \cref{lem:read-concL}, $\fiber_\rho\mwlA$ introduces only one concrete location (the instantiation), 
-    then all the components of the fiber must instantiate the same location variable $\anyLF{{(\fiber_\pi\mwlA)}_{\mwlA'}}(\vl)$.
-    It remains to show the UP of read morphisms, which follows directly by the UP of $\fiber_\rho\mwlA$ and by noticing that this is a pushout square:
-    \begin{tikzcd}
-        {\mwlA} \ar[rr, "\fiber_\rho\mwlA"] \ar[d, "{(\fiber_\pi\mwlA)}_{\mwlA'}"'] 
-            && {\Sigma_{\fiber_\rho\mwlA}} \ar[d, "\ext^{\fiber_\rho\mwlA}{\fiber_\pi\mwlA}"]
-        \\
-        {\mwlA'} \ar[rr, "\fiber_{\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA}\mwlA'"']
-            && {\Sigma_{\fiber_{\ext^{\fiber_\pi\mwlA}\fiber_\rho\mwlA}\mwlA'}} \posquare{ull}
-    \end{tikzcd}
-\end{proof}
-
-\begin{corollary}[Serialisable Morphisms are stable under pushouts]\label{lem:serialisable-morph-stable-pushout}
+\begin{corollary}[Read Forest Morphisms are stable under pushouts]\label{lem:read-forest-morph-stable-pushout}
     Consider
     \begin{tikzcd}
-        {\Sigma} \ar[r, "\rho"] \ar[d, "\pi"] 
-            & {\Sigma'} \ar[d, "\ext^\rho\pi"]
+        {\Sigma} \ar[r, "\rho"] \ar[d, "\phi"] 
+            & {\Sigma'} \ar[d, "\ext^\rho\phi"]
         \\
-        {\Sigma''} \ar[r, "\ext^\pi\rho"']
+        {\Sigma''} \ar[r, "\ext^\phi\rho"']
             & {\Sigma' \liplus\Sigma \Sigma''} \posquare{ul}
-    \end{tikzcd} where $\rho$ is a serialisable morphism, then $\ext^\pi\rho$ is also serialisable.
+    \end{tikzcd} where $\rho$ is a read forest morphism, then $\ext^\phi\rho$ is also a read forest.
 \end{corollary}
 \begin{proof}
-    Follows directly from pushout pasting and \cref{lem:selective-reads-stable-pushout}.
+    Follows directly from pushout pasting and \cref{lem:read-layers-stable-pushout}.
 \end{proof}
 
 \begin{definition}[Serialisable Sort]
 We define \emph{serialisable} sorts as follows:
-\[ \serialisable{\vC \in \typeSort} \eqdef \inhabited\vC \tySum \serialisable{\varL{\vl : \vC} \to \emptyset} \]
-The idea being if $\vC \in \typeSort$ is serialisable and uninhabitable, we can give a sequence of reads starting from $\vl : \vC$ that witnesses the contradiction.
+\[ \serialisable{\vC \in \typeSort} \eqdef \inhabited\vC \tySum \sum\limits_{\me : \varL{\vl : \vC} \to \emptyset \in \wlinstC} \mathsf{readTree}(\me) \]
+The idea being if $\vC \in \typeSort$ is serialisable, then it is either inhabitable or 
+there exists a read tree starting from $\vl : \vC$ that witnesses the contradiction at each leaf.
 \end{definition}
 \begin{example}
     Let $\vC_{\vi \in \typeNat} \in \typeSort$ be a countably infinite set, and define the interpretation function as $\ctype{\vC_\vi} \eqdef \tyRef{\vC_{\vi + 1}}$.
-    Notice that every $\vC_\vi$ is uninhabitable since heaps are finite, and further every partition $\varL{\vl : \vC_\vi} \to \emptyset$ is not serialisable:
+    Notice that every $\vC_\vi$ is uninhabitable since heaps are finite, and further every partition $\varL{\vl : \vC_\vi} \to \emptyset$ cannot be a read tree:
     the read morphism from $\vl : \vC_\vi$ is the singleton partition $\varL{\vl : \vC_\vi} \to \anyL{\vC_\vi}{\vC_{\vi + 1}}$ with a single location variable of sort $\vC_{\vi + 1}$.
     As a result, the only option is to continue reading from $\vC_{\vi + 1}$ again and so by induction we can show that we can never get the empty partition.
 \end{example}
 
 \begin{lemma}
-    When $\typeSort$ is finite and $\ctype : \typeSort \to \typeFG(\typeSort)$, we can constructively decide whether a sort is serialisable or not.
+    When $\typeSort$ is finite and $\ctype : \typeSort \to \typeFG(\typeSort)$, we can compute whether a sort is serialisable or not.
 \end{lemma}
 
 \begin{lemma}\label{lem:partition-loc-var}
-    Let $\mwlA \xto\pi \Sigma$ be a partition, and assume that every sort is serialisable.
-    We have that either there exists a location variable in $\varLF\mwlA$ that gets instantiated in a stable way, or $\pi$ is serialisable.
+    Let $\mwlA \xto\phi \Sigma$ be a partition, and assume that every sort is serialisable.
+    We have that either there exists a location variable in $\varLF\mwlA$ that gets instantiated in a stable way, or $\phi$ is a read tree morphism.
 \end{lemma}
 \begin{proof}
-    If no location variables get instantiated, $\pi$ must contain only isomorphisms since every component is R-surjective and variable preserving.  
-    Now if $\pi$ has more than one component, by separatedness we would get a contradiction from being also iso.
-    So $\pi$ has either one iso component and so serialisable, or is the empty partition.
+    If no location variables get instantiated, $\phi$ must contain only isomorphisms since every component is R-surjective and variable preserving.  
+    Now if $\phi$ has more than one component, by separatedness we would get a contradiction from being also iso.
+    So $\phi$ has either one iso component and so is a read tree, or is the empty partition.
     If it is the empty partition, $\mwlA$ is uninhabitable and by \cref{lem:uninh-worldlet-uninh-loc} there must exist a location variable in $\vl : \vC \in \varLF\mwlA$ with $\vC$ uninhabitable.
-    Since every sort is serialisable, we can witness the contradiction as a series of reads.
+    Since every sort is serialisable, we can witness the contradiction as a tree of reads.
 \end{proof}
 
 \begin{lemma}
     Assume that every sort is serialisable.
-    For every partition $\varL\vw \xto\pi \Sigma$, there exists a serialisable morphism $\Sigma \xto\me \Sigma'$ s.t. $(\me \comp \pi)$ is also serialisable.
+    For every partition $\varL\vw \xto\phi \Sigma$, there exists a read forest morphism $\Sigma \xto\me \Sigma'$ s.t. $(\me \comp \phi)$ is a read tree morphism.
 \end{lemma}
 \begin{proof}\phantom\nl
 
     \paragraph{Construction}\nl
     \begin{center}
     \begin{tikzcd}[]
-        {\Sigma_0 \eqdef \varL\vw} \ar[d, "\pi"'] \ar[rr, "\me_1"]
-            &&[-1.5em] {\Sigma_1} \ar[d, "\ext^{\me_1}\pi"] \ar[rr, "\me_2 \eqdef \Prod{\mwlA \in \Sigma_1} \me_{2, \mwlA}"]
-                &&[-1.5em] {\Sigma_2} \ar[d, "\ext^{\me_2}{(\ext^{\me_1}\pi)}"] \ar[r, phantom, "\hdots"]
-                    & {\Sigma_{\vn - 1}} \ar[r, "\me_\vn"] \ar[d, "\ext^{\me_{\vn-1}}\pi"]
-                        &[-1.5em] {\Sigma_\vn} \ar[d, "\iso"', "\ext^{\me_\vn}\pi"]
+        {\Sigma_0 \eqdef \varL\vw} \ar[d, "\phi"'] \ar[rr, "\me_1"]
+            &&[-1.5em] {\Sigma_1} \ar[d, "\ext^{\me_1}\phi"] \ar[rr, "\me_2 \eqdef \Prod{\mwlA \in \Sigma_1} \me_{2, \mwlA}"]
+                &&[-1.5em] {\Sigma_2} \ar[d, "\ext^{\me_2}{(\ext^{\me_1}\phi)}"] \ar[r, phantom, "\hdots"]
+                    & {\Sigma_{\vn - 1}} \ar[r, "\me_\vn"] \ar[d, "\ext^{\me_{\vn-1}}\phi"]
+                        &[-1.5em] {\Sigma_\vn} \ar[d, "\iso"', "\ext^{\me_\vn}\phi"]
         \\
-        {\Sigma} \ar[rr, "\ext^\pi\me_1"' yshift=-3pt]
-            &&[-1.5em] {\Sigma \liplus{\varL\vw} \Sigma_1} \posquare{ull} \ar[rr, "\ext^{(\ext^{\me_1}\pi)}\me_2"' yshift=-3pt]
+        {\Sigma} \ar[rr, "\ext^\phi\me_1"' yshift=-3pt]
+            &&[-1.5em] {\Sigma \liplus{\varL\vw} \Sigma_1} \posquare{ull} \ar[rr, "\ext^{(\ext^{\me_1}\phi)}\me_2"' yshift=-3pt]
                 &&[-1.5em] {(\Sigma \liplus{\varL\vw} \Sigma_1) \liplus{\Sigma_1} \Sigma_2} \posquare{ull} \ar[r, phantom, "\hdots"]
-                    & {} \ar[r, "\ext^\pi\me_\vn"' yshift=-3pt]
+                    & {} \ar[r, "\ext^\phi\me_\vn"' yshift=-3pt]
                         &[-1.5em] {((\Sigma_1 \liplus{\varL\vw} \Sigma_2) \hdots) \liplus{\Sigma_{\vn - 1}} \Sigma_\vn} \posquare{ul}
     \end{tikzcd}
-    \captionof{figure}{Denote $\ext^{\me_\vi}\pi \eqdef \ext^{\me_\vi}(\hdots (\ext^{\me_1}\pi))$ and $\ext^\pi{\me_\vi} \eqdef \ext^{(\ext^{\me_{\vi-1}}(\hdots (\ext^{\me_1}\pi)))}\me_\vi$}
-    \label{fig:serialisable-lem-proof}
+    \captionof{figure}{Denote $\ext^{\me_\vi}\phi \eqdef \ext^{\me_\vi}(\hdots (\ext^{\me_1}\phi))$ and $\ext^\phi{\me_\vi} \eqdef \ext^{(\ext^{\me_{\vi-1}}(\hdots (\ext^{\me_1}\phi)))}\me_\vi$}
+    \label{fig:read-tree-lem-proof}
     \end{center}
 
     Step 1) Using \cref{lem:partition-loc-var}, 
-    we get that either $\pi$ is serialisable or there exists a location variable $\vl : \vC \in \vw$ that get instantiated by at least one rooted heaplet in $\pi$.
+    we get that either $\phi$ is a read tree or there exists a location variable $\vl : \vC \in \vw$ that get instantiated by at least one rooted heaplet in $\phi$.
     In the latter case, by \cref{lem:read-morph-exist}, since $\varL\vw$ is consistent, we have a read morphism from $\vl : \vC \in \varL\vw$.
-    In either case, denote the induced serialisable morphism as $\me_1$. 
-    We consider the pushout of $\pi$ with $\me_1$ (see \cref{fig:serialisable-lem-proof}).
-    If $\ext^{\me_1}\pi$ is iso we are done since by \cref{lem:serialisable-morph-stable-pushout}, $\ext^\pi\me_1$ is also serialisable.
+    In either case, denote the induced read tree morphism as $\me_1$. 
+    We consider the pushout of $\phi$ with $\me_1$ (see \cref{fig:read-tree-lem-proof}).
+    If $\ext^{\me_1}\phi$ is iso we are done since by \cref{lem:read-forest-morph-stable-pushout}, $\ext^\phi\me_1$ is a read forest.
 
     Step $1 < \vi + 1$)
-    Notice that $\Sigma_\vi$ cannot be empty since by assumption $\ext^{\me_\vi}\pi$ is not iso.
-    Consider every fiber $\fiber_{\ext^{\me_\vi}\pi}\mwlA : \mwlA \to \Sigma_{\fiber_{\ext^{\me_\vi}\pi}\mwlA} \subseteq 
+    Notice that $\Sigma_\vi$ cannot be empty since by assumption $\ext^{\me_\vi}\phi$ is not iso.
+    Consider every fiber $\fiber_{\ext^{\me_\vi}\phi}\mwlA : \mwlA \to \Sigma_{\fiber_{\ext^{\me_\vi}\phi}\mwlA} \subseteq 
                                                                (\Sigma_1 \liplus{\varL\vw} \Sigma_2) \hdots) \liplus{\Sigma_{\vi - 1}} \Sigma_\vi$
     for $\mwlA \in \Sigma_\vi$.
-    The fiber $\fiber_{\ext^{\me_\vi}\pi}\mwlA$ is a partition since partitions are stable under pushouts and are given componentwise by \cref{lem:partition-fibers}. 
-    By \cref{lem:partition-loc-var}, it is also either serialisable or there exists a location variable that gets instantiated by one of its components.
+    The fiber $\fiber_{\ext^{\me_\vi}\phi}\mwlA$ is a partition since partitions are stable under pushouts and are given componentwise by \cref{lem:partition-fibers}. 
+    By \cref{lem:partition-loc-var}, it is also either a read tree or there exists a location variable that gets instantiated by one of its components.
 
-    In the latter case, let $(\ext^{\me_\vi}\pi)_{\mwlA'} : \mwlA \to \mwlA' \in \Sigma_{\fiber_{\ext^{\me_\vi}\pi}\mwlA}$ be that component that has a location variable in $\varLF\mwlA$ that gets instantiated by $(\ext^{\me_\vi}\pi)_{\mwlA'}$.
+    In the latter case, let $(\ext^{\me_\vi}\phi)_{\mwlA'} : \mwlA \to \mwlA' \in \Sigma_{\fiber_{\ext^{\me_\vi}\phi}\mwlA}$ be that component that has a location variable in $\varLF\mwlA$ that gets instantiated by $(\ext^{\me_\vi}\phi)_{\mwlA'}$.
     We consider the induced diagram seen in \cref{fig:induced-diagram}.
     Notice that every square is a general unifier square, and by the pasting law of general unifiers, the outer square is also a general unifier. 
     Therefore, by \cref{lem:forced-loc-exist-gu}, the location variable in $\varLF\mwlA$ is either instantiated in a forced way or there exists another location variable in $\varLF\mwlA$ that is instantiated in a forced way.
     Denote the forced instantiation as $\vl : \vC \in \varLF\mwlA$.
     Since $\mwlA$ is consistent witnessed by morphism $(\me_\vi \comp \hdots \me_\vi)_\mwlA$, 
     we have a read morphism by \cref{lem:read-morph-exist} which reads from $\vl \in \varLF\mwlA$. 
-    Therefore either $\fiber_{\ext^{\me_\vi}\pi}\mwlA$ is serialisable or we have a read morphism from $\vl \in \varLF\mwlA$.
-    Thus we have a serialisable morphism $\me_{\vi + 1, \mwlA}$ and we define $\me_{\vi + 1}$ as the cartesian product of all $\me_{\vi + 1,\mwlA}$ components, one for every fiber of $\ext^{\me_\vi}\pi$.
-    Further consider the pushout of $\me_{\vi + 1}$ with $\ext^{\me_\vi}\pi$.
-    We repeat the same process, if $\ext^{\me_{\vi+1}}\pi$ is iso we are done, otherwise we take the relevant pushout.
+    Therefore either $\fiber_{\ext^{\me_\vi}\phi}\mwlA$ is a read tree or we have a read morphism from $\vl \in \varLF\mwlA$.
+    Thus we have a read tree morphism $\me_{\vi + 1, \mwlA}$ and we define $\me_{\vi + 1}$ as the cartesian product of all $\me_{\vi + 1,\mwlA}$ components, one for every fiber of $\ext^{\me_\vi}\phi$.
+    Further consider the pushout of $\me_{\vi + 1}$ with $\ext^{\me_\vi}\phi$.
+    We repeat the same process, if $\ext^{\me_{\vi+1}}\phi$ is iso we are done, otherwise we take the relevant pushout.
     \begin{center}
     \begin{tikzcd}
         {\varL\vw} \ar[d] \ar[rr, "(\me_1)_{\indF{\me_\vi \comp \hdots \comp \me_2}(\mwlA)}"]
             &&[-1.5em] {\mwlA_{\indF{\me_\vi \comp \hdots \comp \me_2}(\mwlA)} \in \Sigma_1} \ar[d] \ar[rr, phantom, "\hdots"]
-                &&[-1.5em] {\mwlA_{\indF{\me_\vi}(\mwlA)} \in \Sigma_{\vi - 1}} \ar[d, "(\ext^{\me_{\vi-1}}\pi)_{\mwlA_{\indF{\ext^\pi\me_\vi}(\mwlA')}}"'] 
+                &&[-1.5em] {\mwlA_{\indF{\me_\vi}(\mwlA)} \in \Sigma_{\vi - 1}} \ar[d, "(\ext^{\me_{\vi-1}}\phi)_{\mwlA_{\indF{\ext^\phi\me_\vi}(\mwlA')}}"'] 
                                                                                                       \ar[rr, "(\me_\vi)_\mwlA"]
-                    &&[-1.5em] {\mwlA \in \Sigma_\vi} \ar[d, "(\ext^{\me_\vi}\pi)_{\mwlA'}"]
+                    &&[-1.5em] {\mwlA \in \Sigma_\vi} \ar[d, "(\ext^{\me_\vi}\phi)_{\mwlA'}"]
         \\
-        {\mwlA_{\indF{\ext^\pi\me_\vi \comp \hdots \comp \ext^\pi\me_1}(\mwlA')}} \ar[rr]
-            &&[-1.5em] {\mwlA_{\indF{\ext^\pi\me_\vi \comp \hdots \comp \ext^\pi\me_2}(\mwlA')}} \ar[rr, phantom, "\hdots"]
-                &&[-1.5em] {\mwlA_{\indF{\ext^\pi\me_\vi}(\mwlA')}} \ar[rr, "(\ext^\pi{\me_\vi})_{\mwlA'}"']
+        {\mwlA_{\indF{\ext^\phi\me_\vi \comp \hdots \comp \ext^\phi\me_1}(\mwlA')}} \ar[rr]
+            &&[-1.5em] {\mwlA_{\indF{\ext^\phi\me_\vi \comp \hdots \comp \ext^\phi\me_2}(\mwlA')}} \ar[rr, phantom, "\hdots"]
+                &&[-1.5em] {\mwlA_{\indF{\ext^\phi\me_\vi}(\mwlA')}} \ar[rr, "(\ext^\phi{\me_\vi})_{\mwlA'}"']
                     &&[-1.5em] {\mwlA'}
     \end{tikzcd}
-    \captionof{figure}{The induced diagram of a $(\ext^{\me_\vi}\pi)_{\mwlA'} : \mwlA \to \mwlA' \in ((\Sigma_1 \liplus{\varL\vw} \Sigma_2) \hdots) \liplus{\Sigma_{\vi - 1}} \Sigma_\vi$ for some $1 \leq \vi \leq \vn$}
+    \captionof{figure}{The induced diagram of a $(\ext^{\me_\vi}\phi)_{\mwlA'} : \mwlA \to \mwlA' \in ((\Sigma_1 \liplus{\varL\vw} \Sigma_2) \hdots) \liplus{\Sigma_{\vi - 1}} \Sigma_\vi$ for some $1 \leq \vi \leq \vn$}
     \label{fig:induced-diagram}
     \end{center}
 
     \paragraph{Termination}
-    It remains to show that we will eventually reach a point $\vn$ where $\ext^{\me_\vn}\pi$ will be iso.
+    It remains to show that we will eventually reach a point $\vn$ where $\ext^{\me_\vn}\phi$ will be iso.
 
     Consider a $\mwlA \in \Sigma_\vi$ for some $1 \leq \vi$.
-    Every location in the ancestors of $\mwlA$ that we read from comes from a component in the initial partition $\pi$ (see \cref{fig:induced-diagram}).
-    By \cref{lem:forced-loc-up}, every location that we read in its ancestor must be mapped from a different concrete location in a component in $\pi$.
+    Every location in the ancestors of $\mwlA$ that we read from comes from a component in the initial partition $\phi$ (see \cref{fig:induced-diagram}).
+    By \cref{lem:forced-loc-up}, every location that we read in its ancestor must be mapped from a different concrete location in a component in $\phi$.
     As a result there always exists an injection $\anyLF\mwlA \injto \oplus_{\mwlA' \in \Sigma} \anyLF{\mwlA'}$.
-    Since at every step $\vi$ there must exist at least one $\mwlA \in \Sigma_\vi$ to read from (otherwise $\ext^{\me_{\vi-1}}\pi$ would be iso),
+    Since at every step $\vi$ there must exist at least one $\mwlA \in \Sigma_\vi$ to read from (otherwise $\ext^{\me_{\vi-1}}\phi$ would be iso),
     we must eventually terminate.
 \end{proof}
 
@@ -626,6 +635,37 @@ Therefore, we pass to each leaf the corresponding variable $\vx_\vs[\vw_\vs]$ th
     We show this by proving $\ptyped\vw\Gamma \vt \equiv \vt_\eqOpVerb[\vec{\abs{\vw_\vs} \alpha_\vt(\vx_\vs)/\vx_\vs}]$.
 \end{lemma}
 
+\subsubsection{Reification of Resultlets}
+
+\begin{definition}
+    Resultlet reification is of the form $\reifyRes : \typeRes(\sem\Gamma)(\mwlA) \to \pterms{\anyLF\mwlA}\Gamma$.
+    \orpheas{complete me}
+\end{definition}
+
+\begin{lemma}
+    Resultlet reification is compatible with the equivalence $\approx$ on resultlets: 
+    \[ \All{\vr_1,\vr_2 : \typeRes(\sem\Gamma)(\mwlA)} \vr_1 \approx \vr_2 \implies \reifyRes(\vr_1) \equiv \reifyRes(\vr_2) \]
+\end{lemma}
+
 \subsubsection{Reification of Partitions}
 
-\subsubsection{Reification of Resultlets}
+We assume that the set of sorts are serialisable, and the interpretation function $\ctype$ maps to finite full ground types over the same set of sorts.
+
+\begin{lemma}
+    Every $\mwlA \xto\rho \Sigma$ that is a read from a location variable $\vl : \vC \in \varLF\mwlA$,
+    can be reified to a term $\pterms{\anyLF\mwlA}{\Gamma_\Sigma}$ where $\Gamma_\Sigma \eqdef \listCompr{\vx_{\mwlA'} : \anyLF{\mwlA'}}{\mwlA' \in \Sigma}$
+\end{lemma}
+\begin{proof}
+    % Since every finite full ground sort is enumerable by \cref{lem:fg-sort-enumeration-existence} and $\mwlA$ is consistent by assumption,
+    % we have that $\rho$ is isomorphic to the read morphism from $\vl$ given \cref{lem:read-morph-exist}.
+    % We reify this morphism since we can construct it.
+\end{proof}
+
+\begin{lemma}
+    Every $\varL\vw \xto\phi \Sigma$ that is a read tree,
+    induces a term $\pterms\vw{\Gamma_\Sigma}$ where $\Gamma_\Sigma \eqdef \listCompr{\vx_\mwlA : \anyLF\mwlA}{\mwlA \in \Sigma}$    
+\end{lemma}
+\begin{proof}
+    Since $\phi$ is a read tree, we can factor it as a composition of tree layers. 
+    Every fiber of the tree layer is either an iso or a read morphism from a location variable.
+\end{proof}

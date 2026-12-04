@@ -274,7 +274,7 @@ So thinking contrapositively, \cref{lem:uninh-loc-uninh-worldlet} says that if $
 
 \subsubsection{Reachability}
 
-A concept that becomes relevant when we introduce instantiation data with location variables is the notion of reachable and ureachable locations.
+A concept that becomes relevant when we introduce instantiation data with location variables is the notion of reachable and unreachable locations.
 We talk about (un)reachable concrete locations and (un)reachable location variables, where reachability refers to whether we can reach the location by traversing the heap starting from a given concrete location.
 
 \begin{definition}[Reachable Locations]\label{def:reach-loc}
@@ -298,7 +298,7 @@ We talk about (un)reachable concrete locations and (un)reachable location variab
     Least here means that for any other compatible $\tau' : \vw' \to \anyLF\mwlA$,
     there exists a unique $\vh : \vw_{\reach{\tau,\mvarM}} \to \vw'$ that satisfies $\tau' \comp \vh = \ureach\tau$.
 
-    We refer to $\vw_{\reach{\tau,\mvarM}}$ as the reachable locations and $\anyLF\mwlA \ominus \ureach\tau$ as the ureachable ones.
+    We refer to $\vw_{\reach{\tau,\mvarM}}$ as the reachable locations and $\anyLF\mwlA \ominus \ureach\tau$ as the unreachable ones.
 \end{definition}
 
 \begin{example}\label{ex:reach-loc}
@@ -413,7 +413,7 @@ We extend the notion of reachability to morphisms in $\wlinstC$ to characterise 
 (i) reachable from locations in the domain, and (ii) not reachable from locations in the domain.
 We appropriately call morphisms that satisfy (i) as reachability surjective (R-surjective) and (ii) as unreaching.
 
-We first give a factorisation of morphisms in $\wlinstC$, by factoring out the reachable and ureachable components of a morphism.
+We first give a factorisation of morphisms in $\wlinstC$, by factoring out the reachable and unreachable components of a morphism.
 
 \begin{definition}[Factorisation in $\wlinstC$]\label{def:reach-fact}
     For a morphism $\me : \mwlA_1 \to \mwlA_2$, we consider the reachable locations from $\anyLF\me$ w.r.t. $\mvarM_\me : \heapletF(\concLF{\mwlA_2} \ominus \concLF\me \xto{\compl{\concLF\me}} \concLF{\mwlA_2} \xto{\concLF{\mwlA_2}} \anyLF{\mwlA_2})$.
@@ -486,7 +486,7 @@ We first give a factorisation of morphisms in $\wlinstC$, by factoring out the r
         \draw[ptr] ($ (a.center) + (0,-\gap pt) $) to ++\east to ++\south to ($ (b.east) + (0,-\gap pt) $);
     \end{tikzpicture}
 
-    Its reachable/ureachable factoring given by \cref{def:reach-fact} is $\varL\vl \to \concL{\vl,\vl'} \to \anyL{\vl,\vl'}{\vl''}$
+    Its reachable/unreachable factoring given by \cref{def:reach-fact} is $\varL\vl \to \concL{\vl,\vl'} \to \anyL{\vl,\vl'}{\vl''}$
     with data
     \begin{tikzpicture}
         \node[ccell=$\vl$] (a) {};
@@ -1700,20 +1700,20 @@ and so every morphism preserves reachability as the following lemma shows.
     which proves preservation of reachability by \cref{lem:con-pres-prop-equiv}.
 \end{proof}
 
-\subsubsection{Preservation of ureachable Locations}
+\subsubsection{Preservation of Unreachable Locations}
 
-Similarly, we ask if a morphism $\me' : \mwlA_2 \surjto \mwlA_3$ preserves the ureachable locations of a morphism $\me : \mwlA_1 \rto \mwlA_2$,
-that is, if every location in $\anyLF{\mwlA_2} \ominus \anyLF\me$ remains ureachable in $\me' \comp \me$. 
+Similarly, we ask if a morphism $\me' : \mwlA_2 \surjto \mwlA_3$ preserves the unreachable locations of a morphism $\me : \mwlA_1 \rto \mwlA_2$,
+that is, if every location in $\anyLF{\mwlA_2} \ominus \anyLF\me$ remains unreachable in $\me' \comp \me$. 
 
 Such morphisms can only instantiate variables coming from $\mwlA_1$ with data that do not point to locations $\anyLF{\mwlA_2} \ominus \anyLF\me$ in order to 
-preserve the ureachable locations of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the composite $\me_2 \comp \me_1$.
+preserve the unreachable locations of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the composite $\me_2 \comp \me_1$.
 
-\begin{definition}[ureachable Location Preserving Morphisms]\label{def:ul-pres-morph}
-    A morphism $\me_2 : \mwlA_2 \to \mwlA_3$ preserves the ureachable locations of a morphism $\me_1 : \mwlA_1 \rto \mwlA_2$
+\begin{definition}[Unreachable Location Preserving Morphisms]\label{def:ul-pres-morph}
+    A morphism $\me_2 : \mwlA_2 \to \mwlA_3$ preserves the unreachable locations of a morphism $\me_1 : \mwlA_1 \rto \mwlA_2$
     if it satisfies $(\anyLF{\mwlA_2} \ominus \anyLF{\me_1}) \pltimes{\anyLF{\mwlA_3}} \anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}} = \emptyset$.
 \end{definition}
 
-\begin{lemma}[ureachable Location Preserving Morphisms Property Equivalence]\label{lem:ul-pres-prop-equiv}
+\begin{lemma}[Unreachable Location Preserving Morphisms Property Equivalence]\label{lem:ul-pres-prop-equiv}
     Let $\mwlA_1 \xrto{\me_1} \mwlA_2 \xto{\me_2} \mwlA_3$.
     We have the following equivalence.\nl
     \begin{center}
@@ -1795,8 +1795,8 @@ preserve the ureachable locations of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the 
     
 \end{proof}
 
-\begin{lemma}[Regular Monos are ureachable Location Preserving]\label{lem:ul-pres-rmono}
-    For $\mwlA_1 \xrto{\me_1} \mwlA_2 \xrto{\me_2} \mwlA_3$, $\me_2$ preserves the ureachable locations of $\me_1$.
+\begin{lemma}[Regular Monos are Unreachable Location Preserving]\label{lem:ul-pres-rmono}
+    For $\mwlA_1 \xrto{\me_1} \mwlA_2 \xrto{\me_2} \mwlA_3$, $\me_2$ preserves the unreachable locations of $\me_1$.
 \end{lemma}
 \begin{proof}
     Notice that $\reach{\me_2 \comp \me_1}$ is epi and a regular mono and thus iso.
@@ -1816,9 +1816,9 @@ preserve the ureachable locations of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the 
     is a pullback by \cref{lem:pullback-iso-mono}.
 \end{proof}
 
-\begin{lemma}[ureachable Location Preservation is Downwards Closed]\label{lem:ul-pres-dclosed}
-    For $\mwlA_1 \xrto{\me_1} \mwlA_2 \xto{\me_2} \mwlA_3 \xto{\me_3} \mwlA_4$, if $\me_3 \comp \me_2$ preserves the ureachable locations of $\me_1$ then
-    $\me_2$ preserves the ureachable locations of $\me_1$.
+\begin{lemma}[Unreachable Location Preservation is Downwards Closed]\label{lem:ul-pres-dclosed}
+    For $\mwlA_1 \xrto{\me_1} \mwlA_2 \xto{\me_2} \mwlA_3 \xto{\me_3} \mwlA_4$, if $\me_3 \comp \me_2$ preserves the unreachable locations of $\me_1$ then
+    $\me_2$ preserves the unreachable locations of $\me_1$.
 \end{lemma}
 \begin{proof}
     We have a diagram
@@ -1843,12 +1843,12 @@ preserve the ureachable locations of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the 
         \end{tikzcd}
     \end{center}
     Where the dashed morphism is given by \cref{lem:ofs-wlinstC}.
-    That $\me_3 \comp \me_2$ preserves the ureachable locations of $\me_1$ gives us that the outer square is a pullback,
+    That $\me_3 \comp \me_2$ preserves the unreachable locations of $\me_1$ gives us that the outer square is a pullback,
     and by \cref{lem:pullback-initial-obj}, the inner square is also pullback which translates to 
-    $\me_2$ preserves the ureachable locations of $\me_1$.
+    $\me_2$ preserves the unreachable locations of $\me_1$.
 \end{proof}
 
-\begin{lemma}[L.I.G.U. and ureachable Location Preservation]\label{lem:ligu-ul-pres}
+\begin{lemma}[L.I.G.U. and Unreachable Location Preservation]\label{lem:ligu-ul-pres}
     Every L.I.G.U. diagram of the form 
     \begin{tikzcd}
         & {\mwlA_1} 
@@ -1861,7 +1861,7 @@ preserve the ureachable locations of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the 
     \\
         & {\mwlA_3}
     \end{tikzcd}
-    satisfies $\me_2$ preserves the ureachable locations of $\me_1$.
+    satisfies $\me_2$ preserves the unreachable locations of $\me_1$.
 \end{lemma}
 \begin{proof}
     By \cref{lem:pullback-vpres} we have that the $\wlinstU$-image is a pullback in $\worldletC$,
@@ -1896,10 +1896,10 @@ preserve the ureachable locations of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the 
                     & {\mwlA_3}
         \end{tikzcd}
     \end{center}
-    which proves that $\me_2$ preserves the ureachable locations of $\me_1$ by \cref{lem:ul-pres-prop-equiv}. 
+    which proves that $\me_2$ preserves the unreachable locations of $\me_1$ by \cref{lem:ul-pres-prop-equiv}. 
 \end{proof}
 
-\begin{lemma}[ureachable Location Preserving Morphisms are Data Agnostic]\label{lem:ul-pres-data-agn}
+\begin{lemma}[Unreachable Location Preserving Morphisms are Data Agnostic]\label{lem:ul-pres-data-agn}
     For 
     \begin{tikzcd}[sep=small]
         {\mwlA_1} 
@@ -1907,8 +1907,8 @@ preserve the ureachable locations of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the 
             & {\mwlA_2} \ar[r, "\me_2"]
                 & {\mwlA_3}
     \end{tikzcd}
-    if $\me_2$ preserves the ureachable locations of $\me_1$, 
-    then for all $\mvarM' : \dheapF(\concLF{\mwlA_2} \ominus \concLF{\me_1}, \anyLF{\mwlA_2})$,  $\me_2$ preserves the ureachable locations of $\me_1' = \pair{\instU\me_1}{\mvarM'}$.
+    if $\me_2$ preserves the unreachable locations of $\me_1$, 
+    then for all $\mvarM' : \dheapF(\concLF{\mwlA_2} \ominus \concLF{\me_1}, \anyLF{\mwlA_2})$,  $\me_2$ preserves the unreachable locations of $\me_1' = \pair{\instU\me_1}{\mvarM'}$.
 \end{lemma}
 \begin{proof}
     We first show that $\anyLF{\mwlA_1} \xto{\anyLF{\reach{\me_2 \comp \me_1}}} \anyLF{\mwlA_{\reach{\me_2 \comp \me_1}}} \xto{\anyLF{\ureach{\me_2 \comp \me_1}}} \anyLF{\mwlA_3}$
@@ -1965,7 +1965,7 @@ preserve the ureachable locations of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the 
                         \ar[u, "\compl{\concLF{\me_2 \comp \me_1}}"']
         \end{tikzcd}
     \end{center}
-    Now by \cref{lem:ul-pres-dclosed}, we have that $\reach{\me_2}$ preserves the ureachable locations of $\me_1$ and so
+    Now by \cref{lem:ul-pres-dclosed}, we have that $\reach{\me_2}$ preserves the unreachable locations of $\me_1$ and so
     \begin{center}
     \begin{tikzcd}
         {\anyLF{\mwlA_1}}
@@ -2014,21 +2014,21 @@ preserve the ureachable locations of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the 
         \end{tikzcd}
     \end{center}
     The right square is a pullback by \cref{lem:ul-pres-prop-equiv}, and the left square is a pullback by \cref{lem:pullback-iso-mono}. 
-    As a result by pullback pasting the outer square is a pullback giving us that $\me_2$ preserves the ureachable locations of $\me_1'$.
+    As a result by pullback pasting the outer square is a pullback giving us that $\me_2$ preserves the unreachable locations of $\me_1'$.
 \end{proof}
 
-\Cref{lem:ul-pres-data-agn} leads us to a definition of ureachable location preservation w.r.t. morphisms in $\worldletC$.
+\Cref{lem:ul-pres-data-agn} leads us to a definition of unreachable location preservation w.r.t. morphisms in $\worldletC$.
 
-\begin{definition}[ureachable Location Preserving Morphisms w.r.t. $\worldletC$]
-    We say that $\me_2 : \mwlA_2 \to \mwlA_3$ preserves the ureachable locations of $\mwlA_1 \xrto{\rho_1} \mwlA_2$ living in $\worldletC$, 
+\begin{definition}[Unreachable Location Preserving Morphisms w.r.t. $\worldletC$]
+    We say that $\me_2 : \mwlA_2 \to \mwlA_3$ preserves the unreachable locations of $\mwlA_1 \xrto{\rho_1} \mwlA_2$ living in $\worldletC$, 
     if for all $\mvarM_{\rho_1} : \dheapF(\concLF{\mwlA_2} \ominus \concLF{\rho_1}, \anyLF{\mwlA_2})$,
-        $\me_2$ preserves the ureachable locations of $\pair{\rho_1}{\mvarM_{\rho_1}}$.
+        $\me_2$ preserves the unreachable locations of $\pair{\rho_1}{\mvarM_{\rho_1}}$.
 \end{definition}
 
-\begin{lemma}[ureachable Location Preservation and L.I.C.]
+\begin{lemma}[Unreachable Location Preservation and L.I.C.]
     For a span $\mwlA_1 \xfrom{\wlinstU\me_1} \mwlA \xrto{\rho_2} \mwlA_2$ in $\worldletC$,
     the induced morphism in $\wlinstC$, $\ext^{\rho_2}{\me_1}$, given by \cref{lem:lic-exist} and \cref{rem:lic-WL-data},
-    satisfies: $\ext^{\rho_2}{\me_1}$ preserves the ureachable locations of $\rho_2$.
+    satisfies: $\ext^{\rho_2}{\me_1}$ preserves the unreachable locations of $\rho_2$.
 \end{lemma}
 \begin{proof}
     For some $\mvarM_{\rho_2} : \dheapF(\concLF{\mwlA_2} \ominus \concLF{\rho_2}, \anyLF{\mwlA_2})$, and $\me_2 = \pair{\rho_2}{\mvarM_{\rho_2}}$,
@@ -2045,5 +2045,5 @@ preserve the ureachable locations of $\anyLF{\mwlA_2} \ominus \anyLF\me$ in the 
         & {\mwlA_1 \liplus\mwlA \mwlA_2}
     \end{tikzcd}
     with data given by \cref{rem:lic-WL-data} commutes in $\wlinstC$. 
-    Since this is a L.I.G.U. we have by \cref{lem:ligu-ul-pres} that $\ext^{\wlinstU\me_2}\me_1$ preserves the ureachable locations of $\me_2$.
+    Since this is a L.I.G.U. we have by \cref{lem:ligu-ul-pres} that $\ext^{\wlinstU\me_2}\me_1$ preserves the unreachable locations of $\me_2$.
 \end{proof}
