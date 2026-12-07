@@ -1,3 +1,5 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
 
 \section{Representation}
 \label{sec:representation}
@@ -574,66 +576,125 @@ there exists a read tree starting from $\vl : \vC$ that witnesses the contradict
 \subsubsection{Equality Testing on Public Locations}
 
 We first focus on equality testing and give the normal forms of terms that use operations $\{\eqFGTerm\vC\}_{\vC \in \typeSort}$.
-That is, we consider the theory with equations \RULE\eqEqIdemp, \RULE\eqEqComm, \RULE\eqEqSub and \RULE\eqEqRefl.
+That is, we consider the theory with equations \RULE\eqEqIdemp, \RULE\eqEqComm, \RULE\eqEqSub and \RULE\eqEqRefl for every $\vC \in \typeSort$.
 
-The normal forms of equality testing will be the first component of the overall normal forms for FGLS.
-This is justified from $\eqFGTerm\relax$ commuting with $\newFGOp$, $\readOp$ and $\writeOp$ by \RULE\eqAllocCommEq, \RULE\eqReadCommEq, \RULE\eqWriteCommEq), 
-when performing equality testing between locations that come from the context.
+The normal forms of equality testing over locations that come from the context will be the first component of the overall normal forms for FGLS.
+This is justified by $\eqFGTerm\relax$ commuting with $\newFGOp$, $\readOp$ and $\writeOp$ via \RULE\eqAllocCommEq, \RULE\eqReadCommEq, \RULE\eqWriteCommEq)
+(when both locations come from the public world).
 
-Let $\vw$ be a world and let $\vw_\vC \eqdef \{ \vl' : \vC' \in \vw \mid \vC = \vC' \}$ for a $\vC \in \typeSort$ be the selection of $\vC$-sorted locations.
-The total number of partitions, \ie equivalence classes, of $\vw_\vC$ is given using Stirling numbers of the second kind \cite{stanley1999enumerative,staton2013instances}:
+We first consider the single sorted case, and then describe how it generalises to the multi-sorted one.
+\paragraph{Single-Sorted}
+Let $\vw$ be a world where all its locations are over the same sort.
+The total number of partitions, \ie equivalence classes, that we can split $\vw$ into is given using Stirling numbers of the second kind~\cite{stanley1999enumerative,staton2013instances}:
 \[ 
-    \Partition(\vw_\vC) \eqdef \sum_{\vi = 0}^{\card{\vw_\vC}}\Stirling{\card{\vw_\vC}}{\vi}
+    \Partition(\vw) \eqdef \sum_{\vi = 0}^{\card\vw}\Stirling{\card\vw}(\vi)
 \]
-Convince yourself that we can enumerate every possible partition, therefore justifying the notation $\vs \in \Partition(\vw_\vC)$ which ranges over all partitions $\vs$.
-Further, we can realise every partition $\vs$ to a world $\vw_\vs \leq \vw_\vC$ by selecting representative locations.
-We denote the $\typeSort$-indexed product of partition of $\vs$ as $\Partition(\vw) \eqdef \Prod{\vC \in \typeSort}\Partition(\vw_\vC)$.
+We can enumerate every possible partition, therefore justifying the notation $\vs \in \Partition(\vw)$ which ranges over all partitions $\vs$.
+Further, we can realise every partition $\vs$ to a world $\vw_\vs \leq \vw$ by selecting representative locations \eg the minimum ones given by $\typeLoc \xto\iso \typeNat$.
+As a result, let $\Gamma_\vw$ be the computation variable context that contains a variable for every partition of $\vw$:
+\[ \Gamma_\vw \eqdef [ \vx_\vs : \vw_\vs \mid \vs \in \Partition(\vw) ] \]
 
-Consider the variable context 
-$\Gamma_\vw \eqdef [ \vx_\vs : \vw_\vs \mid \vs \in \Partition(\vw) ]$ 
-which has a variable for every sort respecting partition of $\vw$.
-The term sketched in \cref{fig:norm-form-eq} is called the canonical term for the partitioning of world $\vw$, 
-typed as $\vw \mid \Gamma_\vw \vdash \vt_\eqOpVerb$.
-For every sort $\vC$, we perform all the necessary equality tests between locations in $\vw_\vC$, 
-\eg the figure gives all the tests needed for $\vw_\vC = (\vl_1 : \vC, \vl_2 : \vC, \vl_3 : \vC)$.
-We then follow these terms with the equality tests for the next sort (we assume $\typeSort$ is countable).
-
-\begin{figure}[ht]
-\begin{center}
-\begin{tikzcd}[column sep=small]
-    {} \arrow[ddd, xshift=-15pt, start anchor=north, end anchor=north, no head, decorate, decoration={brace,mirror}, "\text{sort $\vC$}" left=3pt] 
-        &&& {\eqFGTerm[\vC](\vl_1,\vl_2)} \ar[dll, "\vl_1 = \vl_2"'] \ar[drr, "\vl_1 \neq \vl_2"]
+The algorithm below constructs $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVerb$, 
+the normal form for the theory of equality testing over a single sorted world $\vw$ and context $\Gamma_\vw$.
+See \cref{fig:norm-form-eq} for the case $\vw = \{\vl_1, \vl_2, \vl_3\}$.
+\def\eqTree{\mathsf{eqTree}}
+\def\peqTree{\mathsf{peqTree}}
+\begin{definition} Constructing $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVerb$ (single sorted case). 
+    \begin{align*}
+        \eqTree & : \Pi_{\vw \in \objC\ctxC}. \pterms\vw{\Gamma_\vw}_\eqOpVerb \\
+        \eqTree(\vw) & = \peqTree_\vw(\mapempty \Leftarrow \mapempty \injto \vw) \\
     \\
-        & {\eqFGTerm[\vC](\vl_1, \vl_3)} \ar[ddl, end anchor=north east, "\vl_2 = \vl_3"'] \ar[ddr, end anchor=north west, "\vl_2 \neq \vl_3"]
-            &&&& {\eqFGTerm[\vC](\vl_1, \vl_3)} \ar[ddl, end anchor=north east, "\vl_1 = \vl_3"'] \ar[dr, end anchor=north west, "\vl_1 \neq \vl_3"]
-    \\ 
-        &&&&&& {\eqFGTerm[\vC](\vl_2, \vl_3)} \ar[dl, end anchor=north east, "\vl_2 = \vl_3"'] \ar[dr, end anchor=north west, "\vl_2 \neq \vl_3"]
-    \\
-        {\vdots} \arrow[d, xshift=-15pt, start anchor=north, end anchor=north, no head, decorate, decoration={brace,mirror}, yshift=-3pt, "\text{sort $\vC'$}" left=3pt] 
-            && {\vdots} && {\vdots} & {\vdots} && {\vdots}
-    \\[-15pt]
-        {\vdots} \arrow[d, xshift=-15pt, start anchor=north, end anchor=north, no head, decorate, decoration={brace,mirror}, yshift=-3pt, "\text{$\vdots$}" left=10pt] 
-            && {\vdots} && {\vdots} & {\vdots} && {\vdots}
-    \\[-15pt]
-        {\vx_{\vs_1}[\vw_{\vs_1}]} &&&&&&& {\vx_{\vs_\vk}[\vw_{\vs_\vk}]}
-\end{tikzcd}
-\end{center}
-\caption{Sketch of the canonical term for the partitioning of $\vw$.
-         In this example we assume $\vw_\vC = (\vl_1 : \vC, \vl_2 : \vC, \vl_3 : \vC)$.} 
-\label{fig:norm-form-eq}
-\end{figure}
-
-Every leaf (continuation) represents a partition of $\vw$ by inspecting which locations are equated in its ancestors. 
-Therefore, we pass to each leaf the corresponding variable $\vx_\vs[\vw_\vs]$ that accesses the representative world $\vw_\vs$ contained in $\vw$.
+        \peqTree_{\vw_2} & : \Pi(\vw_1 \twoheadleftarrow \vw \injto \vw_2).\spac \pterms{\vw_2}{\Gamma_{\vw_2}}  \\
+        (\sigma_1, \sigma_2) & \mapsto 
+        \begin{cases}
+            \vx_{\mathsf{fibers}_{(\sigma_2 \comp \inv^{\sigma_2}})}[\vw_{\mathsf{fibers}_{(\sigma_2 \comp \inv^{\sigma_2}})} \inclto \vw_2]             
+                                                                                                                & \mif \vw_2 \ominus \sigma_2 = \mapempty \\
+            \peqTree(\vl \twoheadleftarrow \vl \inclto \vw_2)                                                   & \mif \vw = \mapempty, \vl \in \vw_2 \\
+\begin{tikzcd}[sep=tiny, cells={nodes={font=\tiny}}, ampersand replacement=\&]                                
+                    {\eqFGTerm(\vl_1, \vl)} \ar[d] \ar[dr, end anchor=north] \\
+                    {\peqTree(\vw_1 \xleftarrow{\copair{\sigma_1}{\vl \mapsto \vl_1}} \vw \oplus \vl)}
+                        \& {\stackrel{\raisebox{5pt}{\vdots}}{\eqFGTerm(\vl_\vn, \vl)}} \ar[d] \ar[dr] \\
+                        \& {\peqTree(\vw_1 \xleftarrow{\copair{\sigma_1}{\vl \mapsto \vl_\vn}} \vw \oplus \vl)}
+                            \& {\peqTree(\vw_1 \oplus \vl \xleftarrow{\sigma \oplus \vl} \vw \oplus \vl)}
+\end{tikzcd}                                                                                                    & \mif \vl \in \vw_2 \ominus \sigma_2 \\
+        \text{let $\{ [\vl_1], \hdots, [\vl_\vn] \}$ be the fibers of $\sigma_1$ with chosen representatives}
+        \end{cases}\\
+    \end{align*}
+\end{definition}
 
 \begin{example}
-    The equality testing normal form for context $(\vl_1 : \vC, \vl_2 : \vC, \vl_3 : \vC)$ is the term described in \cref{fig:norm-form-eq} where $\vk = 5$.
+The term $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVerb$ for $\vw = \vl_1, \vl_2, \vl_3$ with representatives given by the minimum indices.
+\begin{center}
+\begin{tikzcd}[column sep=small]
+        && {\eqFGTerm(\vl_1,\vl_2)} \ar[dll, "\vl_1 = \vl_2"'] \ar[dr, "\vl_1 \neq \vl_2"]
+    \\
+        {\eqFGTerm(\vl_1, \vl_3)} \ar[dd, "\vl_1 = \vl_3"'] \ar[ddr, "\vl_1 \neq \vl_3"]
+            &&& {\eqFGTerm(\vl_1, \vl_3)} \ar[ddl, "\vl_1 = \vl_3"'] \ar[d, "\vl_1 \neq \vl_3"]
+    \\ 
+        &&& {\eqFGTerm(\vl_2, \vl_3)} \ar[d, "\vl_2 = \vl_3"'] \ar[dr, "\vl_2 \neq \vl_3"]
+    \\
+        {\vx_{\{\vl_1,\vl_2,\vl_3\}}[\vl_1]} & 
+        {\vx_{\{\vl_1,\vl_2\},\{\vl_3\}}[\vl_1,\vl_3]} & 
+        {\vx_{\{\vl_1,\vl_3\},\{\vl_2\}}[\vl_1,\vl_2]} & 
+        {\vx_{\{\vl_1\},\{\vl_2,\vl_3\}}[\vl_1,\vl_2]} & 
+        {\vx_{\{\vl_1\},\{\vl_2\},\{\vl_3\}}[\vl_1,\vl_2,\vl_3]}
+\end{tikzcd}
+\end{center}
+It performs all the necessary equality tests between locations in $\vl_1,\vl_2,\vl_3$. 
+Every leaf (continuation) represents a partition of $\vw$ by inspecting which locations are equated in its ancestors.
+Therefore, we pass to each leaf the corresponding variable $\vx_\vs[\vw_\vs]$ that accesses the representative world $\vw_\vs$ contained in $\vw$.
+\label{fig:norm-form-eq}
 \end{example}
 
+\paragraph{Multi-Sorted Case}
+For a multi-sorted world $\vw$, let $\vw_\vC \eqdef \{ \vl' : \vC' \in \vw \mid \vC = \vC' \}$ for a $\vC \in \typeSort$ be the selection of $\vC$-sorted locations.
+We denote the sort-respecting partitions of $\vw$ as follows (we assume that $\typeSort$ is countable):
+\[ \Partition(\vw) \eqdef \Prod{\vC \in \typeSort(\vw)}\Partition(\vw_\vC) \]
+
+Let the normal form for equality testing $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVerb$ be given by enumerating the sorts present in a world $\typeSort(\vw)$,
+and composing the normal forms $\ptyped{\vw_\vC}{\Gamma_{\vw_\vC}}\vt^{\vw_\vC}_\eqOpVerb$ for every $\vC$
+\ie we compose these terms inductively to form $\vt^\vw_\eqOpVerb$ by substituting into every leaf of the normal forms of $\vC_{\vi}$, the normal forms of $\vC_{\vi+1}$.
+
 \begin{lemma}
-    Every term $\ptyped\vw\Gamma\vt$ over the theory of equality testing is isomorphic to morphisms $\alpha_\vt : \Gamma_\vw \to \Gamma \in \fsreprC\ctxC$ in the free coproduct completion of $\ctxC$.
-    We show this by proving $\ptyped\vw\Gamma \vt \equiv \vt_\eqOpVerb[\vec{\abs{\vw_\vs} \alpha_\vt(\vx_\vs)/\vx_\vs}]$.
+    Every term $\ptyped\vw\Gamma\vt$ over the theory of equality testing is isomorphic to natural transformations $\alpha_\vt : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$.
+    We show this by proving $\ptyped\vw\Gamma \vt \equiv \vt^\vw_\eqOpVerb[\vec{\abs{\vw_\vs} \alpha_\vt(\vx_\vs)/\vx_\vs}]$.
 \end{lemma}
+\begin{proof}
+    Direction $\to$)
+\def\solve{\mathsf{solve}}
+    Consider a leaf $\vx_1[\vw_1 \xto{\sigma_1} \vw]$ in the term $\ptyped\vw\Gamma\vt$.
+    We inspect its ancestors to gather what equality tests have happened before it.
+    For instance, if its direct ancestor is $\eqFGTerm[\vC](\vl,\vl'; \vx[\sigma_1], \vt')$ for some other term $\vt'$,  
+    we denote it by $\vl =_\vC \vl'$, and if it is $\eqFGTerm[\vC](\vl,\vl'; \vt', \vx[\sigma_1])$ we denote it by $\vl \neq_\vC \vl'$.
+    Collect these equations into a list $\vE_1$ by prepending every equation as we traverse upwards towards the root, at each step observing if we are the left or right child.
+    A solution of $\vE_1$ is a subset $\vS \subseteq \Partition(\vw)$ given by:
+    \begin{align*}
+        \solve(\vE_1)                        &: \powerSet{\Partition(\vw)} \\
+        \solve(\listNil)                     &= \Partition(\vw) \\
+        \solve(\vl = \vl' \listCons \vE')    &= \solve(\vE') \setDiff \{ \vs \in \Partition(\vw) \mid \vs(\vl) \neq \vs(\vl') \} \\
+        \solve(\vl \neq \vl' \listCons \vE') &= \solve(\vE') \setDiff \{ \vs \in \Partition(\vw) \mid \vs(\vl) = \vs(\vl') \}
+    \end{align*}
+    Notice that the order of equations in the list $\vE_1$ does not matter.
+
+    If $\solve(\vE_1) = \emptyset$, then the leaf $\vx[\sigma_1]$ is not reachable:
+    it is part of a contradiction, \ie has ancestors $\vl = \vl'$ \emph{and} $\vl \neq \vl'$, or has $\vl \neq \vl$ for some $\vl,\vl' \in \vw$.
+
+    Now consider some other distinct leaf $\vx_2[\vw_2 \xto{\sigma_2} \vw]$, and its associated equations $\vE_2$.
+    We have that $\solve(\vE_1) \setInt \solve(\vE_2) = \emptyset$, since they must have at least one common ancestor $\eqFGTerm(\vl,\vl')$ with $\vl \neq \vl'$. 
+    Further notice that every $\vs \in \Partition(\vw)$ must be in at least one solution set $\vE_\vi$ since, 
+    a $\vs$ corresponds to a list of equations $\vE_\vs$, and if the solution set of every leaf disagrees with at least one equation in $\vE_\vs$,
+
+    Thus $\solve$ gives us a mapping of every leaf $\vx_\vi[\sigma_\vi]$ to a unique subset of partitions.
+    Define $\alpha : \Gamma_\vw \to \Gamma$ as $\vx_\vs : \vw_\vs \in \Gamma_\vw$ maps to the unique leaf $\vx_\vi[\vw_\vi \xto{\sigma_\vi} \vw]$ that it maps to by $\solve$, 
+    and let $\vx_\vi[\vw_\vi \xto{\sigma_\vi} \vw \xto{\sigma_\vs} \vw_\vs]$.
+
+    Direction $\from$) Consider a $\alpha : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$, and let its associated equality testing term be
+    $\ptyped\vw{\Gamma_\vw}{\vt^\vw_\eqOpVerb}[\vec{\abs{\vw_\vs} \alpha_\vt(\vx_\vs)/\vx_\vs}]$.
+
+    We need to show that these mapping form an iso.
+    The right to left direction should be clear.
+    For the left to right direction, consider a leaf $\vx_\vi[\sigma_\vi]$ of $\vt$, the solution
+\end{proof}
 
 \subsubsection{Reification of Resultlets}
 
@@ -656,9 +717,11 @@ We assume that the set of sorts are serialisable, and the interpretation functio
     can be reified to a term $\pterms{\anyLF\mwlA}{\Gamma_\Sigma}$ where $\Gamma_\Sigma \eqdef \listCompr{\vx_{\mwlA'} : \anyLF{\mwlA'}}{\mwlA' \in \Sigma}$
 \end{lemma}
 \begin{proof}
-    % Since every finite full ground sort is enumerable by \cref{lem:fg-sort-enumeration-existence} and $\mwlA$ is consistent by assumption,
-    % we have that $\rho$ is isomorphic to the read morphism from $\vl$ given \cref{lem:read-morph-exist}.
-    % We reify this morphism since we can construct it.
+    We define the reified term as
+    \[ \ptyped{\anyLF\mwlA}{\Gamma_\Sigma}\readFGTerm\vC(\vl; \listCompr{\abs\vw \vt_\vp}{\eqclass{\pattypedS\vw\vp} \in \patSem\vC}) \]
+    where for every pattern $\eqclass{\pattypedS\vw\vp} \in \patSem\vC$, the term $\ptyped{\anyLF\mwlA \oplus \vw}{\Gamma_\Sigma}{\vt_\vp}$ is given as follows.
+    We 
+
 \end{proof}
 
 \begin{lemma}
@@ -669,3 +732,4 @@ We assume that the set of sorts are serialisable, and the interpretation functio
     Since $\phi$ is a read tree, we can factor it as a composition of tree layers. 
     Every fiber of the tree layer is either an iso or a read morphism from a location variable.
 \end{proof}
+\end{document}

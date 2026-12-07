@@ -1,9 +1,12 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
 
 \section{Supporting aliasing}
 \label{sec:fgls-fin-alias}
 
 We model aliasing using category $\ctxC$ that has objects the finite sorted worlds of $\worldC$, and morphisms being sort-preserving functions without the injectivity constraint of $\worldC$. 
 Let $\vJ : \worldC \inclto \ctxC$ be the inclusion functor.
+Notice that $\ctxC$ has coproducts.
 
 Precomposition of $\vJ$ extends to a functor $\ext^\vJ : \pctxC \to \pworldC$ (with $\pctxC \eqdef \funC\ctxC\setC, \pworldC \eqdef \funC\worldC\setC$) and further an adjunction
 \begin{tikzcd}
@@ -49,4 +52,5 @@ We define the finitary full-ground local state monad that supports aliasing by l
 \end{array}\)
 \end{center}
 We would like this monad $\monFLSFinAlias$ to be the (free) model on $\pctxC$ of our theory, \ie to be the representation of the monad on $\pctxC$ induced by the equational theory.
+\end{document}
 

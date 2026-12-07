@@ -88,6 +88,24 @@ In addition, we require the following coherence condition:
 \end{itemize}
 Notice that a single variable $\vy[\vec\vl]$ is in normal form.
 
+\begin{tikzcd}[column sep=small]
+    {} \arrow[ddd, xshift=-15pt, start anchor=north, end anchor=north, no head, decorate, decoration={brace,mirror}, "\text{sort $\vC$}" left=3pt] 
+        &&& {\eqFGTerm[\vC](\vl_1,\vl_2)} \ar[dll, "\vl_1 = \vl_2"'] \ar[drr, "\vl_1 \neq \vl_2"]
+    \\
+        & {\eqFGTerm[\vC](\vl_1, \vl_3)} \ar[ddl, end anchor=north east, "\vl_2 = \vl_3"'] \ar[ddr, end anchor=north west, "\vl_2 \neq \vl_3"]
+            &&&& {\eqFGTerm[\vC](\vl_1, \vl_3)} \ar[ddl, end anchor=north east, "\vl_1 = \vl_3"'] \ar[dr, end anchor=north west, "\vl_1 \neq \vl_3"]
+    \\ 
+        &&&&&& {\eqFGTerm[\vC](\vl_2, \vl_3)} \ar[dl, end anchor=north east, "\vl_2 = \vl_3"'] \ar[dr, end anchor=north west, "\vl_2 \neq \vl_3"]
+    \\
+        {\vdots} \arrow[d, xshift=-15pt, start anchor=north, end anchor=north, no head, decorate, decoration={brace,mirror}, yshift=-3pt, "\text{sort $\vC'$}" left=3pt] 
+            && {\vdots} && {\vdots} & {\vdots} && {\vdots}
+    \\[-15pt]
+        {\vdots} \arrow[d, xshift=-15pt, start anchor=north, end anchor=north, no head, decorate, decoration={brace,mirror}, yshift=-3pt, "\text{$\vdots$}" left=10pt] 
+            && {\vdots} && {\vdots} & {\vdots} && {\vdots}
+    \\[-15pt]
+        {\vx_{\vs_1}[\vw_{\vs_1}]} &&&&&&& {\vx_{\vs_\vk}[\vw_{\vs_\vk}]}
+\end{tikzcd}
+\end{center}
 \paragraph{Allocation}
 
 \paragraph{Writing}
