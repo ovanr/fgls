@@ -596,10 +596,12 @@ As a result, let $\Gamma_\vw$ be the computation variable context that contains 
 
 The algorithm below constructs $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVerb$, 
 the normal form for the theory of equality testing over a single sorted world $\vw$ and context $\Gamma_\vw$.
+We represent a partition $\vs \in \Partition(\vw)$ as the fibers of a surjective function $\vw \surjto \vw_1$ for some world $\vw_1$.
 See \cref{fig:norm-form-eq} for the case $\vw = \{\vl_1, \vl_2, \vl_3\}$.
 \def\eqTree{\mathsf{eqTree}}
 \def\peqTree{\mathsf{peqTree}}
-\begin{definition} Constructing $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVerb$ (single sorted case). 
+\begin{definition}\label{def:norm-eq-tree}
+    Constructing $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVerb$ (single sorted case) using $\min : \powerSetNE\typeLoc \to \typeLoc$ as choice of representatives. 
     \begin{align*}
         \eqTree & : \Pi_{\vw \in \objC\ctxC}. \pterms\vw{\Gamma_\vw}_\eqOpVerb \\
         \eqTree(\vw) & = \peqTree_\vw(\mapempty \Leftarrow \mapempty \injto \vw) \\
@@ -607,29 +609,46 @@ See \cref{fig:norm-form-eq} for the case $\vw = \{\vl_1, \vl_2, \vl_3\}$.
         \peqTree_{\vw_2} & : \Pi(\vw_1 \twoheadleftarrow \vw \injto \vw_2).\spac \pterms{\vw_2}{\Gamma_{\vw_2}}  \\
         (\sigma_1, \sigma_2) & \mapsto 
         \begin{cases}
-            \vx_{\mathsf{fibers}_{(\sigma_2 \comp \inv^{\sigma_2}})}[\vw_{\mathsf{fibers}_{(\sigma_2 \comp \inv^{\sigma_2}})} \inclto \vw_2]             
-                                                                                                                & \mif \vw_2 \ominus \sigma_2 = \mapempty \\
-            \peqTree(\vl \twoheadleftarrow \vl \inclto \vw_2)                                                   & \mif \vw = \mapempty, \vl \in \vw_2 \\
-\begin{tikzcd}[sep=tiny, cells={nodes={font=\tiny}}, ampersand replacement=\&]                                
-                    {\eqFGTerm(\vl_1, \vl)} \ar[d] \ar[dr, end anchor=north] \\
-                    {\peqTree(\vw_1 \xleftarrow{\copair{\sigma_1}{\vl \mapsto \vl_1}} \vw \oplus \vl)}
-                        \& {\stackrel{\raisebox{5pt}{\vdots}}{\eqFGTerm(\vl_\vn, \vl)}} \ar[d] \ar[dr] \\
-                        \& {\peqTree(\vw_1 \xleftarrow{\copair{\sigma_1}{\vl \mapsto \vl_\vn}} \vw \oplus \vl)}
-                            \& {\peqTree(\vw_1 \oplus \vl \xleftarrow{\sigma \oplus \vl} \vw \oplus \vl)}
-\end{tikzcd}                                                                                                    & \mif \vl \in \vw_2 \ominus \sigma_2 \\
-        \text{let $\{ [\vl_1], \hdots, [\vl_\vn] \}$ be the fibers of $\sigma_1$ with chosen representatives}
+            \vx_{\mathsf{fibers}_{(\sigma_1 \comp \inv^{\sigma_2})}}[\vw_{\mathsf{fibers}_{(\sigma_1 \comp \inv^{\sigma_2})}} \inclto \vw_2]             
+                                                                                                                &\hspace{-15pt}\mif \vw_2 \ominus \sigma_2 = \mapempty \\
+            \peqTree(\vl \twoheadleftarrow \vl \inclto \vw_2)                                                   &\hspace{-15pt}\mif \begin{array}{l}
+                                                                                                                                        \vw = \mapempty,\\
+                                                                                                                                        \vl = \min(\vw_2)
+                                                                                                                                    \end{array}\\
+\begin{tikzcd}[sep=1pt, cells={nodes={font=\tiny}}, ampersand replacement=\&]                                
+                    {\eqFGTerm(\sigma_2(\vl_1), \vl)} \ar[d] \ar[dr, end anchor=north] \\
+                    {\peqTree(\vw_1 \xleftarrow{\copair{\sigma_1}{\vl \mapsto \sigma_1(\vl_1)}} \vw {\oplus} \vl)}
+                        \& {\stackrel{\raisebox{2pt}{\vdots}}{\eqFGTerm(\sigma_2(\vl_\vn), \vl)}} \ar[d] \ar[dr] \\
+                        \& {\peqTree(\vw_1 \xleftarrow{\copair{\sigma_1}{\vl \mapsto \sigma_1(\vl_\vn)}} \vw {\oplus} \vl)}
+                        \& {\peqTree(\vw_1 {\oplus} \vl \xleftarrow{\sigma_1 {\oplus} \vl} \vw {\oplus} \vl)}
+                    \end{tikzcd}                                                                                &\hspace{-15pt}\mif \vl = \min(\vw_2 \ominus \sigma_2) \\
+                \text{\small let $\{ [\vl_1], \hdots, [\vl_\vn] \}$ be the fibers of $\sigma_1$ with $(\min \comp \sigma_2[\dash])$ representatives}
         \end{cases}\\
     \end{align*}
 \end{definition}
 
+\begin{remark}[Structure of the Normal Form]
+By considering the ordering of $\typeLoc$ given by $\typeLoc \iso \typeNat$,
+the normal form term $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVerb$ satisfies the following structure:
+\begin{itemize}
+    \item Every node $\eqFGTerm(\vl,\vl')$ satisfies $\vl < \vl'$
+    \item Every node with an ancestor $\eqFGTerm(\vl,\vl')$ that comes from the left does not use $\vl'$ 
+            (apart from the partition $\vs$ used to identify variables $\vx_\vs \in \Gamma_\vw$)
+    \item For every variable $\vx_\vs[\sigma]$, and locations $\vl < \vl' \in \vw$ s.t. $\vs(\vl) = \vs(\vl')$ has either: a single left ancestor
+            $\eqFGTerm(\vl, \vl')$ \emph{or} two left ancestors $\eqFGTerm(\hat\vl, \vl)$ and $\eqFGTerm(\hat\vl, \vl')$ for some $\hat\vl \in \vw$.
+    \item For every variable $\vx_\vs[\sigma]$, and locations $\vl < \vl' \in \vw$ s.t. $\vs(\vl) \neq \vs(\vl')$ has either: a single right ancestor
+            $\eqFGTerm(\vl, \vl')$ \emph{or} a left ancestor $\eqFGTerm(\hat\vl, \vl)$ and right ancestor $\eqFGTerm(\hat\vl, \vl')$ for some $\hat\vl \in \vw$.
+\end{itemize}
+\end{remark}
+
 \begin{example}
-The term $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVerb$ for $\vw = \vl_1, \vl_2, \vl_3$ with representatives given by the minimum indices.
+The term $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVerb$ for $\vw = \vl_1, \vl_2, \vl_3$ ordered as $\vl_1 < \vl_2 < \vl_3$.
 \begin{center}
 \begin{tikzcd}[column sep=small]
-        && {\eqFGTerm(\vl_1,\vl_2)} \ar[dll, "\vl_1 = \vl_2"'] \ar[dr, "\vl_1 \neq \vl_2"]
+        & {\eqFGTerm(\vl_1,\vl_2)} \ar[dl, "\vl_1 = \vl_2"'] \ar[dr, "\vl_1 \neq \vl_2"]
     \\
         {\eqFGTerm(\vl_1, \vl_3)} \ar[dd, "\vl_1 = \vl_3"'] \ar[ddr, "\vl_1 \neq \vl_3"]
-            &&& {\eqFGTerm(\vl_1, \vl_3)} \ar[ddl, "\vl_1 = \vl_3"'] \ar[d, "\vl_1 \neq \vl_3"]
+            && {\eqFGTerm(\vl_1, \vl_3)} \ar[dd, "\vl_1 = \vl_3"'] \ar[dr, "\vl_1 \neq \vl_3"]
     \\ 
         &&& {\eqFGTerm(\vl_2, \vl_3)} \ar[d, "\vl_2 = \vl_3"'] \ar[dr, "\vl_2 \neq \vl_3"]
     \\
@@ -655,45 +674,108 @@ Let the normal form for equality testing $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVer
 and composing the normal forms $\ptyped{\vw_\vC}{\Gamma_{\vw_\vC}}\vt^{\vw_\vC}_\eqOpVerb$ for every $\vC$
 \ie we compose these terms inductively to form $\vt^\vw_\eqOpVerb$ by substituting into every leaf of the normal forms of $\vC_{\vi}$, the normal forms of $\vC_{\vi+1}$.
 
-\begin{lemma}
-    Every term $\ptyped\vw\Gamma\vt$ over the theory of equality testing is isomorphic to natural transformations $\alpha_\vt : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$.
-    We show this by proving $\ptyped\vw\Gamma \vt \equiv \vt^\vw_\eqOpVerb[\vec{\abs{\vw_\vs} \alpha_\vt(\vx_\vs)/\vx_\vs}]$.
+\begin{lemma}\label{lem:nat-trans-eq-term}
+    Every natural transformation $\alpha_\vt : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$ induces a term $\ptyped\vw\Gamma{\vt_\alpha}$ over the theory of equality testing.
 \end{lemma}
 \begin{proof}
-    Direction $\to$)
-\def\solve{\mathsf{solve}}
+    Consider a $\alpha : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$.
+    Let its associated equality testing term $\vt_\alpha$ be $\ptyped\vw\Gamma{\vt^\vw_\eqOpVerb}[\vec{\abs{\vw_\vs} \alpha_\vt(\vx_\vs)/\vx_\vs}]$.
+\end{proof}
+
+\begin{lemma}\label{lem:eq-term-nat-trans} 
+    Every term $\ptyped\vw\Gamma\vt$ over the theory of equality testing induces a natural transformation $\alpha_\vt : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$.
+\end{lemma}
+\begin{proof}
     Consider a leaf $\vx_1[\vw_1 \xto{\sigma_1} \vw]$ in the term $\ptyped\vw\Gamma\vt$.
     We inspect its ancestors to gather what equality tests have happened before it.
     For instance, if its direct ancestor is $\eqFGTerm[\vC](\vl,\vl'; \vx[\sigma_1], \vt')$ for some other term $\vt'$,  
-    we denote it by $\vl =_\vC \vl'$, and if it is $\eqFGTerm[\vC](\vl,\vl'; \vt', \vx[\sigma_1])$ we denote it by $\vl \neq_\vC \vl'$.
+    we denote it by $\vl \equiv_\vC \vl'$, and if it is $\eqFGTerm[\vC](\vl,\vl'; \vt', \vx[\sigma_1])$ we denote it by $\vl \not\equiv_\vC \vl'$.
     Collect these equations into a list $\vE_1$ by prepending every equation as we traverse upwards towards the root, at each step observing if we are the left or right child.
     A solution of $\vE_1$ is a subset $\vS \subseteq \Partition(\vw)$ given by:
     \begin{align*}
-        \solve(\vE_1)                        &: \powerSet{\Partition(\vw)} \\
-        \solve(\listNil)                     &= \Partition(\vw) \\
-        \solve(\vl = \vl' \listCons \vE')    &= \solve(\vE') \setDiff \{ \vs \in \Partition(\vw) \mid \vs(\vl) \neq \vs(\vl') \} \\
-        \solve(\vl \neq \vl' \listCons \vE') &= \solve(\vE') \setDiff \{ \vs \in \Partition(\vw) \mid \vs(\vl) = \vs(\vl') \}
+        \solve(\vE_1)                              &: \powerSet{\Partition(\vw)} \\
+        \solve(\listNil)                           &= \Partition(\vw) \\
+        \solve(\vl \equiv \vl' \listCons \vE')     &= \{ \vs \in \solve(\vE') \mid \vs(\vl) = \vs(\vl') \} \\
+        \solve(\vl \not\equiv \vl' \listCons \vE') &= \{ \vs \in \solve(\vE') \mid \vs(\vl) \neq \vs(\vl') \}
     \end{align*}
     Notice that the order of equations in the list $\vE_1$ does not matter.
 
-    If $\solve(\vE_1) = \emptyset$, then the leaf $\vx[\sigma_1]$ is not reachable:
-    it is part of a contradiction, \ie has ancestors $\vl = \vl'$ \emph{and} $\vl \neq \vl'$, or has $\vl \neq \vl$ for some $\vl,\vl' \in \vw$.
+    If $\solve(\vE_1) = \emptyset$, then the leaf $\vx[\sigma_1]$ is inconsistent: 
+    it either has ancestors $\vl \equiv \vl'$ \emph{and} $\vl \not\equiv \vl'$, or it has $\vl \not\equiv \vl$ for some $\vl,\vl' \in \vw$.
+    Therefore, if $\solve(\vE_1) \neq \emptyset$, $\vE_1$ cannot have these equations.
 
     Now consider some other distinct leaf $\vx_2[\vw_2 \xto{\sigma_2} \vw]$, and its associated equations $\vE_2$.
-    We have that $\solve(\vE_1) \setInt \solve(\vE_2) = \emptyset$, since they must have at least one common ancestor $\eqFGTerm(\vl,\vl')$ with $\vl \neq \vl'$. 
-    Further notice that every $\vs \in \Partition(\vw)$ must be in at least one solution set $\vE_\vi$ since, 
-    a $\vs$ corresponds to a list of equations $\vE_\vs$, and if the solution set of every leaf disagrees with at least one equation in $\vE_\vs$,
+    We have that $\solve(\vE_1) \setInt \solve(\vE_2) = \emptyset$, since if they are both consistent,
+    they must have at least one common ancestor $\eqFGTerm(\vl,\vl')$ with $\vl \neq \vl'$.
 
+    Further, every $\vs \in \Partition(\vw)$ is in at least one solution set of some leaf $\vx_\vi$.
+    To see why this is the case, form equations $\vE_\vs$ by traversing the term from left to right: 
+    at every $\eqFGTerm(\vl,\vl';\vt_1,\vt_2)$, add equation $\vl \equiv \vl$ and select the left child if $\vs(\vl) = \vs(\vl')$ or add $\vl \not\equiv \vl'$ and traverse to the right otherwise.
+    Now $\vs \in \solve(\vE_\vs)$ by construction. 
     Thus $\solve$ gives us a mapping of every leaf $\vx_\vi[\sigma_\vi]$ to a unique subset of partitions.
-    Define $\alpha : \Gamma_\vw \to \Gamma$ as $\vx_\vs : \vw_\vs \in \Gamma_\vw$ maps to the unique leaf $\vx_\vi[\vw_\vi \xto{\sigma_\vi} \vw]$ that it maps to by $\solve$, 
-    and let $\vx_\vi[\vw_\vi \xto{\sigma_\vi} \vw \xto{\sigma_\vs} \vw_\vs]$.
 
-    Direction $\from$) Consider a $\alpha : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$, and let its associated equality testing term be
-    $\ptyped\vw{\Gamma_\vw}{\vt^\vw_\eqOpVerb}[\vec{\abs{\vw_\vs} \alpha_\vt(\vx_\vs)/\vx_\vs}]$.
+    Define $\alpha_\vt : \Gamma_\vw \to \Gamma$ as: $\vx_\vs : \vw_\vs \in \Gamma_\vw$ maps to the unique leaf $\vx_\vi[\vw_\vi \xto{\sigma_\vi} \vw]$ in $\vt$,
+    and let the renaming be $\vw_\vi \xto{\sigma_\vi} \vw \xsurjto{\sigma_\vs} \vw_\vs$.
+\end{proof}
 
-    We need to show that these mapping form an iso.
-    The right to left direction should be clear.
-    For the left to right direction, consider a leaf $\vx_\vi[\sigma_\vi]$ of $\vt$, the solution
+\begin{lemma}\label{lem:eq-term-nat-trans-iso} 
+    Terms $\ptyped\vw\Gamma\vt$ over the theory of equality testing are isomorphic to natural transformations $\alpha_\vt : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$.
+    We show this by proving $\ptyped\vw\Gamma \vt \equiv \vt^\vw_\eqOpVerb[\vec{\abs{\vw_\vs} \alpha_\vt(\vx_\vs)/\vx_\vs}]$.
+\end{lemma}
+\begin{proof}
+    The $\to$ direction is given by \cref{lem:eq-term-nat-trans} and $\from$ is given by \cref{lem:nat-trans-eq-term}
+    We need to show that these mappings form an iso.
+    For the right to left direction,
+    recall that every partition $\vs \in \Partition(\vw)$ has a unique leaf $\vx_{\vs'}[\vw_{\vs'} \inclto \vw]$ in term $\vt^\vw_\eqOpVerb$ s.t. $\vs \in \solve(\vE_{\vx_{\vs'}})$.
+    To see that $\vs = \vs'$, observe that in \cref{def:norm-eq-tree}, every ancestor $\eqFGTerm(\sigma_2(\vl_\vi),\vl)$ agrees with the first argument passed to the recursive call to $\peqTree$ directly below it:
+    if $\sigma_2(\vl_\vi) \equiv \vl$ then $\vl$ is conflated to $\sigma_1(\vl_\vi)$, or if $\sigma_2(\vl_\vn) \not\equiv \vl$, $\vl$ is mapped differently from all other locations.
+    Therefore, $\vs'$ satisfies all the equations $\vE_{\vx_{\vs'}}$, and so $\vs' \in \solve(\vE_{\vx_{\vs'}})$.   
+    Since every leaf has a unique subset of partitions, and we have $\card{\Partition(\vw)}$ many leaves, it must be that $\vs = \vs'$.
+    This gives that we will end up at the same natural transformation.
+
+    For the left to right direction, so far we have shown that every term $\ptyped\vw\Gamma\vt$ induces a natural transformation $\alpha_\vt : \Gamma_\vw \to \Gamma$,
+    and every natural transformation $\alpha : \Gamma_\vw \to \Gamma$ induces a term $\ptyped\vw\Gamma\vt[\alpha]$.
+    Furthermore, for every partition $\vs \in \Partition(\vw)$, and term $\ptyped\vw\Gamma\vt$, there exists a unique variable $\vx[\sigma]$ accessed in $\vt$ s.t. its associated equations $\vE_\vx$ satisfies $\vs \in \solve(\vE_\vx)$.
+
+    We show by induction on $\vt$, that $\ptyped\vw\Gamma\vt \equiv \vt^\vw_\eqOpVerb[\alpha_\vt]$.
+    \begin{itemize}
+        \item $\vt = \vx[\sigma^{\vw' \to \vw}])$ 
+                    The term $\vt^\vw_\eqOpVerb[\alpha_{\vx[\sigma]}]$ has for leaves, the variables $\vx[\vw_\vs \comp \sigma]$.
+                    We can apply \RULE\eqEqSub on $\vx[\vw_\vs \comp \sigma]$ such that we invert each representative to its location given by $\sigma$. 
+                    This is possible since the ancestors of $\vt^\vw_\eqOpVerb[\alpha_{\vx[\sigma]}]$ have an equality testing operation between the representative location and every other location in the partition class.
+                    Therefore, every leaf satisfies $\vx[\vw_\vs \comp \sigma] \equiv \vx[\sigma]$, and by iteratively applying \RULE\eqEqIdemp, 
+                    we collapse it into $\vx[\sigma]$.
+        \item $\vt = \eqFGTerm(\vl,\vl'; \vt_1,\vt_2))$ 
+                    Firstly, if $\vl > \vl'$, apply the (derived) symmetry equation to get $\vt = \eqFGTerm(\vl',\vl; \vt_1,\vt_2))$. 
+                    The IH gives us that $\vt_1 \equiv \vt^\vw_\eqOpVerb[\alpha_{\vt_1}]$ and $\vt_2 \equiv \vt^\vw_\eqOpVerb[\alpha_{\vt_2}]$. 
+                    By congruence, it is enough to show that $\vt^\vw_\eqOpVerb[\alpha_\vt] \equiv \eqFGTerm(\vl,\vl'; \vt^\vw_\eqOpVerb[\alpha_{\vt_1}],\vt^\vw_\eqOpVerb[\alpha_{\vt_2}])$. 
+                    Convince yourself that since the two subterms $\vt^\vw_\eqOpVerb[\alpha_{\vt_1}]$, and $\vt^\vw_\eqOpVerb[\alpha_{\vt_2}]$ are syntactically identical apart from their choice of variables at their leaves, we can push $\eqFGTerm(\vl,\vl')$ to every leaf using \RULE\eqEqComm.
+                    Now, at every leaf identified by a partition $\vs \in \Partition(\vw)$, we have $\eqFGTerm(\vl,\vl'; \vx_1[\sigma_1], \vx_2[\sigma_2])$,  
+                    where $\vx_\vi[\sigma_\vi]$ are the corresponding variable for partition $\vs$ at each subterm.
+
+                    We further collapse $\eqFGTerm(\vl,\vl'; \vx_1[\sigma_1], \vx_2[\sigma_2])$, into a single variable accordingly: 
+                    (i) if $\vl = \vl'$, select $\vx_1[\sigma_1]$ by \RULE\eqEqRefl.
+                    (ii) if there exist left ancestors $\eqFGTerm(\hat\vl, \vl)$ \emph{and} $\eqFGTerm(\hat\vl,\vl')$, or $\eqFGTerm(\vl,\vl')$ 
+                    then apply \RULE\eqEqSub followed by \RULE\eqEqRefl to select $\vx_1[\sigma_1]$. 
+                    Otherwise (iii) if there exists a right ancestor $\eqFGTerm(\hat\vl, \vl)$ \emph{and} left ancestor $\eqFGTerm(\hat\vl,\vl')$, or
+                    there exists right ancestor $\eqFGTerm(\vl, \vl')$, first rewrite with \RULE\eqEqSub if there is a left ancestor, and then use the (derived) equation
+                    \[ \eqFGTerm(\vl,\vl';\vx, \eqFGTerm(\vl,\vl'; \vy,\vz)) \equiv \eqFGTerm(\vl,\vl';\vx,\vz) \]
+                    to rewrite to $\vx_2[\sigma_2]$.
+                    What remains to show is that the variable chosen by $\alpha_\vt$ at every partition class $\vs$ is the same variable as we choose here.
+                    Let $\alpha_\vt[\vx_\vs[\vw_\vs \inclto \vw] = \vx[\sigma]$.
+                    By construction the list of equations $\vE_{\vx[\sigma}$ from term $\vt$ satisfy $\vs \in \solve(\vE_{\vx[\sigma})$  
+                    \orpheas{COMPLETE ME}
+                    
+    \end{itemize}
+\end{proof}
+
+\begin{corollary}
+    Terms $\ptyped\vw\Gamma\vt$ over the theory of equality testing are isomorphic to $\vJ_*(\sem\Gamma)\vw = \End{\vw \xto\sigma \vw' \in \commaC\vw\vJ} \sem\Gamma(\vw')$,
+    where $\sem\Gamma(\vw') = \sum_{\vx : \hat\vw \in \Gamma} \homF\ctxC{\hat\vw}{\vw'} : \worldC \to \setC$.
+\end{corollary}
+\begin{proof}
+    Unpacking the coherence condition of the End, tells us that it is uniquely determined by the fibers of all surjections with domain $\vw$.
+    These fibers are exactly the partitions $\Partition(\vw)$, and so we can apply \cref{lem:eq-term-nat-trans-iso}.
 \end{proof}
 
 \subsubsection{Reification of Resultlets}
