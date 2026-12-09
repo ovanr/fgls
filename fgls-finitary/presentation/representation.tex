@@ -627,7 +627,7 @@ See \cref{fig:norm-form-eq} for the case $\vw = \{\vl_1, \vl_2, \vl_3\}$.
     \end{align*}
 \end{definition}
 
-\begin{remark}[Structure of the Normal Form]
+\begin{remark}[Structure of the Normal Form]\label{rem:structure-eq-nf}
 By considering the ordering of $\typeLoc$ given by $\typeLoc \iso \typeNat$,
 the normal form term $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVerb$ satisfies the following structure:
 \begin{itemize}
@@ -675,11 +675,11 @@ and composing the normal forms $\ptyped{\vw_\vC}{\Gamma_{\vw_\vC}}\vt^{\vw_\vC}_
 \ie we compose these terms inductively to form $\vt^\vw_\eqOpVerb$ by substituting into every leaf of the normal forms of $\vC_{\vi}$, the normal forms of $\vC_{\vi+1}$.
 
 \begin{lemma}\label{lem:nat-trans-eq-term}
-    Every natural transformation $\alpha_\vt : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$ induces a term $\ptyped\vw\Gamma{\vt_\alpha}$ over the theory of equality testing.
+    Every natural transformation $\alpha : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$ induces a term $\ptyped\vw\Gamma{\vt_\alpha}$ over the theory of equality testing.
 \end{lemma}
 \begin{proof}
     Consider a $\alpha : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$.
-    Let its associated equality testing term $\vt_\alpha$ be $\ptyped\vw\Gamma{\vt^\vw_\eqOpVerb}[\vec{\abs{\vw_\vs} \alpha_\vt(\vx_\vs)/\vx_\vs}]$.
+    Let its associated equality testing term $\vt_\alpha$ be $\ptyped\vw\Gamma{\vt^\vw_\eqOpVerb}[\vec{\abs{\vw_\vs} \alpha(\vx_\vs)/\vx_\vs}]$.
 \end{proof}
 
 \begin{lemma}\label{lem:eq-term-nat-trans} 
@@ -701,7 +701,7 @@ and composing the normal forms $\ptyped{\vw_\vC}{\Gamma_{\vw_\vC}}\vt^{\vw_\vC}_
     Notice that the order of equations in the list $\vE_1$ does not matter.
 
     If $\solve(\vE_1) = \emptyset$, then the leaf $\vx[\sigma_1]$ is inconsistent: 
-    it either has ancestors $\vl \equiv \vl'$ \emph{and} $\vl \not\equiv \vl'$, or it has $\vl \not\equiv \vl$ for some $\vl,\vl' \in \vw$.
+    \eg has ancestors $\vl \equiv \vl'$ \emph{and} $\vl \not\equiv \vl'$, or has $\vl \not\equiv \vl$ for some $\vl,\vl' \in \vw$.
     Therefore, if $\solve(\vE_1) \neq \emptyset$, $\vE_1$ cannot have these equations.
 
     Now consider some other distinct leaf $\vx_2[\vw_2 \xto{\sigma_2} \vw]$, and its associated equations $\vE_2$.
@@ -709,35 +709,38 @@ and composing the normal forms $\ptyped{\vw_\vC}{\Gamma_{\vw_\vC}}\vt^{\vw_\vC}_
     they must have at least one common ancestor $\eqFGTerm(\vl,\vl')$ with $\vl \neq \vl'$.
 
     Further, every $\vs \in \Partition(\vw)$ is in at least one solution set of some leaf $\vx_\vi$.
-    To see why this is the case, form equations $\vE_\vs$ by traversing the term from left to right: 
+    To see why this is the case, form equations $\vE_\vs$ by traversing the term from left to right starting from the root: 
     at every $\eqFGTerm(\vl,\vl';\vt_1,\vt_2)$, add equation $\vl \equiv \vl$ and select the left child if $\vs(\vl) = \vs(\vl')$ or add $\vl \not\equiv \vl'$ and traverse to the right otherwise.
     Now $\vs \in \solve(\vE_\vs)$ by construction. 
-    Thus $\solve$ gives us a mapping of every leaf $\vx_\vi[\sigma_\vi]$ to a unique subset of partitions.
+    Thus $\solve$ gives us a mapping of every leaf $\vx_\vi[\sigma_\vi]$ to disjoint subsets of partitions.
 
-    Define $\alpha_\vt : \Gamma_\vw \to \Gamma$ as: $\vx_\vs : \vw_\vs \in \Gamma_\vw$ maps to the unique leaf $\vx_\vi[\vw_\vi \xto{\sigma_\vi} \vw]$ in $\vt$,
+    Define $\alpha_\vt : \Gamma_\vw \to \Gamma$ as: $\vx_\vs : \vw_\vs \in \Gamma_\vw$ maps to the unique leaf $\vx_\vi[\vw_\vi \xto{\sigma_\vi} \vw]$ in $\vt$ that contains it via $\solve$,
     and let the renaming be $\vw_\vi \xto{\sigma_\vi} \vw \xsurjto{\sigma_\vs} \vw_\vs$.
 \end{proof}
 
-\begin{lemma}\label{lem:eq-term-nat-trans-iso} 
-    Terms $\ptyped\vw\Gamma\vt$ over the theory of equality testing are isomorphic to natural transformations $\alpha_\vt : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$.
-    We show this by proving $\ptyped\vw\Gamma \vt \equiv \vt^\vw_\eqOpVerb[\vec{\abs{\vw_\vs} \alpha_\vt(\vx_\vs)/\vx_\vs}]$.
+\begin{lemma}\label{lem:eq-nf-term-solve}
+    In the normal form term $\ptyped\vw{\Gamma_\vw}\vt^\vw_\eqOpVerb$, every leaf $\vx_\vs[\vw_\vs]$ for $\vs \in \Partition(\vw)$ satisfies
+    $\solve(\vE_{\vx_\vs}) = \{ \vs \}$ where $\vE_{\vx_\vs}$ are the equations induced by the ancestors of leaf $\vx_\vs[\vw_\vs]$. 
 \end{lemma}
 \begin{proof}
-    The $\to$ direction is given by \cref{lem:eq-term-nat-trans} and $\from$ is given by \cref{lem:nat-trans-eq-term}
-    We need to show that these mappings form an iso.
-    For the right to left direction,
-    recall that every partition $\vs \in \Partition(\vw)$ has a unique leaf $\vx_{\vs'}[\vw_{\vs'} \inclto \vw]$ in term $\vt^\vw_\eqOpVerb$ s.t. $\vs \in \solve(\vE_{\vx_{\vs'}})$.
-    To see that $\vs = \vs'$, observe that in \cref{def:norm-eq-tree}, every ancestor $\eqFGTerm(\sigma_2(\vl_\vi),\vl)$ agrees with the first argument passed to the recursive call to $\peqTree$ directly below it:
+    Observe that $\vs \in \solve(\vE_{\vx_\vs})$, since in \cref{def:norm-eq-tree}, every ancestor $\eqFGTerm(\sigma_2(\vl_\vi),\vl)$ agrees with the first argument passed to the recursive call to $\peqTree$ directly below it:
     if $\sigma_2(\vl_\vi) \equiv \vl$ then $\vl$ is conflated to $\sigma_1(\vl_\vi)$, or if $\sigma_2(\vl_\vn) \not\equiv \vl$, $\vl$ is mapped differently from all other locations.
-    Therefore, $\vs'$ satisfies all the equations $\vE_{\vx_{\vs'}}$, and so $\vs' \in \solve(\vE_{\vx_{\vs'}})$.   
-    Since every leaf has a unique subset of partitions, and we have $\card{\Partition(\vw)}$ many leaves, it must be that $\vs = \vs'$.
-    This gives that we will end up at the same natural transformation.
+    Therefore, $\vs$ satisfies all the equations $\vE_{\vx_\vs}$.
+    Since every leaf has a non-empty disjoint subset of partitions and we have $\card{\Partition(\vw)}$ many leaves, it must be that $\solve(\vE_{\vx_\vs}) = \{ \vs \}$.
+\end{proof}
 
-    For the left to right direction, so far we have shown that every term $\ptyped\vw\Gamma\vt$ induces a natural transformation $\alpha_\vt : \Gamma_\vw \to \Gamma$,
-    and every natural transformation $\alpha : \Gamma_\vw \to \Gamma$ induces a term $\ptyped\vw\Gamma\vt[\alpha]$.
-    Furthermore, for every partition $\vs \in \Partition(\vw)$, and term $\ptyped\vw\Gamma\vt$, there exists a unique variable $\vx[\sigma]$ accessed in $\vt$ s.t. its associated equations $\vE_\vx$ satisfies $\vs \in \solve(\vE_\vx)$.
+\begin{lemma}\label{lem:eq-term-nat-trans-iso} 
+    Terms $\ptyped\vw\Gamma\vt$ over the theory of equality testing are isomorphic to natural transformations $\alpha : \Gamma_\vw \to \Gamma \in \funC\ctxC\setC$.
+\end{lemma}
+\begin{proof}
+    The ($\to$) direction is given by \cref{lem:eq-term-nat-trans} and ($\from$) is given by \cref{lem:nat-trans-eq-term}.
+    We need to show that these mappings form an iso.
 
-    We show by induction on $\vt$, that $\ptyped\vw\Gamma\vt \equiv \vt^\vw_\eqOpVerb[\alpha_\vt]$.
+    For the right to left direction, consider a natural transformation $\alpha : \Gamma_\vw \to \Gamma$.
+    By \cref{lem:eq-nf-term-solve}, every partition $\vs \in \Partition(\vw)$ has a unique leaf $\vx_\vs[\vw_\vs \inclto \vw]$ in term $\vt^\vw_\eqOpVerb$ s.t. $\solve(\vE_{\vx_\vs}) = \{ \vs \}$.
+    Therefore, we end up at the same natural transformation.
+
+    For the left to right direction, we show that $\ptyped\vw\Gamma \vt \equiv \vt^\vw_\eqOpVerb[\alpha_\vt]$ for every $\ptyped\vw\Gamma\vt$ by induction on $\vt$.
     \begin{itemize}
         \item $\vt = \vx[\sigma^{\vw' \to \vw}])$ 
                     The term $\vt^\vw_\eqOpVerb[\alpha_{\vx[\sigma]}]$ has for leaves, the variables $\vx[\vw_\vs \comp \sigma]$.
@@ -745,27 +748,32 @@ and composing the normal forms $\ptyped{\vw_\vC}{\Gamma_{\vw_\vC}}\vt^{\vw_\vC}_
                     This is possible since the ancestors of $\vt^\vw_\eqOpVerb[\alpha_{\vx[\sigma]}]$ have an equality testing operation between the representative location and every other location in the partition class.
                     Therefore, every leaf satisfies $\vx[\vw_\vs \comp \sigma] \equiv \vx[\sigma]$, and by iteratively applying \RULE\eqEqIdemp, 
                     we collapse it into $\vx[\sigma]$.
-        \item $\vt = \eqFGTerm(\vl,\vl'; \vt_1,\vt_2))$ 
-                    Firstly, if $\vl > \vl'$, apply the (derived) symmetry equation to get $\vt = \eqFGTerm(\vl',\vl; \vt_1,\vt_2))$. 
+        \item $\vt = \eqFGTerm(\vl,\vl'; \vt_1,\vt_2))$
+                    % Firstly, if $\vl > \vl'$, apply the (derived) symmetry equation to get $\vt \equiv \eqFGTerm(\vl',\vl; \vt_1,\vt_2))$. 
                     The IH gives us that $\vt_1 \equiv \vt^\vw_\eqOpVerb[\alpha_{\vt_1}]$ and $\vt_2 \equiv \vt^\vw_\eqOpVerb[\alpha_{\vt_2}]$. 
                     By congruence, it is enough to show that $\vt^\vw_\eqOpVerb[\alpha_\vt] \equiv \eqFGTerm(\vl,\vl'; \vt^\vw_\eqOpVerb[\alpha_{\vt_1}],\vt^\vw_\eqOpVerb[\alpha_{\vt_2}])$. 
-                    Convince yourself that since the two subterms $\vt^\vw_\eqOpVerb[\alpha_{\vt_1}]$, and $\vt^\vw_\eqOpVerb[\alpha_{\vt_2}]$ are syntactically identical apart from their choice of variables at their leaves, we can push $\eqFGTerm(\vl,\vl')$ to every leaf using \RULE\eqEqComm.
-                    Now, at every leaf identified by a partition $\vs \in \Partition(\vw)$, we have $\eqFGTerm(\vl,\vl'; \vx_1[\sigma_1], \vx_2[\sigma_2])$,  
-                    where $\vx_\vi[\sigma_\vi]$ are the corresponding variable for partition $\vs$ at each subterm.
+                    Convince yourself that since the two subterms $\vt^\vw_\eqOpVerb[\alpha_{\vt_1}]$, and $\vt^\vw_\eqOpVerb[\alpha_{\vt_2}]$ are syntactically identical apart from their choice of variables at their leaves, we can push $\eqFGTerm(\vl,\vl')$ to the leaves using repeated applications of \RULE\eqEqComm.
+                    Now, every leaf (identified by partitions $\vs \in \Partition(\vw)$ is replaced with a term $\eqFGTerm(\vl,\vl'; \vx_1[\sigma_1], \vx_2[\sigma_2])$,  
+                    where $\vx_\vi[\sigma_\vi]$ are the corresponding variables in the leaf at position $\vs$ of each term $\vt^\vw_\eqOpVerb[\alpha_{\vt_\vi}]$.
 
-                    We further collapse $\eqFGTerm(\vl,\vl'; \vx_1[\sigma_1], \vx_2[\sigma_2])$, into a single variable accordingly: 
-                    (i) if $\vl = \vl'$, select $\vx_1[\sigma_1]$ by \RULE\eqEqRefl.
-                    (ii) if there exist left ancestors $\eqFGTerm(\hat\vl, \vl)$ \emph{and} $\eqFGTerm(\hat\vl,\vl')$, or $\eqFGTerm(\vl,\vl')$ 
-                    then apply \RULE\eqEqSub followed by \RULE\eqEqRefl to select $\vx_1[\sigma_1]$. 
+                    We collapse $\eqFGTerm(\vl,\vl'; \vx_1[\sigma_1], \vx_2[\sigma_2])$ into a single variable as follows: 
+                    (i) if $\vl = \vl'$, select $\vx_1[\sigma_1]$ by \RULE\eqEqRefl
+                    (ii) if there exist left ancestors $\eqFGTerm(\hat\vl, \vl)$ \emph{and} $\eqFGTerm(\hat\vl,\vl')$, $\eqFGTerm(\vl,\vl')$ or $\eqFGTerm(\vl',\vl)$,
+                    apply \RULE\eqEqSub followed by \RULE\eqEqRefl to select $\vx_1[\sigma_1]$. 
                     Otherwise (iii) if there exists a right ancestor $\eqFGTerm(\hat\vl, \vl)$ \emph{and} left ancestor $\eqFGTerm(\hat\vl,\vl')$, or
                     there exists right ancestor $\eqFGTerm(\vl, \vl')$, first rewrite with \RULE\eqEqSub if there is a left ancestor, and then use the (derived) equation
                     \[ \eqFGTerm(\vl,\vl';\vx, \eqFGTerm(\vl,\vl'; \vy,\vz)) \equiv \eqFGTerm(\vl,\vl';\vx,\vz) \]
                     to rewrite to $\vx_2[\sigma_2]$.
-                    What remains to show is that the variable chosen by $\alpha_\vt$ at every partition class $\vs$ is the same variable as we choose here.
-                    Let $\alpha_\vt[\vx_\vs[\vw_\vs \inclto \vw] = \vx[\sigma]$.
-                    By construction the list of equations $\vE_{\vx[\sigma}$ from term $\vt$ satisfy $\vs \in \solve(\vE_{\vx[\sigma})$  
-                    \orpheas{COMPLETE ME}
-                    
+                    By \cref{rem:structure-eq-nf}, we know that we have covered every possibility.
+                    The resulting term is in normal form and it is exactly $\vt^\vw_\eqOpVerb[\alpha']$ where $\alpha' : \Gamma_\vw \to \Gamma$ is given by:
+                    \begin{align*}
+                        \alpha'(\vx_\vs : \vw_\vs) & = 
+                        \begin{cases}
+                            \alpha_{\vt_1}(\vx_\vs : \vw_\vs)  & \mif \vs(\vl) = \vs(\vl') \\
+                            \alpha_{\vt_2}(\vx_\vs : \vw_\vs)  & \mif \vs(\vl) \neq \vs(\vl')
+                        \end{cases}
+                    \end{align*}
+                    Notice that $\alpha_\vt = \alpha'$, and so $\vt^\vw_\eqOpVerb[\alpha'] \equiv \vt^\vw_\eqOpVerb[\alpha_\vt]$.
     \end{itemize}
 \end{proof}
 
